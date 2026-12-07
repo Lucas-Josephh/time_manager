@@ -27,7 +27,8 @@ describe('Organization HTTP API', () => {
     prisma.organization.findMany
       .mockResolvedValueOnce([{ ...root, parent: null, children: [], internal: 'private' }])
       .mockResolvedValueOnce([])
-      .mockResolvedValueOnce([{ ...root, teams: [], _count: { teams: 0 } }]);
+      .mockResolvedValueOnce([{ ...root, teams: [], _count: { teams: 0 } }])
+      .mockResolvedValue([]);
     await request(app.getHttpServer())
       .get('/api/organizations')
       .expect(200)
@@ -36,7 +37,7 @@ describe('Organization HTTP API', () => {
         message: 'request_successful',
         data: {
           items: [{ ...root, parent: null, children: [], preview: { teams: [], total: 0 } }],
-          meta: { total: 1, page: 1, limit: 10, totalPages: 1 },
+          meta: { total: 1, page: 1, limit: 10, totalPages: 1, kpis: { totalTeams: 0, totalDepartments: 0, totalEmployees: 0 } },
         },
       });
     expect(prisma.organization.findMany).toHaveBeenCalledWith(expect.objectContaining({
@@ -68,7 +69,7 @@ describe('Organization HTTP API', () => {
     await request(app.getHttpServer())
       .get('/api/organizations')
       .expect(200)
-      .expect({ success: true, message: 'request_successful', data: { items: [], meta: { total: 0, page: 1, limit: 10, totalPages: 0 } } });
+      .expect({ success: true, message: 'request_successful', data: { items: [], meta: { total: 0, page: 1, limit: 10, totalPages: 0, kpis: { totalTeams: 0, totalDepartments: 0, totalEmployees: 0 } } } });
     expect(prisma.organization.findMany).toHaveBeenCalledTimes(1);
   });
 

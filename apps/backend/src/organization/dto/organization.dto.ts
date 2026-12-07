@@ -1,5 +1,6 @@
 import {
   PaginatedDto,
+  PaginationMetaDto,
   PaginationQueryDto,
 } from '../../common/pagination/pagination.dto';
 import { Trim } from '../../common/decorator/transform/trim.decorator';
@@ -189,6 +190,46 @@ export class OrganizationListItemDto extends OrganizationSummaryDto {
   preview!: OrganizationPreviewDto;
 }
 
-export class OrganizationListDto extends PaginatedDto(
-  OrganizationListItemDto,
-) {}
+@Exclude()
+export class OrganizationListKpisDto {
+  @Expose()
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    description: 'Équipes visibles dans le périmètre filtré.',
+  })
+  totalTeams!: number;
+
+  @Expose()
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    description:
+      'Départements auxquels au moins une équipe visible est directement rattachée.',
+  })
+  totalDepartments!: number;
+
+  @Expose()
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    description:
+      'Utilisateurs directement rattachés aux organisations du périmètre filtré.',
+  })
+  totalEmployees!: number;
+}
+
+@Exclude()
+export class OrganizationListMetaDto extends PaginationMetaDto {
+  @Expose()
+  @Type(() => OrganizationListKpisDto)
+  @ApiProperty({ type: OrganizationListKpisDto })
+  kpis!: OrganizationListKpisDto;
+}
+
+export class OrganizationListDto extends PaginatedDto(OrganizationListItemDto) {
+  @Expose()
+  @Type(() => OrganizationListMetaDto)
+  @ApiProperty({ type: OrganizationListMetaDto })
+  declare meta: OrganizationListMetaDto;
+}

@@ -7,11 +7,13 @@ import { ValidationException } from '../../common/validation/validation.exceptio
 import { OrganizationHierarchyService } from './organization-hierarchy.service';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import { OrganizationType } from '../../generated/prisma/enums';
 import { Prisma } from '../../generated/prisma/client';
 import {
   ORGANIZATION_TEAM_PREVIEW_LIMIT,
   OrganizationDto,
   type OrganizationListItemDto,
+  type OrganizationListKpisDto,
   type OrganizationPreviewDto,
   PartialOrganizationDto,
   QueryOrganizationListDto,
@@ -70,44 +72,88 @@ export class OrganizationService {
     if (filters.parentId) where.parentId = filters.parentId;
     if (filters.managerId) where.managerId = filters.managerId;
 
-    return paginate<OrganizationListItemDto>(filters, (range) =>
-      this.prisma.$transaction(
-        async (tx) => {
-          const scope = await this.authorization.getManagedOrganizationScope(
-            actor,
-            tx,
-          );
-          const teamWhere = readableTeamsWhere(actor, scope);
-          const organizations = await tx.organization.findMany({
-            where,
-            ...range,
-            orderBy: [{ name: 'asc' }, { id: 'asc' }],
-            select: {
-              ...organizationSummarySelect,
-              parent: { select: organizationSummarySelect },
-              children: {
-                select: organizationSummarySelect,
-                orderBy: [{ name: 'asc' }, { id: 'asc' }],
+    return this.prisma.$transaction(
+      async (tx) => {
+        const scope = await this.authorization.getManagedOrganizationScope(
+          actor,
+          tx,
+        );
+        const teamWhere = readableTeamsWhere(actor, scope);
+        const page = await paginate<OrganizationListItemDto>(
+          filters,
+          async (range) => {
+            const organizations = await tx.organization.findMany({
+              where,
+              ...range,
+              orderBy: [{ name: 'asc' }, { id: 'asc' }],
+              select: {
+                ...organizationSummarySelect,
+                parent: { select: organizationSummarySelect },
+                children: {
+                  select: organizationSummarySelect,
+                  orderBy: [{ name: 'asc' }, { id: 'asc' }],
+                },
               },
-            },
-          });
-          const total = await tx.organization.count({ where });
-          if (organizations.length === 0) return [[], total];
+            });
+            const total = await tx.organization.count({ where });
+            if (organizations.length === 0) return [[], total];
 
-          const previews = await this.buildTeamPreviews(
-            tx,
-            organizations,
-            teamWhere,
-          );
-          const items = organizations.map((organization, index) => ({
-            ...organization,
-            preview: previews[index],
-          }));
-          return [items, total];
-        },
-        { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
-      ),
+            const previews = await this.buildTeamPreviews(
+              tx,
+              organizations,
+              teamWhere,
+            );
+            const items = organizations.map((organization, index) => ({
+              ...organization,
+              preview: previews[index],
+            }));
+            return [items, total];
+          },
+        );
+        const kpis = page.meta.total
+          ? await this.getListingKpis(tx, where, teamWhere)
+          : { totalTeams: 0, totalDepartments: 0, totalEmployees: 0 };
+        return { ...page, meta: { ...page.meta, kpis } };
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
     );
+  }
+
+  private async getListingKpis(
+    tx: Prisma.TransactionClient,
+    where: Prisma.OrganizationWhereInput,
+    teamWhere: Prisma.TeamWhereInput,
+  ): Promise<OrganizationListKpisDto> {
+    let scope: Prisma.OrganizationWhereInput = {};
+    if (Object.keys(where).length > 0) {
+      const matches = await tx.organization.findMany({
+        where,
+        select: { id: true, parentId: true },
+      });
+      const subtree = await this.hierarchy.getOrganizationsWithChildren(
+        matches,
+        tx,
+      );
+      scope = { id: { in: subtree.map(({ id }) => id) } };
+    }
+
+    const organizations = await tx.organization.findMany({
+      where: scope,
+      select: {
+        type: true,
+        _count: { select: { teams: { where: teamWhere }, users: true } },
+      },
+    });
+
+    const kpis = { totalTeams: 0, totalDepartments: 0, totalEmployees: 0 };
+    for (const { type, _count } of organizations) {
+      kpis.totalTeams += _count.teams;
+      kpis.totalEmployees += _count.users;
+      if (type === OrganizationType.department && _count.teams > 0) {
+        kpis.totalDepartments += 1;
+      }
+    }
+    return kpis;
   }
 
   private async buildTeamPreviews(

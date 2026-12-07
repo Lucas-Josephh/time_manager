@@ -301,6 +301,20 @@ describe('Shared API documentation', () => {
       expect(schemas?.OrganizationListDto).toMatchObject({
         properties: {
           items: { items: { $ref: '#/components/schemas/OrganizationListItemDto' } },
+          meta: { $ref: '#/components/schemas/OrganizationListMetaDto' },
+        },
+      });
+      expect(schemas?.OrganizationListMetaDto).toMatchObject({
+        properties: {
+          total: { type: 'number' },
+          kpis: { $ref: '#/components/schemas/OrganizationListKpisDto' },
+        },
+      });
+      expect(schemas?.OrganizationListKpisDto).toMatchObject({
+        properties: {
+          totalTeams: { type: 'integer' },
+          totalDepartments: { type: 'integer' },
+          totalEmployees: { type: 'integer' },
         },
       });
       expect(schemas?.OrganizationListItemDto).toMatchObject({

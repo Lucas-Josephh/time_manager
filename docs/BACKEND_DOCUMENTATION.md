@@ -411,6 +411,16 @@ Chaque élément de cette liste inclut aussi les champs suivants.
 Le total et l’aperçu suivent les droits de lecture des équipes. Les filtres et
 la pagination de la liste s’appliquent aux organisations dans `data.items`.
 
+`data.meta.kpis` couvre toutes les organisations correspondant aux filtres et
+leurs descendants, indépendamment de la page. Les sous-arbres qui se recouvrent
+sont comptés une seule fois.
+
+- `totalTeams` compte les équipes visibles du périmètre.
+- `totalDepartments` compte les départements du périmètre auxquels au moins une
+  équipe visible est directement rattachée.
+- `totalEmployees` compte les utilisateurs directement rattachés aux organisations
+  du périmètre.
+
 `GET /api/organizations/:id` renvoie également `managerId`, `createdAt` et
 `updatedAt`, comme les réponses de création, de modification et de suppression
 d’une organisation.

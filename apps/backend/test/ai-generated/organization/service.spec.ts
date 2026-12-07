@@ -52,7 +52,7 @@ describe('OrganizationService', () => {
 
       await expect(service.findAll({}, 'admin')).resolves.toEqual({
         items: organizations.map(item => ({ ...item, preview: { teams: [], total: 0 } })),
-        meta: { total: 2, page: 1, limit: 10, totalPages: 1 },
+        meta: { total: 2, page: 1, limit: 10, totalPages: 1, kpis: { totalTeams: 0, totalDepartments: 0, totalEmployees: 0 } },
       });
       expect(prisma.organization.findMany).toHaveBeenCalledWith(expect.objectContaining({
         where: {},
@@ -82,6 +82,10 @@ describe('OrganizationService', () => {
           { ...child, teams: [], _count: { teams: 0 } },
           { ...grandchild, teams: descendantTeams, _count: { teams: 7 } },
           { ...root, teams: [directTeam], _count: { teams: 1 } },
+        ])
+        .mockResolvedValueOnce([
+          { type: 'organization', _count: { teams: 1, users: 3 } },
+          { type: 'department', _count: { teams: 7, users: 0 } },
         ]);
       prisma.organization.count.mockResolvedValue(2);
 
@@ -91,6 +95,7 @@ describe('OrganizationService', () => {
         { id: 'root', preview: { teams: [directTeam, ...descendantTeams.slice(0, 4)], total: 8 } },
         { id: 'child', preview: { teams: descendantTeams, total: 7 } },
       ]);
+      expect(page.meta.kpis).toEqual({ totalTeams: 8, totalDepartments: 1, totalEmployees: 3 });
       const teamScope = { OR: [
         { organizationId: { in: ['child', 'grandchild'] } },
         { managerId: 'manager' },
@@ -107,12 +112,16 @@ describe('OrganizationService', () => {
           },
         }),
       }));
+      expect(prisma.organization.findMany).toHaveBeenLastCalledWith({
+        where: {},
+        select: { type: true, _count: { select: { teams: { where: teamScope }, users: true } } },
+      });
     });
 
     it('returns an empty list when no organizations exist', async () => {
       prisma.organization.findMany.mockResolvedValue([]);
 
-      await expect(service.findAll({}, 'admin')).resolves.toEqual({ items: [], meta: { total: 0, page: 1, limit: 10, totalPages: 0 } });
+      await expect(service.findAll({}, 'admin')).resolves.toEqual({ items: [], meta: { total: 0, page: 1, limit: 10, totalPages: 0, kpis: { totalTeams: 0, totalDepartments: 0, totalEmployees: 0 } } });
     });
 
     it('propagates database failures', async () => {

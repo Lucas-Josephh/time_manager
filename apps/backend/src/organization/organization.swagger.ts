@@ -63,7 +63,8 @@ Session requise. Les organisations sont accessibles à toute session. Le total e
 - Pagination : \`page\` (défaut 1), \`limit\` (défaut 10, maximum 100).
 - Résultats dans \`data.items\` ; \`data.meta\` contient total, page, limit et totalPages.
 - Chaque élément inclut le résumé du parent (ou \`null\`), les résumés des enfants directs et \`preview\`. Dans \`preview.teams\`, les équipes de l’organisation passent avant celles des descendants. \`preview.total\` compte toutes les équipes visibles de l’organisation et de ses descendants.
-- Les filtres de la liste se cumulent et s’appliquent aussi à \`data.meta.total\`.`,
+- Les filtres de la liste se cumulent et s’appliquent aussi à \`data.meta.total\`.
+- \`data.meta.kpis\` compte les équipes visibles, leurs départements de rattachement et les utilisateurs des organisations filtrées et de leurs descendants, sur toutes les pages.`,
     }),
     ApiValidationError(),
   );

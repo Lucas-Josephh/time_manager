@@ -17,6 +17,7 @@ minimumReleaseAgeExclude:
 
 saveExact: true
 overrides:
+  next: 16.4.5
   deepmerge-ts: 8.0.2
   mysql2: 3.23.4
   multer: 2.5.0

@@ -14,30 +14,6 @@ import {
   ApiWriteErrors,
 } from '../common/swagger/api-response.decorator';
 
-export const organizationDescriptions = {
-  tree: `### Accès
-- **Administrateur** : accès à toutes les racines.
-- **Manager** : accès uniquement aux organisations dirigées via \`Organization.managerId\` et à leurs organisations enfants à tous les niveaux, sans doublons.
-
-Le rattachement d\'un utilisateur à une organisation et le management d\'équipe ne donnent aucun droit d\'accès.
-
-### Résultat
-- Tri par **nom**, puis par **identifiant**, à chaque niveau.
-- Sans filtres de query, pagination ni relations développées.`,
-
-  subtree: `Retourne l\'organisation ciblée et toutes ses organisations enfants à tous les niveaux dans un tableau contenant **une seule racine**.
-
-### Accès
-- **Administrateur** : accès autorisé.
-- **Manager** : doit diriger l\'organisation ciblée ou l\'un de ses ancêtres via \`Organization.managerId\`.
-
-Le rattachement d\'un utilisateur à une organisation et le management d\'équipe ne donnent aucun droit d\'accès.
-
-### Résultat
-- Tri par **nom**, puis par **identifiant**.
-- Sans filtres de query, pagination ni relations développées.`,
-} as const;
-
 export function ApiOrganizationController() {
   return applyDecorators(
     ApiTags('Organization'),
@@ -88,36 +64,6 @@ Session requise. Le contrôle du périmètre de management n\'est pas encore imp
 - Les filtres se cumulent et s’appliquent aussi au total. Sans filtrage par périmètre.`,
     }),
     ApiValidationError(),
-  );
-}
-
-export function ApiOrganizationTree() {
-  return applyDecorators(
-    ApiOperation({
-      summary: "Consulter l'arborescence des organisations",
-      description: organizationDescriptions.tree,
-    }),
-    ApiErrorResponse(
-      HttpStatus.FORBIDDEN,
-      'forbidden',
-      "Utilisateur ni administrateur ni responsable d'organisation.",
-    ),
-  );
-}
-
-export function ApiOrganizationSubtree() {
-  return applyDecorators(
-    ApiOperation({
-      summary: "Consulter le sous-arbre d'une organisation",
-      description: organizationDescriptions.subtree,
-    }),
-    ApiResourceId('department-it'),
-    ApiErrorResponse(
-      HttpStatus.FORBIDDEN,
-      'forbidden',
-      "Utilisateur ni administrateur ni responsable d'organisation.",
-    ),
-    ApiNotFoundError('not_found', 'Organisation inexistante ou inaccessible.'),
   );
 }
 

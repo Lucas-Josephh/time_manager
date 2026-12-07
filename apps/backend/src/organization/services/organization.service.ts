@@ -1,4 +1,3 @@
-import { buildOrganizationTree } from '../utils/build-organization-tree';
 import { OrganizationAuthorizationService } from './organization-authorization.service';
 import { paginate } from '../../common/pagination/paginate';
 import { ValidationException } from '../../common/validation/validation.exception';
@@ -70,61 +69,6 @@ export class OrganizationService {
         { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
       ),
     );
-  }
-
-  /**
-   * Return the organization tree starting from the specified root
-   * organization (if provided) or from all root organizations.
-   *
-   * @param userId
-   * @param targetRootId
-   */
-  tree(userId: string, targetRootId?: string) {
-    // All reads share the same snapshot of the organization hierarchy.
-    return this.prisma.$transaction(
-      async (tx) => {
-        const organizations = await this.loadAccessibleOrganizations(
-          tx,
-          userId,
-          targetRootId,
-        );
-        return buildOrganizationTree(organizations, targetRootId);
-      },
-      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
-    );
-  }
-
-  /**
-   * Load the organizations accessible to the specified user, optionally starting from a specific root organization.
-   *
-   * @param tx
-   * @param userId
-   * @param targetRootId
-   * @private
-   */
-  private async loadAccessibleOrganizations(
-    tx: Prisma.TransactionClient,
-    userId: string,
-    targetRootId?: string,
-  ) {
-    if (targetRootId)
-      await tx.organization.findUniqueOrThrow({
-        where: { id: targetRootId },
-        select: { id: true },
-      });
-
-    const where = await this.authorization.getTreeRootScope(
-      userId,
-      targetRootId,
-      tx,
-    );
-
-    const roots = await tx.organization.findMany({
-      where,
-      orderBy: [{ name: 'asc' }, { id: 'asc' }],
-    });
-
-    return this.hierarchy.getOrganizationsWithChildren(roots, tx);
   }
 
   /**

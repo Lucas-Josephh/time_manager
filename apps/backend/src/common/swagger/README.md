@@ -9,10 +9,10 @@ Ce fichier expose des décorateurs composés avec `applyDecorators` :
 Exemple dans un contrôleur :
 
 ```ts
-@Get('tree')
-@ApiOrganizationTree()
-tree(@Req() request: AuthRequest) {
-  return this.organizationService.tree(request.session!.user.id);
+@Get(':id')
+@ApiOrganizationFindOne()
+findOne(@Param('id') id: string) {
+  return this.organizationService.findOne(id);
 }
 ```
 

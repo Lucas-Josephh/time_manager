@@ -2,7 +2,7 @@ import { PaginatedDto, PaginationQueryDto } from '../../common/pagination/pagina
 import { Trim } from '../../common/decorator/transform/trim.decorator';
 import { Reference } from '../../common/validation/reference.decorator';
 import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
-import { Exclude, Expose, Type } from 'class-transformer';
+import { Exclude, Expose } from 'class-transformer';
 import { OrganizationType } from '../../generated/prisma/enums';
 import { IsEnum, IsNotEmpty, IsOptional, IsString, MaxLength, ValidateIf } from 'class-validator';
 
@@ -112,14 +112,6 @@ export class OrganizationDetailsDto {
   @Expose()
   @ApiProperty({ format: 'date-time' })
   updatedAt!: Date;
-}
-
-@Exclude()
-export class OrganizationTreeDto extends OrganizationDetailsDto {
-  @Expose()
-  @Type(() => OrganizationTreeDto)
-  @ApiProperty({ type: () => [OrganizationTreeDto] })
-  children!: OrganizationTreeDto[];
 }
 
 export class OrganizationListDto extends PaginatedDto(OrganizationDetailsDto) {}

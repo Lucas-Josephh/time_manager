@@ -79,38 +79,4 @@ export class OrganizationAuthorizationService {
   ) {
     await this.assertCanManage(organization.id, actor, tx);
   }
-
-  /**
-   * Return the where input for the root of the organization tree that the actor
-   * can access, either by being an admin or by managing it directly or indirectly.
-   *
-   * If the actor is an admin, they can access any organization, including the root of the tree.
-   * If the actor is not an admin, they can only access organizations they manage directly or indirectly.
-   *
-   * @param actor
-   * @param targetRootId
-   * @param tx
-   */
-  async getTreeRootScope(
-    actor: string,
-    targetRootId: string | undefined,
-    tx: Prisma.TransactionClient = this.prisma,
-  ): Promise<Prisma.OrganizationWhereInput> {
-    // Admins can access any organization, including the root of the tree.
-    if (await this.auth.isAdmin(actor, tx))
-      return targetRootId ? { id: targetRootId } : { parentId: null };
-
-    // Non-admins can only access organizations they manage directly or indirectly.
-    const managed = await tx.organization.findMany({
-      where: { managerId: actor },
-      select: { id: true },
-    });
-
-    // If a target root is specified, check if the actor manages it directly or indirectly.
-    if (!managed.length)
-      throw new ForbiddenException();
-
-    // If a target root is specified, check if the actor manages it directly or indirectly.
-    return { managerId: actor };
-  }
 }

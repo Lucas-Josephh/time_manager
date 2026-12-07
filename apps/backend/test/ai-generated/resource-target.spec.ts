@@ -24,7 +24,6 @@ describe('Resource lookup and validation order', () => {
   it.each([
     ['/api/team/missing', 'team'],
     ['/api/organizations/missing', 'organization'],
-    ['/api/organizations/missing/tree', 'organization'],
   ] as const)('returns 404 for a missing resource on %s', async (path, model) => {
     await request(app.getHttpServer()).get(path).expect(404)
       .expect({ success: false, message: 'not_found', data: {} });

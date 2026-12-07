@@ -3,8 +3,6 @@ import {
   ApiOrganizationController,
   ApiOrganizationCreate,
   ApiOrganizationFindAll,
-  ApiOrganizationTree,
-  ApiOrganizationSubtree,
   ApiOrganizationFindOne,
   ApiOrganizationUpdate,
   ApiOrganizationDelete,
@@ -27,7 +25,6 @@ import {
   OrganizationDetailsDto,
   OrganizationListDto,
   OrganizationDto,
-  OrganizationTreeDto,
   PartialOrganizationDto,
   QueryOrganizationListDto,
 } from '../dto/organization.dto';
@@ -59,33 +56,6 @@ export class OrganizationController {
   })
   findAll(@Query() query: QueryOrganizationListDto) {
     return this.organizationService.findAll(query);
-  }
-
-  @Get('tree')
-  @ApiOrganizationTree()
-  @ApiResult({
-    type: OrganizationTreeDto,
-    status: HttpStatus.OK,
-    message: 'organization_tree_retrieved',
-    isArray: true,
-  })
-  tree(@Req() request: AuthRequest) {
-    return this.organizationService.tree(request.session!.user.id);
-  }
-
-  @Get(':id/tree')
-  @ApiOrganizationSubtree()
-  @ApiResult({
-    type: OrganizationTreeDto,
-    status: HttpStatus.OK,
-    message: 'specific_organization_tree_retrieved',
-    isArray: true,
-  })
-  subtree(
-    @Param('id') id: string,
-    @Req() request: AuthRequest,
-  ) {
-    return this.organizationService.tree(request.session!.user.id, id);
   }
 
   @Get(':id')

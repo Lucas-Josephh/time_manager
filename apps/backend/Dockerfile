@@ -1,7 +1,7 @@
 FROM node:24-bookworm-slim AS base
 WORKDIR /workspace
 RUN apt-get update && apt-get install --yes --no-install-recommends openssl && rm -rf /var/lib/apt/lists/*
-RUN npm install --global pnpm@12.9.1
+RUN npm install --global pnpm@12.26.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/backend/package.json apps/backend/package.json
 RUN pnpm install --frozen-lockfile --filter backend

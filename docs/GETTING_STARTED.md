@@ -4,7 +4,7 @@
 
 ## 1. Première installation
 
-Prérequis : **Node.js 24.9+**, **pnpm 12.9.1**, Docker et Docker Compose v2.
+Prérequis : **Node.js 24.9+**, **pnpm 12.26.0**, Docker et Docker Compose v2.
 
 Si vous utilisez nvm :
 
@@ -15,7 +15,7 @@ nvm install
 Après avoir cloné le dépôt :
 
 ```bash
-npm install --global pnpm@12.9.1 # si nécessaire
+npm install --global pnpm@12.26.0 # si nécessaire
 cp .env.example .env
 pnpm install
 pnpm prisma:generate

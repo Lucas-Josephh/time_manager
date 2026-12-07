@@ -25,7 +25,7 @@ describe('Organization HTTP API', () => {
     const root = { ...organization, parentId: null };
     prisma.organization.count.mockResolvedValue(1);
     prisma.organization.findMany
-      .mockResolvedValueOnce([{ ...root, parent: null, children: [], internal: 'private' }])
+      .mockResolvedValueOnce([{ ...root, parent: null, manager: null, children: [], internal: 'private' }])
       .mockResolvedValueOnce([])
       .mockResolvedValueOnce([{ ...root, teams: [], _count: { teams: 0 } }])
       .mockResolvedValue([]);
@@ -36,7 +36,7 @@ describe('Organization HTTP API', () => {
         success: true,
         message: 'request_successful',
         data: {
-          items: [{ ...root, parent: null, children: [], preview: { teams: [], total: 0 } }],
+          items: [{ ...root, parent: null, manager: null, children: [], preview: { teams: [], total: 0 } }],
           meta: { total: 1, page: 1, limit: 10, totalPages: 1, kpis: { totalTeams: 0, totalDepartments: 0, totalEmployees: 0 } },
         },
       });

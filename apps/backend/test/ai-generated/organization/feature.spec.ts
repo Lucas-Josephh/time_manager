@@ -59,10 +59,12 @@ describe('Organization CRUD contracts', () => {
     const team = { id: 'team-support', name: 'Support' };
     const descendantTeam = { id: 'team-admin', name: 'Administration' };
     const grandchild = { id: 'grandchild', parentId: child.id };
+    const manager = { id: 'manager', firstname: 'Alice', lastname: 'Martin' };
     delegate.findMany.mockResolvedValueOnce([{
       ...organization,
       parentId: parent.id,
       parent: { ...parent, managerId: 'private' },
+      manager: { ...manager, email: 'private@example.test' },
       children: [{ ...child, children: [{ id: 'grandchild' }] }],
       secret: true,
     }]).mockResolvedValueOnce([child])
@@ -89,6 +91,7 @@ describe('Organization CRUD contracts', () => {
         ...summary,
         parentId: parent.id,
         parent,
+        manager,
         children: [child],
         preview: { teams: [team, descendantTeam], total: 8 },
       }],
@@ -98,6 +101,7 @@ describe('Organization CRUD contracts', () => {
       where: { name: { contains: 'eng', mode: 'insensitive' }, parentId: 'root', managerId: 'manager' },
       orderBy: [{ name: 'asc' }, { id: 'asc' }],
       skip: 0, take: 10,
+      select: expect.objectContaining({ manager: { select: { id: true, firstname: true, lastname: true } } }),
     }));
   });
 

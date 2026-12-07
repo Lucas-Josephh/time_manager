@@ -319,6 +319,10 @@ describe('Shared API documentation', () => {
       });
       expect(schemas?.OrganizationListItemDto).toMatchObject({
         properties: {
+          manager: {
+            nullable: true,
+            allOf: [{ $ref: '#/components/schemas/UserSummaryDto' }],
+          },
           parent: {
             nullable: true,
             allOf: [{ $ref: '#/components/schemas/OrganizationSummaryDto' }],

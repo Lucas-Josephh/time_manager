@@ -8,6 +8,7 @@ import { Reference } from '../../common/validation/reference.decorator';
 import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 import { Exclude, Expose, Type } from 'class-transformer';
 import { OrganizationType } from '../../generated/prisma/enums';
+import { UserSummaryDto } from '../../user/dto/user.dto';
 import {
   IsEnum,
   IsNotEmpty,
@@ -171,6 +172,11 @@ export class OrganizationPreviewDto {
 
 @Exclude()
 export class OrganizationListItemDto extends OrganizationSummaryDto {
+  @Expose()
+  @Type(() => UserSummaryDto)
+  @ApiProperty({ type: UserSummaryDto, nullable: true })
+  manager!: UserSummaryDto | null;
+
   @Expose()
   @Type(() => OrganizationSummaryDto)
   @ApiProperty({ type: OrganizationSummaryDto, nullable: true })

@@ -88,6 +88,9 @@ export class OrganizationService {
               orderBy: [{ name: 'asc' }, { id: 'asc' }],
               select: {
                 ...organizationSummarySelect,
+                manager: {
+                  select: { id: true, firstname: true, lastname: true },
+                },
                 parent: { select: organizationSummarySelect },
                 children: {
                   select: organizationSummarySelect,

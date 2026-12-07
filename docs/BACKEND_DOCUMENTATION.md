@@ -401,6 +401,8 @@ les réponses d’équipe et sert de base à chaque élément de `GET /api/organ
 Chaque élément de cette liste inclut aussi les champs suivants.
 
 - `parent` contient le résumé du parent direct, ou `null` pour une racine.
+- `manager` contient `id`, `firstname` et `lastname` du responsable, ou `null`
+  si aucun responsable n’est renseigné.
 - `children` contient les résumés des enfants directs, triés par nom puis identifiant.
 - `preview.teams` contient jusqu’à cinq équipes visibles, avec `id` et `name`.
   Les équipes de l’organisation passent en premier, suivies de celles des

@@ -51,6 +51,9 @@ export class OrganizationService {
     if (filters.name) {
       where.name = { contains: filters.name, mode: 'insensitive' };
     }
+    if (filters.type) {
+      where.type = filters.type;
+    }
     if (filters.parentId) where.parentId = filters.parentId;
     if (filters.managerId) where.managerId = filters.managerId;
 

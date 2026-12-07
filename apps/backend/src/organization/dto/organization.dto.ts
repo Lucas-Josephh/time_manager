@@ -3,7 +3,8 @@ import { Trim } from '../../common/decorator/transform/trim.decorator';
 import { Reference } from '../../common/decorator/reference.decorator';
 import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 import { Exclude, Expose, Type } from 'class-transformer';
-import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+import { OrganizationType } from '../../generated/prisma/enums';
+import { IsEnum, IsNotEmpty, IsOptional, IsString, MaxLength, ValidateIf } from 'class-validator';
 
 export class OrganizationDto {
   @ApiProperty({ example: 'Technique', minLength: 1, maxLength: 255 })
@@ -12,6 +13,11 @@ export class OrganizationDto {
   @IsNotEmpty()
   @MaxLength(255)
   name!: string;
+
+  @ApiPropertyOptional({ enum: OrganizationType, default: OrganizationType.organisation })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsEnum(OrganizationType)
+  type?: OrganizationType;
 
   @ApiPropertyOptional({
     type: String,
@@ -44,6 +50,11 @@ export class PartialOrganizationDto extends PartialType(OrganizationDto, {
 }) {}
 
 export class QueryOrganizationListDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ enum: OrganizationType, description: 'Filtrer par type.' })
+  @IsOptional()
+  @IsEnum(OrganizationType)
+  type?: OrganizationType;
+
   @ApiPropertyOptional({
     description: 'Recherche partielle sur le nom, sans distinction de casse.',
   })
@@ -81,6 +92,10 @@ export class OrganizationDetailsDto {
   @Expose()
   @ApiProperty({ example: 'Technique' })
   name!: string;
+
+  @Expose()
+  @ApiProperty({ enum: OrganizationType })
+  type!: OrganizationType;
 
   @Expose()
   @ApiProperty({ type: String, nullable: true })

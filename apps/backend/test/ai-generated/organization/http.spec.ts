@@ -6,7 +6,7 @@ import { createHttpTestApp } from '../support/http-test-app';
 describe('Organization HTTP API', () => {
   let app: INestApplication;
   const prisma = { user: { findUniqueOrThrow: mockFindUniqueOrThrow, findUnique: jest.fn() }, $transaction: async (callback: (tx: object) => unknown) => typeof callback === 'function' ? callback({ organization: prisma.organization, user: prisma.user }) : Promise.all(callback), organization: { count: jest.fn(), findMany: jest.fn(), findUniqueOrThrow: mockFindUniqueOrThrow, findUnique: jest.fn(), create: jest.fn(), update: jest.fn(), delete: jest.fn() } };
-  const organization = { id: 'department-it', name: 'IT' };
+  const organization = { id: 'department-it', name: 'IT', type: 'department' };
 
   beforeAll(async () => {
     app = await createHttpTestApp(prisma);
@@ -44,13 +44,14 @@ describe('Organization HTTP API', () => {
   it('trims the name search and combines it with the other filters', async () => {
     prisma.organization.findMany.mockResolvedValue([]);
     await request(app.getHttpServer())
-      .get('/api/organizations?name=%20TeCh%20&parentId=root&managerId=%20manager%20')
+      .get('/api/organizations?name=%20TeCh%20&parentId=root&managerId=%20manager%20&type=department')
       .expect(200);
     expect(prisma.organization.findMany).toHaveBeenCalledWith({
       where: {
         name: { contains: 'TeCh', mode: 'insensitive' },
         parentId: 'root',
         managerId: 'manager',
+        type: 'department',
       },
       orderBy: [{ name: 'asc' }, { id: 'asc' }],
       skip: 0, take: 10,
@@ -107,9 +108,31 @@ describe('Organization HTTP API', () => {
   it('creates an organization with the documented envelope', async () => {
     prisma.organization.create.mockResolvedValue(organization);
     await request(app.getHttpServer()).post('/api/organizations')
-      .send({ name: ' IT ' }).expect(201)
+      .send({ name: ' IT ', type: 'department' }).expect(201)
       .expect({ success: true, message: 'organization_created', data: organization });
-    expect(prisma.organization.create).toHaveBeenCalledWith({ data: { name: 'IT' } });
+    expect(prisma.organization.create).toHaveBeenCalledWith({ data: { name: 'IT', type: 'department' } });
+  });
+
+  it.each([null, 'division'])('rejects an invalid type before writing: %p', async (type) => {
+    await request(app.getHttpServer())
+      .post('/api/organizations')
+      .send({ name: 'IT', type })
+      .expect(400);
+    expect(prisma.organization.create).not.toHaveBeenCalled();
+  });
+
+  it('allows changing the organization type', async () => {
+    prisma.organization.update.mockResolvedValue({ ...organization, type: 'organisation' });
+    const response = await request(app.getHttpServer())
+      .patch(`/api/organizations/${organization.id}`)
+      .send({ type: 'organisation' })
+      .expect(200);
+
+    expect(response.body.data.type).toBe('organisation');
+    expect(prisma.organization.update).toHaveBeenCalledWith({
+      where: { id: organization.id },
+      data: { type: 'organisation' },
+    });
   });
 
   it('rejects an empty name before writing', async () => {

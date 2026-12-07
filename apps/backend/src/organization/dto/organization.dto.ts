@@ -14,7 +14,7 @@ export class OrganizationDto {
   @MaxLength(255)
   name!: string;
 
-  @ApiPropertyOptional({ enum: OrganizationType, default: OrganizationType.organisation })
+  @ApiPropertyOptional({ enum: OrganizationType, default: OrganizationType.organization })
   @ValidateIf((_object, value) => value !== undefined)
   @IsEnum(OrganizationType)
   type?: OrganizationType;

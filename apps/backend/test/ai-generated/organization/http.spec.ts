@@ -122,16 +122,16 @@ describe('Organization HTTP API', () => {
   });
 
   it('allows changing the organization type', async () => {
-    prisma.organization.update.mockResolvedValue({ ...organization, type: 'organisation' });
+    prisma.organization.update.mockResolvedValue({ ...organization, type: 'organization' });
     const response = await request(app.getHttpServer())
       .patch(`/api/organizations/${organization.id}`)
-      .send({ type: 'organisation' })
+      .send({ type: 'organization' })
       .expect(200);
 
-    expect(response.body.data.type).toBe('organisation');
+    expect(response.body.data.type).toBe('organization');
     expect(prisma.organization.update).toHaveBeenCalledWith({
       where: { id: organization.id },
-      data: { type: 'organisation' },
+      data: { type: 'organization' },
     });
   });
 

@@ -3,8 +3,6 @@ import {
   ApiOrganizationController,
   ApiOrganizationCreate,
   ApiOrganizationFindAll,
-  ApiOrganizationTree,
-  ApiOrganizationSubtree,
   ApiOrganizationFindOne,
   ApiOrganizationUpdate,
   ApiOrganizationDelete,
@@ -24,10 +22,10 @@ import {
 } from '@nestjs/common';
 import { OrganizationService } from '../services/organization.service';
 import {
+  OrganizationDetailViewDto,
   OrganizationDetailsDto,
   OrganizationListDto,
   OrganizationDto,
-  OrganizationTreeDto,
   PartialOrganizationDto,
   QueryOrganizationListDto,
 } from '../dto/organization.dto';
@@ -57,45 +55,18 @@ export class OrganizationController {
     type: OrganizationListDto,
     status: HttpStatus.OK,
   })
-  findAll(@Query() query: QueryOrganizationListDto) {
-    return this.organizationService.findAll(query);
-  }
-
-  @Get('tree')
-  @ApiOrganizationTree()
-  @ApiResult({
-    type: OrganizationTreeDto,
-    status: HttpStatus.OK,
-    message: 'organization_tree_retrieved',
-    isArray: true,
-  })
-  tree(@Req() request: AuthRequest) {
-    return this.organizationService.tree(request.session!.user.id);
-  }
-
-  @Get(':id/tree')
-  @ApiOrganizationSubtree()
-  @ApiResult({
-    type: OrganizationTreeDto,
-    status: HttpStatus.OK,
-    message: 'specific_organization_tree_retrieved',
-    isArray: true,
-  })
-  subtree(
-    @Param('id') id: string,
-    @Req() request: AuthRequest,
-  ) {
-    return this.organizationService.tree(request.session!.user.id, id);
+  findAll(@Query() query: QueryOrganizationListDto, @Req() request: AuthRequest) {
+    return this.organizationService.findAll(query, request.session!.user.id);
   }
 
   @Get(':id')
   @ApiOrganizationFindOne()
   @ApiResult({
-    type: OrganizationDetailsDto,
+    type: OrganizationDetailViewDto,
     status: HttpStatus.OK,
   })
-  findOne(@Param('id') id: string) {
-    return this.organizationService.findOne(id);
+  findOne(@Param('id') id: string, @Req() request: AuthRequest) {
+    return this.organizationService.findOne(id, request.session!.user.id);
   }
 
   @Patch(':id')

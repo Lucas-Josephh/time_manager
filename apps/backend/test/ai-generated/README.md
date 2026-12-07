@@ -4,7 +4,7 @@ Les tests sont regroupés par fonctionnalité, puis par comportement :
 
 - `auth/` : routes natives, sessions, client, limitation des tentatives et Microsoft.
 - `team/` : création, permissions (administrateur, manager et hiérarchie), membres, modification, validation, unicité, liste, détail, suppression et erreurs.
-- `organization/` et `organization-tree.spec.ts` : contrat HTTP, hiérarchie, filtres, périmètre et service métier.
+- `organization/` : contrat HTTP, hiérarchie, filtres, périmètre et service métier.
 - `team.spec.ts` et `department-http.spec.ts` : rejet des anciens champs et routes de départements ; les tests CRUD sont centralisés dans les dossiers des ressources.
 - `http/` : configuration HTTP commune (CORS et erreurs de routage).
 - `support/` : création de l\'application HTTP de test.

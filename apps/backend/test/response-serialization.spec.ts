@@ -47,6 +47,12 @@ describe('DTO response serialization', () => {
 
   it('filters nested users and organizations while preserving inherited team fields', async () => {
     const createdAt = new Date('2026-10-14T12:00:00.000Z');
+    const organizationSummary = {
+      id: 'd1',
+      name: 'Operations',
+      type: 'department',
+      parentId: 'root',
+    };
     const team = {
       id: 't1',
       name: 'Support',
@@ -54,9 +60,10 @@ describe('DTO response serialization', () => {
       manager: user,
       members: [user],
       organization: {
-        id: 'd1',
-        name: 'Operations',
+        ...organizationSummary,
+        managerId: 'u1',
         createdAt,
+        updatedAt: createdAt,
         teams: [],
         futureField: 'secret',
       },
@@ -72,7 +79,7 @@ describe('DTO response serialization', () => {
           createdAt: createdAt.toISOString(),
           manager: summary,
           members: [summary],
-          organization: { id: 'd1', name: 'Operations', createdAt: createdAt.toISOString() },
+          organization: organizationSummary,
         },
       ],
     });

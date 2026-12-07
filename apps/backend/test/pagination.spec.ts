@@ -16,8 +16,12 @@ describe('Shared list pagination', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     prisma.user.findUnique.mockResolvedValue({ id: 'admin', isAdmin: true });
-    prisma.$transaction.mockImplementation(queries => Promise.all(queries));
+    prisma.$transaction.mockImplementation(queries =>
+      typeof queries === 'function' ? queries(prisma) : Promise.all(queries),
+    );
   });
+
+  const organizationKpis = { kpis: { totalTeams: 0, totalDepartments: 0, totalEmployees: 0 } };
 
   describe.each([
     ['/api/users', 'user', 'firstname', 'UserListDto'],
@@ -33,14 +37,19 @@ describe('Shared list pagination', () => {
       prisma[model].count.mockResolvedValue(rows.length);
       const response = await request(app.getHttpServer()).get(url)
         .query({ page: 3, limit: 10, [filter]: ' Match ' }).expect(200);
-      expect(response.body.data.meta).toEqual({ total: 25, page: 3, limit: 10, totalPages: 3 });
+      expect(response.body.data.meta).toEqual({ total: 25, page: 3, limit: 10, totalPages: 3,
+        ...(model === 'organization' ? organizationKpis : {}),
+      });
       expect(response.body.data.items.map((item: { id: string }) => item.id))
         .toEqual(['item-20', 'item-21', 'item-22', 'item-23', 'item-24']);
       expect(response.body.data.items[0]).not.toHaveProperty('internal');
       const where = { [filter]: { contains: 'Match', mode: 'insensitive' } };
       expect(prisma[model].count).toHaveBeenCalledWith({ where });
       expect(prisma[model].findMany).toHaveBeenCalledWith(expect.objectContaining({ where, skip: 20, take: 10 }));
-      expect(prisma.$transaction).toHaveBeenCalledWith(expect.any(Array), { isolationLevel: 'RepeatableRead' });
+      expect(prisma.$transaction).toHaveBeenCalledWith(
+        expect.any(model === 'organization' ? Function : Array),
+        { isolationLevel: 'RepeatableRead' },
+      );
     });
 
     it.each([0, 25])('returns an empty page with a filtered total of %i', async total => {
@@ -50,6 +59,7 @@ describe('Shared list pagination', () => {
         .query({ page: 5, limit: 10 }).expect(200);
       expect(response.body.data).toEqual({ items: [], meta: {
         total, page: 5, limit: 10, totalPages: Math.ceil(total / 10),
+        ...(model === 'organization' ? organizationKpis : {}),
       } });
     });
 
@@ -73,17 +83,10 @@ describe('Shared list pagination', () => {
         } } } },
       });
       expect(document.components?.schemas?.[schema]).toMatchObject({ properties: {
-        items: { type: 'array' }, meta: { $ref: '#/components/schemas/PaginationMetaDto' },
+        items: { type: 'array' }, meta: { $ref: model === 'organization'
+          ? '#/components/schemas/OrganizationListMetaDto'
+          : '#/components/schemas/PaginationMetaDto' },
       } });
     });
-  });
-
-  it('keeps organization trees separate from page-based list query', async () => {
-    prisma.$transaction.mockImplementationOnce(callback => callback(prisma));
-    prisma.organization.findMany.mockResolvedValue([]);
-    const response = await request(app.getHttpServer())
-      .get('/api/organizations/tree?page=1').expect(200);
-    expect(response.body.data).toEqual([]);
-    expect(prisma.organization.count).not.toHaveBeenCalled();
   });
 });

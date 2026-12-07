@@ -83,11 +83,17 @@ model TimeSlot {
   @@map("time_slot")
 }
 
+enum OrganizationType {
+  department
+  organization
+}
+
 model Organization {
-  id        String   @id @default(uuid())
+  id        String           @id @default(uuid())
   name      String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  type      OrganizationType @default(organization)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
 
   parentId String?
   parent   Organization?  @relation("OrganizationHierarchy", fields: [parentId], references: [id], onDelete: Restrict)

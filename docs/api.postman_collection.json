@@ -610,63 +610,6 @@
           ]
         },
         {
-          "name": "Arbre des organisations",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Origin",
-                "value": "{{frontendOrigin}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/organizations/tree",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "organizations",
-                "tree"
-              ]
-            },
-            "description": ""
-          },
-          "response": []
-        },
-        {
-          "name": "Sous-arbre organisation",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Origin",
-                "value": "{{frontendOrigin}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/organizations/{{organizationId}}/tree",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "organizations",
-                "{{organizationId}}",
-                "tree"
-              ]
-            },
-            "description": ""
-          },
-          "response": []
-        },
-        {
           "name": "Détail organisation",
           "request": {
             "method": "GET",

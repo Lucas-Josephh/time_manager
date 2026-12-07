@@ -189,6 +189,45 @@ The schema and initial migration are in `apps/backend/prisma/`. Compose applies 
 
 Prisma 7 stores `DATABASE_URL` in `prisma.config.ts`, and runtime connections use `@prisma/adapter-pg`. Client generation needs no running database or secret. The generated TypeScript uses CommonJS to match the NestJS compiler and stays inside the backend.
 
+### Données de démonstration
+
+Le seed de démonstration peuple une base locale avec **Atelier Aster**, une entreprise fictive de 22 personnes réparties dans trois départements et cinq équipes, dont une équipe vide. Il ajoute trois horaires en heure de Paris et quatre semaines de pointages, complétées par les jours écoulés de la semaine en cours.
+
+Avec PostgreSQL lancé localement, renseigne ces variables dans le fichier `.env` à la racine. Adapte les identifiants PostgreSQL à ton installation.
+
+```dotenv
+DEMO_DATABASE_URL=postgresql://time_manager:local_development_only@localhost:5432/time_manager_demo
+DEMO_PASSWORD=Demo-Aster-42!
+```
+
+Choisis la base au démarrage depuis la racine du projet.
+
+| Commande        | Base utilisée       |
+| --------------- | ------------------- |
+| `pnpm dev`      | `DATABASE_URL`      |
+| `pnpm dev:demo` | `DEMO_DATABASE_URL` |
+
+`pnpm dev:demo` applique les migrations et charge le seed avant de lancer les mêmes services que `pnpm dev`. Le compte PostgreSQL doit pouvoir accéder à la base de démo ou la créer lors du premier lancement. Les deux modes utilisent **http://localhost:3000** pour le frontend et **http://localhost:3001** pour l'API. Arrête le mode en cours avec `Ctrl+C` avant de lancer l'autre. Reconnecte-toi après le changement de base, car les sessions sont stockées dans la base active.
+
+Connecte-toi avec le mot de passe de démonstration choisi et l'un de ces comptes :
+
+| Compte                       | Parcours à tester                                                            |
+| ---------------------------- | ---------------------------------------------------------------------------- |
+| `admin@aster.example.test`   | Administration et pagination de l'annuaire                                   |
+| `lea@aster.example.test`     | Périmètre d'une responsable de département                                   |
+| `yannis@aster.example.test`  | Périmètre d'un responsable d'équipe                                          |
+| `camille@aster.example.test` | Passage de 35 h à 28 h, avec conservation de l'horaire des anciens pointages |
+| `lina@aster.example.test`    | Session de travail ouverte à clôturer                                        |
+| `zoe@aster.example.test`     | Changement d'horaire prévu pour le lundi suivant                             |
+| `samir@aster.example.test`   | Tentative de pointage sans horaire affecté                                   |
+| `lucie@aster.example.test`   | Changement de mot de passe à la première connexion                           |
+
+Pour tester via l'API, consulte `GET /api/organizations`, `GET /api/schedule/users/demo-aster-camille/assignments` et, avec le compte de Lina, `GET /api/clock`. Gabriel a un retard, Hugo une journée sans pointage et Emma une journée prolongée.
+
+Le premier chargement ajoute toutes les données dans une transaction. Les relances conservent les modifications faites pendant les essais, y compris les mots de passe et les pointages. Utilise une autre base de démonstration si tu souhaites repartir d'un scénario neuf. Le seed de démarrage reste accessible via `pnpm prisma:db:seed`.
+
+Les [factories TypeScript](apps/backend/prisma/demo/factories.ts) construisent les données sans connexion à PostgreSQL. Un test peut les utiliser directement ou appeler `buildDemoScenario(date)` avec une date fixe pour retrouver les mêmes affectations et pointages.
+
 ## Docker Compose and production
 
 ```sh

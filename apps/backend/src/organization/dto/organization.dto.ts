@@ -1,9 +1,27 @@
-import { PaginatedDto, PaginationQueryDto } from '../../common/pagination/pagination.dto';
+import {
+  PaginatedDto,
+  PaginationMetaDto,
+  PaginationQueryDto,
+} from '../../common/pagination/pagination.dto';
 import { Trim } from '../../common/decorator/transform/trim.decorator';
 import { Reference } from '../../common/validation/reference.decorator';
-import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
+import {
+  ApiProperty,
+  ApiPropertyOptional,
+  IntersectionType,
+  PartialType,
+} from '@nestjs/swagger';
 import { Exclude, Expose, Type } from 'class-transformer';
-import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+import { OrganizationType } from '../../generated/prisma/enums';
+import { UserSummaryDto } from '../../user/dto/user.dto';
+import {
+  IsEnum,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  MaxLength,
+  ValidateIf,
+} from 'class-validator';
 
 export class OrganizationDto {
   @ApiProperty({ example: 'Technique', minLength: 1, maxLength: 255 })
@@ -12,6 +30,14 @@ export class OrganizationDto {
   @IsNotEmpty()
   @MaxLength(255)
   name!: string;
+
+  @ApiPropertyOptional({
+    enum: OrganizationType,
+    default: OrganizationType.organization,
+  })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsEnum(OrganizationType)
+  type?: OrganizationType;
 
   @ApiPropertyOptional({
     type: String,
@@ -45,6 +71,14 @@ export class PartialOrganizationDto extends PartialType(OrganizationDto, {
 
 export class QueryOrganizationListDto extends PaginationQueryDto {
   @ApiPropertyOptional({
+    enum: OrganizationType,
+    description: 'Filtrer par type.',
+  })
+  @IsOptional()
+  @IsEnum(OrganizationType)
+  type?: OrganizationType;
+
+  @ApiPropertyOptional({
     description: 'Recherche partielle sur le nom, sans distinction de casse.',
   })
   @Trim()
@@ -55,8 +89,7 @@ export class QueryOrganizationListDto extends PaginationQueryDto {
   name?: string;
 
   @ApiPropertyOptional({
-    description:
-      'Filtrer par organisation parente directe.',
+    description: 'Filtrer par organisation parente directe.',
   })
   @Trim()
   @IsOptional()
@@ -73,7 +106,7 @@ export class QueryOrganizationListDto extends PaginationQueryDto {
 }
 
 @Exclude()
-export class OrganizationDetailsDto {
+export class OrganizationSummaryDto {
   @Expose()
   @ApiProperty({ example: 'department-it' })
   id!: string;
@@ -83,9 +116,16 @@ export class OrganizationDetailsDto {
   name!: string;
 
   @Expose()
+  @ApiProperty({ enum: OrganizationType })
+  type!: OrganizationType;
+
+  @Expose()
   @ApiProperty({ type: String, nullable: true })
   parentId!: string | null;
+}
 
+@Exclude()
+export class OrganizationDetailsDto extends OrganizationSummaryDto {
   @Expose()
   @ApiProperty({ type: String, nullable: true })
   managerId!: string | null;
@@ -99,12 +139,127 @@ export class OrganizationDetailsDto {
   updatedAt!: Date;
 }
 
+export const ORGANIZATION_TEAM_PREVIEW_LIMIT = 5;
+
 @Exclude()
-export class OrganizationTreeDto extends OrganizationDetailsDto {
+export class OrganizationTeamPreviewDto {
   @Expose()
-  @Type(() => OrganizationTreeDto)
-  @ApiProperty({ type: () => [OrganizationTreeDto] })
-  children!: OrganizationTreeDto[];
+  @ApiProperty({ example: 'team-support' })
+  id!: string;
+
+  @Expose()
+  @ApiProperty({ example: 'Support' })
+  name!: string;
 }
 
-export class OrganizationListDto extends PaginatedDto(OrganizationDetailsDto) {}
+@Exclude()
+export class OrganizationPreviewDto {
+  @Expose()
+  @Type(() => OrganizationTeamPreviewDto)
+  @ApiProperty({
+    type: [OrganizationTeamPreviewDto],
+    maxItems: ORGANIZATION_TEAM_PREVIEW_LIMIT,
+    description:
+      'Équipes visibles de l’organisation, puis de ses descendants par ordre de proximité.',
+  })
+  teams!: OrganizationTeamPreviewDto[];
+
+  @Expose()
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    example: 9,
+    description:
+      'Nombre total d’équipes visibles dans l’organisation et tous ses descendants.',
+  })
+  total!: number;
+}
+
+@Exclude()
+export class OrganizationListItemDto extends OrganizationSummaryDto {
+  @Expose()
+  @Type(() => UserSummaryDto)
+  @ApiProperty({ type: UserSummaryDto, nullable: true })
+  manager!: UserSummaryDto | null;
+
+  @Expose()
+  @Type(() => OrganizationSummaryDto)
+  @ApiProperty({ type: OrganizationSummaryDto, nullable: true })
+  parent!: OrganizationSummaryDto | null;
+
+  @Expose()
+  @Type(() => OrganizationSummaryDto)
+  @ApiProperty({
+    type: [OrganizationSummaryDto],
+    description: 'Enfants directs.',
+  })
+  children!: OrganizationSummaryDto[];
+
+  @Expose()
+  @Type(() => OrganizationPreviewDto)
+  @ApiProperty({ type: OrganizationPreviewDto })
+  preview!: OrganizationPreviewDto;
+}
+
+@Exclude()
+export class OrganizationListKpisDto {
+  @Expose()
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    description: 'Équipes visibles dans le périmètre filtré.',
+  })
+  totalTeams!: number;
+
+  @Expose()
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    description:
+      'Départements auxquels au moins une équipe visible est directement rattachée.',
+  })
+  totalDepartments!: number;
+
+  @Expose()
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    description:
+      'Utilisateurs directement rattachés aux organisations du périmètre filtré.',
+  })
+  totalEmployees!: number;
+}
+
+@Exclude()
+export class OrganizationDetailViewDto extends IntersectionType(
+  OrganizationDetailsDto,
+  OrganizationListItemDto,
+) {
+  @Expose()
+  @Type(() => OrganizationSummaryDto)
+  @ApiProperty({
+    type: [OrganizationSummaryDto],
+    description: 'Parents, du plus proche au plus éloigné.',
+  })
+  parents!: OrganizationSummaryDto[];
+
+  @Expose()
+  @Type(() => OrganizationListKpisDto)
+  @ApiProperty({ type: OrganizationListKpisDto })
+  kpis!: OrganizationListKpisDto;
+}
+
+@Exclude()
+export class OrganizationListMetaDto extends PaginationMetaDto {
+  @Expose()
+  @Type(() => OrganizationListKpisDto)
+  @ApiProperty({ type: OrganizationListKpisDto })
+  kpis!: OrganizationListKpisDto;
+}
+
+export class OrganizationListDto extends PaginatedDto(OrganizationListItemDto) {
+  @Expose()
+  @Type(() => OrganizationListMetaDto)
+  @ApiProperty({ type: OrganizationListMetaDto })
+  declare meta: OrganizationListMetaDto;
+}

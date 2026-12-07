@@ -9,7 +9,6 @@ import { mockFindUniqueOrThrow } from './support/mock-find-unique-or-throw';
 
 describe('Organization providers and transactional permissions', () => {
   let service: OrganizationService;
-  let authorization: OrganizationAuthorizationService;
   const organizations = [
     { id: 'root', parentId: null, managerId: 'root-manager' },
     { id: 'target', parentId: 'root', managerId: 'local-manager' },
@@ -34,7 +33,6 @@ describe('Organization providers and transactional permissions', () => {
       { provide: PrismaService, useValue: prisma }, { provide: AuthService, useValue: auth },
     ] }).compile();
     service = module.get(OrganizationService);
-    authorization = module.get(OrganizationAuthorizationService);
   });
   beforeEach(() => { jest.clearAllMocks(); });
 
@@ -94,14 +92,5 @@ describe('Organization providers and transactional permissions', () => {
       await expect(service.update('target', { name: 'Second' }, 'local-manager')).rejects.toBeInstanceOf(ForbiddenException);
       expect(tx.organization.update).toHaveBeenCalledTimes(1);
     } finally { target.managerId = original; }
-  });
-
-  it('provides tree scopes without changing data', async () => {
-    const client = tx as unknown as Parameters<typeof authorization.getTreeRootScope>[2];
-    await expect(authorization.getTreeRootScope('admin', undefined, client)).resolves.toEqual({ parentId: null });
-    await expect(authorization.getTreeRootScope('admin', 'other', client)).resolves.toEqual({ id: 'other' });
-    await expect(authorization.getTreeRootScope('local-manager', undefined, client)).resolves.toEqual({ managerId: 'local-manager' });
-    await expect(authorization.getTreeRootScope('member', undefined, client)).rejects.toBeInstanceOf(ForbiddenException);
-    expect(tx.organization.update).not.toHaveBeenCalled();
   });
 });

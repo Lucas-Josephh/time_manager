@@ -73,7 +73,7 @@ Generated Prisma code (`apps/backend/src/generated/prisma/`), dependencies, and 
 ## Prerequisites and versions
 
 - Node.js **24 LTS**, version **24.9+** (`nvm use`). Jest needs this version to load NestJS 12\'s ESM packages from the CommonJS backend. The test scripts enable Node\'s VM module support as required by Jest.
-- pnpm **12.9.1**, pinned in `package.json`.
+- pnpm **12.26.0**, pinned in `package.json`.
 - Docker Engine/Desktop and Docker Compose v2.
 
 | Technology                               | Version                |
@@ -101,7 +101,7 @@ Run all commands from the repository root:
 
 ```sh
 nvm install # optional, if using nvm; reads .nvmrc
-npm install --global pnpm@12.9.1
+npm install --global pnpm@12.26.0
 cp .env.example .env
 pnpm install
 pnpm prisma:generate

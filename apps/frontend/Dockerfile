@@ -1,7 +1,7 @@
 FROM node:24-bookworm-slim AS base
 WORKDIR /workspace
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN npm install --global pnpm@12.9.1
+RUN npm install --global pnpm@12.26.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/frontend/package.json apps/frontend/package.json
 RUN pnpm install --frozen-lockfile --filter frontend

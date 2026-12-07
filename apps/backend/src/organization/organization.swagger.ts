@@ -78,7 +78,7 @@ export function ApiOrganizationFindOne() {
 Session requise. L’aperçu et le nombre d’équipes suivent les droits de lecture des équipes.
 
 ### Résultat
-Retourne les champs de l’organisation, les résumés du responsable et du parent direct, et les enfants directs. L’aperçu et les KPI couvrent l’organisation et ses descendants.`,
+Retourne les champs de l’organisation, le résumé du responsable, les résumés des parents du plus proche au plus éloigné et les résumés des enfants directs. L’aperçu et les KPI couvrent l’organisation et ses descendants.`,
     }),
     ApiResourceId('department-it'),
     ApiNotFoundError('not_found'),

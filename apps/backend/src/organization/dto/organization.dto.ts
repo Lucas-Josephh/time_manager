@@ -236,6 +236,14 @@ export class OrganizationDetailViewDto extends IntersectionType(
   OrganizationListItemDto,
 ) {
   @Expose()
+  @Type(() => OrganizationSummaryDto)
+  @ApiProperty({
+    type: [OrganizationSummaryDto],
+    description: 'Parents, du plus proche au plus éloigné.',
+  })
+  parents!: OrganizationSummaryDto[];
+
+  @Expose()
   @Type(() => OrganizationListKpisDto)
   @ApiProperty({ type: OrganizationListKpisDto })
   kpis!: OrganizationListKpisDto;

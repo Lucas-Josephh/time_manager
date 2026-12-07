@@ -8,6 +8,12 @@ export type OrganizationParent = {
   parentId: string | null;
   managerId: string | null;
 };
+type OrganizationAncestor = OrganizationParent &
+  Pick<Organization, 'name' | 'type'>;
+type OrganizationSummary = Pick<
+  Organization,
+  'id' | 'name' | 'type' | 'parentId'
+>;
 
 export type HierarchyStatus = 'valid' | 'cycle' | 'missing';
 
@@ -28,8 +34,8 @@ export class OrganizationHierarchyService {
     fromOrganizationId: string | null | undefined,
     client: HierarchyClient,
     visited = new Set<string>(),
-  ): Promise<{ parents: OrganizationParent[]; status: HierarchyStatus }> {
-    const organizations: OrganizationParent[] = [];
+  ): Promise<{ parents: OrganizationAncestor[]; status: HierarchyStatus }> {
+    const organizations: OrganizationAncestor[] = [];
     let currentId = fromOrganizationId;
 
     while (currentId) {
@@ -42,7 +48,13 @@ export class OrganizationHierarchyService {
 
       const organization = await client.organization.findUnique({
         where: { id: currentId },
-        select: { id: true, parentId: true, managerId: true },
+        select: {
+          id: true,
+          name: true,
+          type: true,
+          parentId: true,
+          managerId: true,
+        },
       });
 
       // If the organization is not found, return the parents collected so far and the status as 'missing'.
@@ -70,6 +82,25 @@ export class OrganizationHierarchyService {
       client,
     );
     return parents;
+  }
+
+  async getParentSummaries(
+    organizationId: string,
+    parent: OrganizationSummary | null,
+    client: HierarchyClient,
+  ): Promise<OrganizationSummary[]> {
+    if (!parent || parent.id === organizationId) return [];
+    const { parents } = await this.walkOrganizationParents(
+      parent.parentId,
+      client,
+      new Set([organizationId, parent.id]),
+    );
+    return [parent, ...parents].map(({ id, name, type, parentId }) => ({
+      id,
+      name,
+      type,
+      parentId,
+    }));
   }
 
   /**

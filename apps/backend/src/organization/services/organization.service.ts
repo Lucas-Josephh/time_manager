@@ -267,7 +267,12 @@ export class OrganizationService {
           { id: { in: subtreeIds } },
           teamWhere,
         );
-        return { ...organization, preview, kpis };
+        const parents = await this.hierarchy.getParentSummaries(
+          id,
+          organization.parent,
+          tx,
+        );
+        return { ...organization, parents, preview, kpis };
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
     );

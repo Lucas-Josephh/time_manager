@@ -424,7 +424,9 @@ sont comptés une seule fois.
   du périmètre.
 
 `GET /api/organizations/:id` renvoie `managerId`, `createdAt`, `updatedAt` et
-les champs `manager`, `parent`, `children` et `preview` du listing. Les KPI
+les champs `manager`, `parent`, `children` et `preview` du listing. `parents`
+contient les résumés des parents, du plus proche au plus éloigné, et vaut `[]`
+pour une racine. `children` contient uniquement les résumés des enfants directs. Les KPI
 figurent dans `data.kpis` et couvrent l’organisation consultée et ses descendants.
 Les réponses de création, de modification et de suppression utilisent le DTO
 de base avec `managerId`, `createdAt` et `updatedAt`.

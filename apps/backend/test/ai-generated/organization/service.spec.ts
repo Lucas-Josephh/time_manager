@@ -139,6 +139,7 @@ describe('OrganizationService', () => {
 
       await expect(service.findOne(organization.id, 'admin')).resolves.toEqual({
         ...organization,
+        parents: [],
         preview: { teams: [], total: 0 },
         kpis: { totalTeams: 0, totalDepartments: 0, totalEmployees: 0 },
       });

@@ -74,7 +74,8 @@ describe('Organization HTTP API', () => {
   });
 
   it('looks up and serializes the organization details', async () => {
-    const parent = { id: 'root', name: 'Root', type: 'organization', parentId: null };
+    const root = { id: 'root', name: 'Root', type: 'organization', parentId: null };
+    const parent = { id: 'parent', name: 'Parent', type: 'department', parentId: root.id };
     const manager = { id: 'manager', firstname: 'Alice', lastname: 'Martin' };
     const child = { id: 'child', name: 'Child', type: 'department', parentId: organization.id };
     const grandchild = { id: 'grandchild', parentId: child.id };
@@ -87,13 +88,13 @@ describe('Organization HTTP API', () => {
       createdAt: '2026-10-14T12:00:00.000Z',
       updatedAt: '2026-10-15T12:00:00.000Z',
     };
-    prisma.organization.findUnique.mockResolvedValue({
+    prisma.organization.findUnique.mockResolvedValueOnce({
       ...details,
       manager: { ...manager, email: 'private@example.test' },
       parent: { ...parent, managerId: 'private' },
       children: [{ ...child, children: [grandchild] }],
       internal: 'private',
-    });
+    }).mockResolvedValueOnce({ ...root, managerId: 'private' });
     prisma.organization.findMany
       .mockResolvedValueOnce([child])
       .mockResolvedValueOnce([grandchild])
@@ -115,13 +116,16 @@ describe('Organization HTTP API', () => {
         success: true,
         message: 'request_successful',
         data: {
-          ...details, manager, parent, children: [child],
+          ...details, manager, parent, parents: [parent, root], children: [child],
           preview: { teams: [team, descendantTeam], total: 5 },
           kpis: { totalTeams: 5, totalDepartments: 2, totalEmployees: 6 },
         },
       });
     expect(prisma.organization.findUnique).toHaveBeenCalledWith(expect.objectContaining({
       where: { id: organization.id },
+    }));
+    expect(prisma.organization.findUnique).toHaveBeenNthCalledWith(2, expect.objectContaining({
+      where: { id: root.id },
     }));
     expect(prisma.organization.findMany).toHaveBeenLastCalledWith(expect.objectContaining({
       where: { id: { in: [organization.id, child.id, grandchild.id] } },

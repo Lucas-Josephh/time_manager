@@ -316,6 +316,7 @@ describe('Shared API documentation', () => {
           updatedAt: { format: 'date-time' },
           manager: { nullable: true, allOf: [{ $ref: '#/components/schemas/UserSummaryDto' }] },
           parent: { nullable: true, allOf: [{ $ref: '#/components/schemas/OrganizationSummaryDto' }] },
+          parents: { items: { $ref: '#/components/schemas/OrganizationSummaryDto' } },
           children: { items: { $ref: '#/components/schemas/OrganizationSummaryDto' } },
           preview: { $ref: '#/components/schemas/OrganizationPreviewDto' },
           kpis: { $ref: '#/components/schemas/OrganizationListKpisDto' },

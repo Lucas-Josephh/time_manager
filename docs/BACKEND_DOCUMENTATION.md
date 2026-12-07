@@ -395,3 +395,22 @@ Les résultats se trouvent dans `data.items`. `data.meta` contient `total`
 Une page hors limites renvoie une liste vide ; si aucun résultat ne correspond,
 `totalPages` vaut 0. Team et Organization ne renvoient plus de tableau direct dans `data`.
 La liste des utilisateurs disponibles pour une équipe est renvoyée sans pagination.
+
+Le résumé d’une organisation expose `id`, `name`, `type` et `parentId` dans
+les réponses d’équipe et sert de base à chaque élément de `GET /api/organizations`.
+Chaque élément de cette liste inclut aussi les champs suivants.
+
+- `parent` contient le résumé du parent direct, ou `null` pour une racine.
+- `children` contient les résumés des enfants directs, triés par nom puis identifiant.
+- `preview.teams` contient jusqu’à cinq équipes visibles, avec `id` et `name`.
+  Les équipes de l’organisation passent en premier, suivies de celles des
+  descendants les plus proches.
+- `preview.total` compte toutes les équipes visibles de l’organisation et de
+  ses descendants, à tous les niveaux de la hiérarchie.
+
+Le total et l’aperçu suivent les droits de lecture des équipes. Les filtres et
+la pagination de la liste s’appliquent aux organisations dans `data.items`.
+
+`GET /api/organizations/:id` renvoie également `managerId`, `createdAt` et
+`updatedAt`, comme les réponses de création, de modification et de suppression
+d’une organisation.

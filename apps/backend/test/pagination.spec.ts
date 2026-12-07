@@ -16,7 +16,9 @@ describe('Shared list pagination', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     prisma.user.findUnique.mockResolvedValue({ id: 'admin', isAdmin: true });
-    prisma.$transaction.mockImplementation(queries => Promise.all(queries));
+    prisma.$transaction.mockImplementation(queries =>
+      typeof queries === 'function' ? queries(prisma) : Promise.all(queries),
+    );
   });
 
   describe.each([
@@ -40,7 +42,10 @@ describe('Shared list pagination', () => {
       const where = { [filter]: { contains: 'Match', mode: 'insensitive' } };
       expect(prisma[model].count).toHaveBeenCalledWith({ where });
       expect(prisma[model].findMany).toHaveBeenCalledWith(expect.objectContaining({ where, skip: 20, take: 10 }));
-      expect(prisma.$transaction).toHaveBeenCalledWith(expect.any(Array), { isolationLevel: 'RepeatableRead' });
+      expect(prisma.$transaction).toHaveBeenCalledWith(
+        expect.any(model === 'organization' ? Function : Array),
+        { isolationLevel: 'RepeatableRead' },
+      );
     });
 
     it.each([0, 25])('returns an empty page with a filtered total of %i', async total => {

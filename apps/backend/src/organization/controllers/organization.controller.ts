@@ -54,8 +54,8 @@ export class OrganizationController {
     type: OrganizationListDto,
     status: HttpStatus.OK,
   })
-  findAll(@Query() query: QueryOrganizationListDto) {
-    return this.organizationService.findAll(query);
+  findAll(@Query() query: QueryOrganizationListDto, @Req() request: AuthRequest) {
+    return this.organizationService.findAll(query, request.session!.user.id);
   }
 
   @Get(':id')

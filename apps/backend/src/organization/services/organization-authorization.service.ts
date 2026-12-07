@@ -4,6 +4,16 @@ import { PrismaService } from '../../prisma/prisma.service';
 import type { Organization, Prisma } from '../../generated/prisma/client';
 import { OrganizationHierarchyService } from './organization-hierarchy.service';
 
+export function readableTeamsWhere(
+  actor: string,
+  organizationIds: string[] | null,
+): Prisma.TeamWhereInput {
+  if (organizationIds === null) return {};
+  return {
+    OR: [{ organizationId: { in: organizationIds } }, { managerId: actor }],
+  };
+}
+
 @Injectable()
 export class OrganizationAuthorizationService {
   constructor(
@@ -11,6 +21,14 @@ export class OrganizationAuthorizationService {
     private readonly auth: AuthService,
     private readonly hierarchy: OrganizationHierarchyService,
   ) {}
+
+  async getManagedOrganizationScope(
+    actor: string,
+    tx: Prisma.TransactionClient,
+  ) {
+    if (await this.auth.isAdmin(actor, tx)) return null;
+    return this.hierarchy.getManagedOrganizationIds(actor, tx);
+  }
 
   /**
    * Assert that the actor can manage the given organization, either by being an admin or by managing it directly or indirectly.

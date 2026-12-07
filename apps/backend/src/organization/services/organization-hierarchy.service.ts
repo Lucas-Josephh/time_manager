@@ -117,10 +117,13 @@ export class OrganizationHierarchyService {
    * @param client
    */
   async getOrganizationsWithChildren(
-    fromOrganizations: Organization[],
+    fromOrganizations: Pick<Organization, 'id' | 'parentId'>[],
     client: HierarchyClient = this.prisma,
-  ): Promise<Organization[]> {
-    const organizations = new Map<string, Organization>();
+  ): Promise<Pick<Organization, 'id' | 'parentId'>[]> {
+    const organizations = new Map<
+      string,
+      Pick<Organization, 'id' | 'parentId'>
+    >();
     let currentOrganizations = fromOrganizations;
 
     while (currentOrganizations.length > 0) {
@@ -134,9 +137,22 @@ export class OrganizationHierarchyService {
       if (parentIds.length === 0) break;
       currentOrganizations = await client.organization.findMany({
         where: { parentId: { in: parentIds } },
+        select: { id: true, parentId: true },
       });
     }
 
     return [...organizations.values()];
+  }
+
+  async getManagedOrganizationIds(actor: string, client: HierarchyClient) {
+    const roots = await client.organization.findMany({
+      where: { managerId: actor },
+      select: { id: true, parentId: true },
+    });
+    const organizations = await this.getOrganizationsWithChildren(
+      roots,
+      client,
+    );
+    return organizations.map(({ id }) => id);
   }
 }

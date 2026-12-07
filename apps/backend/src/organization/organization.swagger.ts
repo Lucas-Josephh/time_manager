@@ -50,10 +50,11 @@ export function ApiOrganizationFindAll() {
     ApiOperation({
       summary: 'Lister les organisations',
       description: `### Accès
-Session requise. Le contrôle du périmètre de management n\'est pas encore implémenté.
+Session requise. Les organisations sont accessibles à toute session. Le total et l’aperçu suivent les droits de lecture des équipes.
 
 ### Filtres
 - Nom.
+- Type.
 - Parent direct.
 - Responsable.
 
@@ -61,7 +62,8 @@ Session requise. Le contrôle du périmètre de management n\'est pas encore imp
 - Tri par **nom**, puis par **identifiant**.
 - Pagination : \`page\` (défaut 1), \`limit\` (défaut 10, maximum 100).
 - Résultats dans \`data.items\` ; \`data.meta\` contient total, page, limit et totalPages.
-- Les filtres se cumulent et s’appliquent aussi au total. Sans filtrage par périmètre.`,
+- Chaque élément inclut le résumé du parent (ou \`null\`), les résumés des enfants directs et \`preview\`. Dans \`preview.teams\`, les équipes de l’organisation passent avant celles des descendants. \`preview.total\` compte toutes les équipes visibles de l’organisation et de ses descendants.
+- Les filtres de la liste se cumulent et s’appliquent aussi à \`data.meta.total\`.`,
     }),
     ApiValidationError(),
   );

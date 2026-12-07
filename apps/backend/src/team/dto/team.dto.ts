@@ -2,7 +2,7 @@ import { PaginatedDto, PaginationQueryDto } from '../../common/pagination/pagina
 import { Trim } from '../../common/decorator/transform/trim.decorator';
 import { Unique } from '../../common/validation/unique.decorator';
 import { Reference } from '../../common/validation/reference.decorator';
-import { OrganizationDetailsDto } from '../../organization/dto/organization.dto';
+import { OrganizationSummaryDto } from '../../organization/dto/organization.dto';
 import { UserSummaryDto } from '../../user/dto/user.dto';
 import { Exclude, Expose, Type } from 'class-transformer';
 import {
@@ -142,9 +142,9 @@ export class TeamDetailsDto {
 @Exclude()
 export class TeamWithRelationsDto extends TeamDetailsDto {
   @Expose()
-  @ApiProperty({ type: OrganizationDetailsDto })
-  @Type(() => OrganizationDetailsDto)
-  organization!: OrganizationDetailsDto;
+  @ApiProperty({ type: OrganizationSummaryDto })
+  @Type(() => OrganizationSummaryDto)
+  organization!: OrganizationSummaryDto;
 
   @Expose()
   @ApiProperty({

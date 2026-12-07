@@ -5,7 +5,7 @@ import { createHttpTestApp } from '../support/http-test-app';
 
 describe('Organization HTTP API', () => {
   let app: INestApplication;
-  const prisma = { user: { findUniqueOrThrow: mockFindUniqueOrThrow, findUnique: jest.fn() }, $transaction: async (callback: (tx: object) => unknown) => typeof callback === 'function' ? callback({ organization: prisma.organization, user: prisma.user }) : Promise.all(callback), organization: { count: jest.fn(), findMany: jest.fn(), findUniqueOrThrow: mockFindUniqueOrThrow, findUnique: jest.fn(), create: jest.fn(), update: jest.fn(), delete: jest.fn() } };
+  const prisma = { user: { findUniqueOrThrow: mockFindUniqueOrThrow, findUnique: jest.fn() }, $transaction: async (callback: (tx: object) => unknown) => typeof callback === 'function' ? callback(prisma) : Promise.all(callback), organization: { count: jest.fn(), findMany: jest.fn(), findUniqueOrThrow: mockFindUniqueOrThrow, findUnique: jest.fn(), create: jest.fn(), update: jest.fn(), delete: jest.fn() } };
   const organization = { id: 'department-it', name: 'IT', type: 'department' };
 
   beforeAll(async () => {
@@ -22,23 +22,28 @@ describe('Organization HTTP API', () => {
   });
 
   it('lists organizations and removes undeclared fields', async () => {
+    const root = { ...organization, parentId: null };
     prisma.organization.count.mockResolvedValue(1);
-    prisma.organization.findMany.mockResolvedValue([
-      { ...organization, internal: 'private' },
-    ]);
+    prisma.organization.findMany
+      .mockResolvedValueOnce([{ ...root, parent: null, children: [], internal: 'private' }])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ ...root, teams: [], _count: { teams: 0 } }]);
     await request(app.getHttpServer())
       .get('/api/organizations')
       .expect(200)
       .expect({
         success: true,
         message: 'request_successful',
-        data: { items: [organization], meta: { total: 1, page: 1, limit: 10, totalPages: 1 } },
+        data: {
+          items: [{ ...root, parent: null, children: [], preview: { teams: [], total: 0 } }],
+          meta: { total: 1, page: 1, limit: 10, totalPages: 1 },
+        },
       });
-    expect(prisma.organization.findMany).toHaveBeenCalledWith({
+    expect(prisma.organization.findMany).toHaveBeenCalledWith(expect.objectContaining({
       where: {},
         orderBy: [{ name: 'asc' }, { id: 'asc' }],
       skip: 0, take: 10,
-    });
+    }));
   });
 
   it('trims the name search and combines it with the other filters', async () => {
@@ -46,7 +51,7 @@ describe('Organization HTTP API', () => {
     await request(app.getHttpServer())
       .get('/api/organizations?name=%20TeCh%20&parentId=root&managerId=%20manager%20&type=department')
       .expect(200);
-    expect(prisma.organization.findMany).toHaveBeenCalledWith({
+    expect(prisma.organization.findMany).toHaveBeenCalledWith(expect.objectContaining({
       where: {
         name: { contains: 'TeCh', mode: 'insensitive' },
         parentId: 'root',
@@ -55,7 +60,7 @@ describe('Organization HTTP API', () => {
       },
       orderBy: [{ name: 'asc' }, { id: 'asc' }],
       skip: 0, take: 10,
-    });
+    }));
   });
 
   it('returns an empty list', async () => {
@@ -64,11 +69,19 @@ describe('Organization HTTP API', () => {
       .get('/api/organizations')
       .expect(200)
       .expect({ success: true, message: 'request_successful', data: { items: [], meta: { total: 0, page: 1, limit: 10, totalPages: 0 } } });
+    expect(prisma.organization.findMany).toHaveBeenCalledTimes(1);
   });
 
-  it('looks up and serializes a organization', async () => {
-    prisma.organization.findUnique.mockResolvedValue({
+  it('looks up and serializes the organization details', async () => {
+    const details = {
       ...organization,
+      parentId: 'root',
+      managerId: null,
+      createdAt: '2026-10-14T12:00:00.000Z',
+      updatedAt: '2026-10-15T12:00:00.000Z',
+    };
+    prisma.organization.findUnique.mockResolvedValue({
+      ...details,
       internal: 'private',
     });
     await request(app.getHttpServer())
@@ -77,7 +90,7 @@ describe('Organization HTTP API', () => {
       .expect({
         success: true,
         message: 'request_successful',
-        data: organization,
+        data: details,
       });
     expect(prisma.organization.findUnique).toHaveBeenCalledWith({
       where: { id: organization.id },

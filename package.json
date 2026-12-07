@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "turbo run dev",
+    "dev:demo": "node --env-file-if-exists=.env scripts/dev-demo.mjs",
     "build": "turbo run build",
     "lint": "turbo run lint",
     "test": "turbo run test",
@@ -15,6 +16,7 @@
     "prisma:generate": "pnpm --filter backend prisma:generate",
     "prisma:migrate": "pnpm --filter backend prisma:migrate",
     "prisma:db:seed": "pnpm --filter backend exec prisma db seed",
+    "prisma:db:seed:demo": "pnpm --filter backend prisma:seed:demo",
     "prisma:studio": "pnpm --filter backend prisma:studio",
     "prisma:db:push": "pnpm --filter backend exec prisma migrate deploy",
     "format": "prettier --write .",

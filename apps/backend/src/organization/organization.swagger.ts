@@ -14,30 +14,6 @@ import {
   ApiWriteErrors,
 } from '../common/swagger/api-response.decorator';
 
-export const organizationDescriptions = {
-  tree: `### Accès
-- **Administrateur** : accès à toutes les racines.
-- **Manager** : accès uniquement aux organisations dirigées via \`Organization.managerId\` et à leurs organisations enfants à tous les niveaux, sans doublons.
-
-Le rattachement d\'un utilisateur à une organisation et le management d\'équipe ne donnent aucun droit d\'accès.
-
-### Résultat
-- Tri par **nom**, puis par **identifiant**, à chaque niveau.
-- Sans filtres de query, pagination ni relations développées.`,
-
-  subtree: `Retourne l\'organisation ciblée et toutes ses organisations enfants à tous les niveaux dans un tableau contenant **une seule racine**.
-
-### Accès
-- **Administrateur** : accès autorisé.
-- **Manager** : doit diriger l\'organisation ciblée ou l\'un de ses ancêtres via \`Organization.managerId\`.
-
-Le rattachement d\'un utilisateur à une organisation et le management d\'équipe ne donnent aucun droit d\'accès.
-
-### Résultat
-- Tri par **nom**, puis par **identifiant**.
-- Sans filtres de query, pagination ni relations développées.`,
-} as const;
-
 export function ApiOrganizationController() {
   return applyDecorators(
     ApiTags('Organization'),
@@ -74,10 +50,11 @@ export function ApiOrganizationFindAll() {
     ApiOperation({
       summary: 'Lister les organisations',
       description: `### Accès
-Session requise. Le contrôle du périmètre de management n\'est pas encore implémenté.
+Session requise. Les organisations sont accessibles à toute session. Le total et l’aperçu suivent les droits de lecture des équipes.
 
 ### Filtres
 - Nom.
+- Type.
 - Parent direct.
 - Responsable.
 
@@ -85,39 +62,11 @@ Session requise. Le contrôle du périmètre de management n\'est pas encore imp
 - Tri par **nom**, puis par **identifiant**.
 - Pagination : \`page\` (défaut 1), \`limit\` (défaut 10, maximum 100).
 - Résultats dans \`data.items\` ; \`data.meta\` contient total, page, limit et totalPages.
-- Les filtres se cumulent et s’appliquent aussi au total. Sans filtrage par périmètre.`,
+- Chaque élément inclut le résumé du parent (ou \`null\`), les résumés des enfants directs et \`preview\`. Dans \`preview.teams\`, les équipes de l’organisation passent avant celles des descendants. \`preview.total\` compte toutes les équipes visibles de l’organisation et de ses descendants.
+- Les filtres de la liste se cumulent et s’appliquent aussi à \`data.meta.total\`.
+- \`data.meta.kpis\` compte les équipes visibles, leurs départements de rattachement et les utilisateurs des organisations filtrées et de leurs descendants, sur toutes les pages.`,
     }),
     ApiValidationError(),
-  );
-}
-
-export function ApiOrganizationTree() {
-  return applyDecorators(
-    ApiOperation({
-      summary: "Consulter l'arborescence des organisations",
-      description: organizationDescriptions.tree,
-    }),
-    ApiErrorResponse(
-      HttpStatus.FORBIDDEN,
-      'forbidden',
-      "Utilisateur ni administrateur ni responsable d'organisation.",
-    ),
-  );
-}
-
-export function ApiOrganizationSubtree() {
-  return applyDecorators(
-    ApiOperation({
-      summary: "Consulter le sous-arbre d'une organisation",
-      description: organizationDescriptions.subtree,
-    }),
-    ApiResourceId('department-it'),
-    ApiErrorResponse(
-      HttpStatus.FORBIDDEN,
-      'forbidden',
-      "Utilisateur ni administrateur ni responsable d'organisation.",
-    ),
-    ApiNotFoundError('not_found', 'Organisation inexistante ou inaccessible.'),
   );
 }
 
@@ -126,10 +75,10 @@ export function ApiOrganizationFindOne() {
     ApiOperation({
       summary: 'Consulter une organisation',
       description: `### Accès
-Session requise. Le contrôle du périmètre de management n\'est pas encore implémenté.
+Session requise. L’aperçu et le nombre d’équipes suivent les droits de lecture des équipes.
 
 ### Résultat
-Retourne les champs de l\'organisation sans développer les relations.`,
+Retourne les champs de l’organisation, le résumé du responsable, les résumés des parents du plus proche au plus éloigné et les résumés des enfants directs. L’aperçu et les KPI couvrent l’organisation et ses descendants.`,
     }),
     ApiResourceId('department-it'),
     ApiNotFoundError('not_found'),

@@ -272,6 +272,17 @@ describe('Shared API documentation', () => {
           },
         },
       });
+      expect(organization.get?.responses['200']).toMatchObject({
+        content: {
+          'application/json': {
+            schema: {
+              properties: {
+                data: { $ref: '#/components/schemas/OrganizationDetailViewDto' },
+              },
+            },
+          },
+        },
+      });
       expect(organizations.get?.responses['200']).toMatchObject({
         content: {
           'application/json': {
@@ -298,15 +309,80 @@ describe('Shared API documentation', () => {
         },
       );
       const schemas = document.components?.schemas;
-      expect(schemas?.OrganizationDetailsDto).toMatchObject({
-        properties: { id: {}, name: {} },
+      expect(schemas?.OrganizationDetailViewDto).toMatchObject({
+        properties: {
+          managerId: { nullable: true },
+          createdAt: { format: 'date-time' },
+          updatedAt: { format: 'date-time' },
+          manager: { nullable: true, allOf: [{ $ref: '#/components/schemas/UserSummaryDto' }] },
+          parent: { nullable: true, allOf: [{ $ref: '#/components/schemas/OrganizationSummaryDto' }] },
+          parents: { items: { $ref: '#/components/schemas/OrganizationSummaryDto' } },
+          children: { items: { $ref: '#/components/schemas/OrganizationSummaryDto' } },
+          preview: { $ref: '#/components/schemas/OrganizationPreviewDto' },
+          kpis: { $ref: '#/components/schemas/OrganizationListKpisDto' },
+        },
       });
-      expect(schemas?.OrganizationDetailsDto).toHaveProperty(
-        'properties.createdAt',
-      );
+      expect(schemas?.OrganizationListDto).toMatchObject({
+        properties: {
+          items: { items: { $ref: '#/components/schemas/OrganizationListItemDto' } },
+          meta: { $ref: '#/components/schemas/OrganizationListMetaDto' },
+        },
+      });
+      expect(schemas?.OrganizationListMetaDto).toMatchObject({
+        properties: {
+          total: { type: 'number' },
+          kpis: { $ref: '#/components/schemas/OrganizationListKpisDto' },
+        },
+      });
+      expect(schemas?.OrganizationListKpisDto).toMatchObject({
+        properties: {
+          totalTeams: { type: 'integer' },
+          totalDepartments: { type: 'integer' },
+          totalEmployees: { type: 'integer' },
+        },
+      });
+      expect(schemas?.OrganizationListItemDto).toMatchObject({
+        properties: {
+          manager: {
+            nullable: true,
+            allOf: [{ $ref: '#/components/schemas/UserSummaryDto' }],
+          },
+          parent: {
+            nullable: true,
+            allOf: [{ $ref: '#/components/schemas/OrganizationSummaryDto' }],
+          },
+          children: { items: { $ref: '#/components/schemas/OrganizationSummaryDto' } },
+          preview: { $ref: '#/components/schemas/OrganizationPreviewDto' },
+        },
+      });
+      expect(schemas?.OrganizationPreviewDto).toMatchObject({
+        properties: {
+          total: {
+            type: 'integer',
+            minimum: 0,
+          },
+          teams: {
+            maxItems: 5,
+            items: { $ref: '#/components/schemas/OrganizationTeamPreviewDto' },
+          },
+        },
+      });
+      expect(schemas?.OrganizationSummaryDto).toMatchObject({
+        properties: {
+          id: {}, name: {}, type: {}, parentId: { nullable: true },
+        },
+      });
+      for (const field of ['managerId', 'createdAt', 'updatedAt']) {
+        expect(schemas?.OrganizationSummaryDto).not.toHaveProperty(`properties.${field}`);
+        expect(schemas?.OrganizationDetailsDto).toHaveProperty(`properties.${field}`);
+      }
+      expect(schemas?.OrganizationDetailsDto).toMatchObject({
+        properties: { id: {}, name: {}, type: {}, parentId: { nullable: true } },
+      });
       expect(schemas?.UserSummaryDto).not.toHaveProperty('properties.email');
       expect(schemas?.TeamWithRelationsDto).toMatchObject({
         properties: {
+          organization: { $ref: '#/components/schemas/OrganizationSummaryDto' },
           members: { items: { $ref: '#/components/schemas/UserSummaryDto' } },
         },
       });

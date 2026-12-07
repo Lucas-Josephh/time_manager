@@ -7,9 +7,11 @@ import { createHttpTestApp } from '../support/http-test-app';
 
 describe('Organization CRUD contracts', () => {
   let app: INestApplication;
+  const summary = {
+    id: 'org-engineering', name: 'Engineering', type: 'department', parentId: null,
+  };
   const organization = {
-    id: 'org-engineering', name: 'Engineering',
-    parentId: null, managerId: null,
+    ...summary, managerId: 'manager',
     createdAt: '2026-10-16T10:00:00.000Z', updatedAt: '2026-10-16T10:00:00.000Z',
   };
   const delegate = {
@@ -36,7 +38,7 @@ describe('Organization CRUD contracts', () => {
     delegate.findMany.mockResolvedValue([organization]);
     delegate.count.mockResolvedValue(1);
     prisma.user.findUnique.mockResolvedValue({ id: 'manager', isAdmin: true });
-    prisma.$transaction.mockImplementation(async (callback) => typeof callback === 'function' ? callback({ organization: delegate, user: prisma.user }) : Promise.all(callback));
+    prisma.$transaction.mockImplementation(async (callback) => typeof callback === 'function' ? callback(prisma) : Promise.all(callback));
   });
   afterEach(() => { jest.restoreAllMocks(); });
 
@@ -51,15 +53,92 @@ describe('Organization CRUD contracts', () => {
     expect(prisma.$transaction).not.toHaveBeenCalled();
   });
 
-  it('combines list filters without exposing internal fields', async () => {
-    delegate.findMany.mockResolvedValue([{ ...organization, users: [{ email: 'private@example.com' }], secret: true, description: 'Unsupported' }]);
+  it('combines list filters and returns shallow relation summaries', async () => {
+    const parent = { id: 'root', name: 'Root', type: 'organization', parentId: null };
+    const child = { id: 'child', name: 'Child', type: 'department', parentId: summary.id };
+    const team = { id: 'team-support', name: 'Support' };
+    const descendantTeam = { id: 'team-admin', name: 'Administration' };
+    const grandchild = { id: 'grandchild', parentId: child.id };
+    const manager = { id: 'manager', firstname: 'Alice', lastname: 'Martin' };
+    delegate.findMany.mockResolvedValueOnce([{
+      ...organization,
+      parentId: parent.id,
+      parent: { ...parent, managerId: 'private' },
+      manager: { ...manager, email: 'private@example.test' },
+      children: [{ ...child, children: [{ id: 'grandchild' }] }],
+      secret: true,
+    }]).mockResolvedValueOnce([child])
+      .mockResolvedValueOnce([grandchild])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([
+        { ...child, _count: { teams: 0 }, teams: [] },
+        { ...summary, parentId: parent.id, _count: { teams: 1 }, teams: [{ ...team, managerId: 'private' }] },
+        { ...grandchild, _count: { teams: 7 }, teams: [descendantTeam] },
+      ])
+      .mockResolvedValueOnce([{ ...summary, parentId: parent.id }])
+      .mockResolvedValueOnce([child])
+      .mockResolvedValueOnce([grandchild])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([
+        { type: 'department', _count: { teams: 1, users: 2 } },
+        { type: 'department', _count: { teams: 0, users: 1 } },
+        { type: 'department', _count: { teams: 7, users: 3 } },
+      ]);
     const response = await request(app.getHttpServer()).get('/api/organizations')
       .query({ name: 'eng', parentId: 'root', managerId: 'manager' }).expect(200);
-    expect(response.body.data).toEqual({ items: [organization], meta: { total: 1, page: 1, limit: 10, totalPages: 1 } });
-    expect(delegate.findMany).toHaveBeenCalledWith({
+    expect(response.body.data).toEqual({
+      items: [{
+        ...summary,
+        parentId: parent.id,
+        parent,
+        manager,
+        children: [child],
+        preview: { teams: [team, descendantTeam], total: 8 },
+      }],
+      meta: { total: 1, page: 1, limit: 10, totalPages: 1, kpis: { totalTeams: 8, totalDepartments: 2, totalEmployees: 6 } },
+    });
+    expect(delegate.findMany).toHaveBeenCalledWith(expect.objectContaining({
       where: { name: { contains: 'eng', mode: 'insensitive' }, parentId: 'root', managerId: 'manager' },
       orderBy: [{ name: 'asc' }, { id: 'asc' }],
       skip: 0, take: 10,
+      select: expect.objectContaining({ manager: { select: { id: true, firstname: true, lastname: true } } }),
+    }));
+  });
+
+  it('counts KPIs below all filtered matches even on an empty page', async () => {
+    const root = { id: 'root', parentId: 'company' };
+    const child = { id: 'child', parentId: root.id };
+    const grandchild = { id: 'grandchild', parentId: child.id };
+    delegate.count.mockResolvedValue(2);
+    delegate.findMany
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([root, child])
+      .mockResolvedValueOnce([child, grandchild])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([
+        { type: 'organization', _count: { teams: 1, users: 2 } },
+        { type: 'department', _count: { teams: 2, users: 3 } },
+        { type: 'department', _count: { teams: 0, users: 4 } },
+      ]);
+
+    const filters = { name: 'eng', managerId: 'manager' };
+    const response = await request(app.getHttpServer()).get('/api/organizations')
+      .query({ ...filters, page: 5, limit: 1 }).expect(200);
+
+    expect(response.body.data).toEqual({
+      items: [],
+      meta: {
+        total: 2, page: 5, limit: 1, totalPages: 2,
+        kpis: { totalTeams: 3, totalDepartments: 1, totalEmployees: 9 },
+      },
+    });
+    expect(delegate.findMany).toHaveBeenNthCalledWith(2, {
+      where: { ...filters, name: { contains: 'eng', mode: 'insensitive' } },
+      select: { id: true, parentId: true },
+    });
+    expect(delegate.findMany).toHaveBeenLastCalledWith({
+      where: { id: { in: ['root', 'child', 'grandchild'] } },
+      select: { type: true, _count: { select: { teams: { where: {} }, users: true } } },
     });
   });
 

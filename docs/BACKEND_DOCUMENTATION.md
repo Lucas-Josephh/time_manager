@@ -93,13 +93,13 @@ de la supprimer.
 
 Les providers `OrganizationService`, `OrganizationAuthorizationService` et `OrganizationHierarchyService` sont déclarés dans `OrganizationModule` et placés dans `organization/services/`. Le contrôleur se trouve dans `organization/controllers/` et utilise `AuthGuard` pour authentifier les requêtes.
 
-`OrganizationHierarchyService` regroupe les parcours d’ancêtres et descendants, la validation des cycles. Il est exporté par `OrganizationModule` et injecté dans les services Organization et Team. Les méthodes de lecture reçoivent le client transactionnel en argument ; celui-ci n’est jamais stocké dans le provider partagé. La construction triée de l’arbre est assurée par la fonction pure `buildOrganizationTree` dans `organization/utils/build-organization-tree.ts`, sans accès à Prisma. `OrganizationService.tree()` orchestre le chargement puis cette construction.
+`OrganizationHierarchyService` regroupe les parcours d’ancêtres et descendants, la validation des cycles. Il est exporté par `OrganizationModule` et injecté dans les services Organization et Team. Les méthodes de lecture reçoivent le client transactionnel en argument ; celui-ci n’est jamais stocké dans le provider partagé.
 
 Le service métier reçoit l’auteur pour chaque création, modification et suppression. Il charge la cible et vérifie les droits via `OrganizationAuthorizationService` dans la même transaction Serializable que l’écriture. Un appel interne bénéficie ainsi des mêmes contrôles que les routes HTTP.
 
 Les admins peuvent tout gérer. Un manager d’organisation peut gérer son organisation et ses descendants. Un déplacement exige les droits sur la cible actuelle et le nouveau parent. Créer une racine ou détacher une organisation en racine exige un admin ; conserver un parent déjà nul reste autorisé au manager de cette racine. Le manager proposé dans la requête ne donne aucun droit à l’auteur.
 
-Les règles de lecture existantes sont conservées : liste paginée et détail accessibles aux utilisateurs authentifiés ; arbres limités aux branches gérées, ou à toutes les branches pour l’admin. Le périmètre et les données de l’arbre sont chargés dans une transaction RepeatableRead. Les appartenances ne changent pas lors d’un déplacement.
+La liste paginée et le détail sont accessibles aux utilisateurs authentifiés. Les appartenances ne changent pas lors d’un déplacement.
 
 Après authentification, les DTO sont validés avant l’appel aux services. Une requête PATCH avec un body invalide renvoie donc 400 même si la cible est absente ; avec un body valide, une cible absente renvoie 404.
 
@@ -394,9 +394,39 @@ Les résultats se trouvent dans `data.items`. `data.meta` contient `total`
 (nombre de résultats filtrés), `page`, `limit` et `totalPages`.
 Une page hors limites renvoie une liste vide ; si aucun résultat ne correspond,
 `totalPages` vaut 0. Team et Organization ne renvoient plus de tableau direct dans `data`.
-Les arbres d’organisations et les utilisateurs disponibles pour une équipe ne sont pas concernés.
+La liste des utilisateurs disponibles pour une équipe est renvoyée sans pagination.
 
-Les routes `GET /api/organizations/tree` et `GET /api/organizations/:id/tree`
-ne prennent aucun paramètre de query : elles renvoient toutes les branches autorisées
-ou le sous-arbre ciblé par `:id`. Les anciens filtres `name`, `managerId` et `parentId`
-ne s’y appliquent plus. Les filtres de la liste paginée restent disponibles.
+Le résumé d’une organisation expose `id`, `name`, `type` et `parentId` dans
+les réponses d’équipe et sert de base à chaque élément de `GET /api/organizations`.
+Chaque élément de cette liste inclut aussi les champs suivants.
+
+- `parent` contient le résumé du parent direct, ou `null` pour une racine.
+- `manager` contient `id`, `firstname` et `lastname` du responsable, ou `null`
+  si aucun responsable n’est renseigné.
+- `children` contient les résumés des enfants directs, triés par nom puis identifiant.
+- `preview.teams` contient jusqu’à cinq équipes visibles, avec `id` et `name`.
+  Les équipes de l’organisation passent en premier, suivies de celles des
+  descendants les plus proches.
+- `preview.total` compte toutes les équipes visibles de l’organisation et de
+  ses descendants, à tous les niveaux de la hiérarchie.
+
+Le total et l’aperçu suivent les droits de lecture des équipes. Les filtres et
+la pagination de la liste s’appliquent aux organisations dans `data.items`.
+
+`data.meta.kpis` couvre toutes les organisations correspondant aux filtres et
+leurs descendants, indépendamment de la page. Les sous-arbres qui se recouvrent
+sont comptés une seule fois.
+
+- `totalTeams` compte les équipes visibles du périmètre.
+- `totalDepartments` compte les départements du périmètre auxquels au moins une
+  équipe visible est directement rattachée.
+- `totalEmployees` compte les utilisateurs directement rattachés aux organisations
+  du périmètre.
+
+`GET /api/organizations/:id` renvoie `managerId`, `createdAt`, `updatedAt` et
+les champs `manager`, `parent`, `children` et `preview` du listing. `parents`
+contient les résumés des parents, du plus proche au plus éloigné, et vaut `[]`
+pour une racine. `children` contient uniquement les résumés des enfants directs. Les KPI
+figurent dans `data.kpis` et couvrent l’organisation consultée et ses descendants.
+Les réponses de création, de modification et de suppression utilisent le DTO
+de base avec `managerId`, `createdAt` et `updatedAt`.

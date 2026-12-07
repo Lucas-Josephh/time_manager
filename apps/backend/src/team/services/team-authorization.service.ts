@@ -3,6 +3,7 @@ import { AuthService } from '../../auth/auth.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma, Team } from '../../generated/prisma/client';
 import { OrganizationHierarchyService } from '../../organization/services/organization-hierarchy.service';
+import { readableTeamsWhere } from '../../organization/services/organization-authorization.service';
 
 @Injectable()
 export class TeamAuthorizationService {
@@ -132,25 +133,26 @@ export class TeamAuthorizationService {
     tx: Prisma.TransactionClient = this.prisma,
   ): Promise<string[] | null> {
     if (await this.auth.isAdmin(actor, tx)) return null;
+    if (!includeTeams)
+      return this.hierarchy.getManagedOrganizationIds(actor, tx);
     const roots = (
       await tx.organization.findMany({
         where: { managerId: actor },
         select: { id: true },
       })
     ).map((o) => o.id);
-    if (includeTeams)
-      roots.push(
-        ...(
-          await tx.team.findMany({
-            where: { managerId: actor },
-            select: { organizationId: true },
-          })
-        ).map((t) => t.organizationId),
-      );
+    const teams = await tx.team.findMany({
+      where: { managerId: actor },
+      select: { organizationId: true },
+    });
+    roots.push(...teams.map((team) => team.organizationId));
     const organizations = await tx.organization.findMany({
       where: { id: { in: [...new Set(roots)] } },
     });
-    const descendants = await this.hierarchy.getOrganizationsWithChildren(organizations, tx);
+    const descendants = await this.hierarchy.getOrganizationsWithChildren(
+      organizations,
+      tx,
+    );
     return descendants.map(({ id }) => id);
   }
 
@@ -171,6 +173,6 @@ export class TeamAuthorizationService {
       select: { id: true },
     });
     if (!ids.length && !managed.length) throw new ForbiddenException();
-    return { OR: [{ organizationId: { in: ids } }, { managerId: actor }] };
+    return readableTeamsWhere(actor, ids);
   }
 }

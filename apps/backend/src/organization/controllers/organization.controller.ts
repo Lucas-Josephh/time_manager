@@ -22,6 +22,7 @@ import {
 } from '@nestjs/common';
 import { OrganizationService } from '../services/organization.service';
 import {
+  OrganizationDetailViewDto,
   OrganizationDetailsDto,
   OrganizationListDto,
   OrganizationDto,
@@ -61,11 +62,11 @@ export class OrganizationController {
   @Get(':id')
   @ApiOrganizationFindOne()
   @ApiResult({
-    type: OrganizationDetailsDto,
+    type: OrganizationDetailViewDto,
     status: HttpStatus.OK,
   })
-  findOne(@Param('id') id: string) {
-    return this.organizationService.findOne(id);
+  findOne(@Param('id') id: string, @Req() request: AuthRequest) {
+    return this.organizationService.findOne(id, request.session!.user.id);
   }
 
   @Patch(':id')

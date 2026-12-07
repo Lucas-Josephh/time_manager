@@ -135,32 +135,38 @@ describe('OrganizationService', () => {
   describe('findOne', () => {
     it('returns the organization matching the requested identifier', async () => {
       prisma.organization.findUnique.mockResolvedValue(organization);
+      prisma.organization.findMany.mockResolvedValue([]);
 
-      await expect(service.findOne(organization.id)).resolves.toEqual(organization);
-      expect(prisma.organization.findUnique).toHaveBeenCalledWith({
-        where: { id: organization.id },
+      await expect(service.findOne(organization.id, 'admin')).resolves.toEqual({
+        ...organization,
+        preview: { teams: [], total: 0 },
+        kpis: { totalTeams: 0, totalDepartments: 0, totalEmployees: 0 },
       });
+      expect(prisma.organization.findUnique).toHaveBeenCalledWith(expect.objectContaining({
+        where: { id: organization.id },
+      }));
       expect(prisma.organization.findUnique).toHaveBeenCalledTimes(1);
     });
 
     it('propagates P2025 when the organization is missing', async () => {
       prisma.organization.findUnique.mockResolvedValue(null);
 
-      const result = service.findOne('missing-organization');
+      const result = service.findOne('missing-organization', 'admin');
 
       await expect(result).rejects.toMatchObject({
         code: 'P2025',
       });
-      expect(prisma.organization.findUnique).toHaveBeenCalledWith({
+      expect(prisma.organization.findUnique).toHaveBeenCalledWith(expect.objectContaining({
         where: { id: 'missing-organization' },
-      });
+      }));
+      expect(prisma.organization.findMany).not.toHaveBeenCalled();
     });
 
     it('propagates database failures instead of reporting a missing organization', async () => {
       const error = new Error('Database unavailable');
       prisma.organization.findUnique.mockRejectedValue(error);
 
-      await expect(service.findOne(organization.id)).rejects.toBe(error);
+      await expect(service.findOne(organization.id, 'admin')).rejects.toBe(error);
     });
   });
 });

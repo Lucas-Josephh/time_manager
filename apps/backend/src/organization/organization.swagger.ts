@@ -75,10 +75,10 @@ export function ApiOrganizationFindOne() {
     ApiOperation({
       summary: 'Consulter une organisation',
       description: `### Accès
-Session requise. Le contrôle du périmètre de management n\'est pas encore implémenté.
+Session requise. L’aperçu et le nombre d’équipes suivent les droits de lecture des équipes.
 
 ### Résultat
-Retourne les champs de l\'organisation sans développer les relations.`,
+Retourne les champs de l’organisation, les résumés du responsable et du parent direct, et les enfants directs. L’aperçu et les KPI couvrent l’organisation et ses descendants.`,
     }),
     ApiResourceId('department-it'),
     ApiNotFoundError('not_found'),

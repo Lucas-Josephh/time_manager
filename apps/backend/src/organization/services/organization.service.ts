@@ -11,6 +11,7 @@ import { OrganizationType } from '../../generated/prisma/enums';
 import { Prisma } from '../../generated/prisma/client';
 import {
   ORGANIZATION_TEAM_PREVIEW_LIMIT,
+  type OrganizationDetailViewDto,
   OrganizationDto,
   type OrganizationListItemDto,
   type OrganizationListKpisDto,
@@ -24,6 +25,16 @@ const organizationSummarySelect = {
   name: true,
   type: true,
   parentId: true,
+} as const satisfies Prisma.OrganizationSelect;
+
+const organizationWithRelationsSelect = {
+  ...organizationSummarySelect,
+  manager: { select: { id: true, firstname: true, lastname: true } },
+  parent: { select: organizationSummarySelect },
+  children: {
+    select: organizationSummarySelect,
+    orderBy: [{ name: 'asc' }, { id: 'asc' }],
+  },
 } as const satisfies Prisma.OrganizationSelect;
 
 @Injectable()
@@ -86,24 +97,19 @@ export class OrganizationService {
               where,
               ...range,
               orderBy: [{ name: 'asc' }, { id: 'asc' }],
-              select: {
-                ...organizationSummarySelect,
-                manager: {
-                  select: { id: true, firstname: true, lastname: true },
-                },
-                parent: { select: organizationSummarySelect },
-                children: {
-                  select: organizationSummarySelect,
-                  orderBy: [{ name: 'asc' }, { id: 'asc' }],
-                },
-              },
+              select: organizationWithRelationsSelect,
             });
             const total = await tx.organization.count({ where });
             if (organizations.length === 0) return [[], total];
 
+            const subtree = await this.hierarchy.getOrganizationsWithChildren(
+              organizations,
+              tx,
+            );
             const previews = await this.buildTeamPreviews(
               tx,
               organizations,
+              subtree.map(({ id }) => id),
               teamWhere,
             );
             const items = organizations.map((organization, index) => ({
@@ -139,7 +145,14 @@ export class OrganizationService {
       );
       scope = { id: { in: subtree.map(({ id }) => id) } };
     }
+    return this.getKpis(tx, scope, teamWhere);
+  }
 
+  private async getKpis(
+    tx: Prisma.TransactionClient,
+    scope: Prisma.OrganizationWhereInput,
+    teamWhere: Prisma.TeamWhereInput,
+  ): Promise<OrganizationListKpisDto> {
     const organizations = await tx.organization.findMany({
       where: scope,
       select: {
@@ -161,15 +174,12 @@ export class OrganizationService {
 
   private async buildTeamPreviews(
     tx: Prisma.TransactionClient,
-    roots: Pick<OrganizationListItemDto, 'id' | 'parentId'>[],
+    roots: Pick<OrganizationListItemDto, 'id'>[],
+    subtreeIds: string[],
     teamWhere: Prisma.TeamWhereInput,
   ): Promise<OrganizationPreviewDto[]> {
-    const subtree = await this.hierarchy.getOrganizationsWithChildren(
-      roots,
-      tx,
-    );
     const organizations = await tx.organization.findMany({
-      where: { id: { in: subtree.map(({ id }) => id) } },
+      where: { id: { in: subtreeIds } },
       orderBy: [{ name: 'asc' }, { id: 'asc' }],
       select: {
         id: true,
@@ -219,12 +229,48 @@ export class OrganizationService {
   }
 
   /**
-   * Return a single organization by its unique identifier.
+   * Return the organization and the team and employee KPIs for its subtree.
    *
    * @param id
+   * @param actor
    */
-  findOne(id: string) {
-    return this.prisma.organization.findUniqueOrThrow({ where: { id } });
+  findOne(id: string, actor: string): Promise<OrganizationDetailViewDto> {
+    return this.prisma.$transaction(
+      async (tx) => {
+        const organization = await tx.organization.findUniqueOrThrow({
+          where: { id },
+          select: {
+            ...organizationWithRelationsSelect,
+            managerId: true,
+            createdAt: true,
+            updatedAt: true,
+          },
+        });
+        const managed = await this.authorization.getManagedOrganizationScope(
+          actor,
+          tx,
+        );
+        const teamWhere = readableTeamsWhere(actor, managed);
+        const subtree = await this.hierarchy.getOrganizationsWithChildren(
+          [organization],
+          tx,
+        );
+        const subtreeIds = subtree.map((node) => node.id);
+        const [preview] = await this.buildTeamPreviews(
+          tx,
+          [organization],
+          subtreeIds,
+          teamWhere,
+        );
+        const kpis = await this.getKpis(
+          tx,
+          { id: { in: subtreeIds } },
+          teamWhere,
+        );
+        return { ...organization, preview, kpis };
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
   }
 
   /**

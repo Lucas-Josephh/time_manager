@@ -423,6 +423,8 @@ sont comptés une seule fois.
 - `totalEmployees` compte les utilisateurs directement rattachés aux organisations
   du périmètre.
 
-`GET /api/organizations/:id` renvoie également `managerId`, `createdAt` et
-`updatedAt`, comme les réponses de création, de modification et de suppression
-d’une organisation.
+`GET /api/organizations/:id` renvoie `managerId`, `createdAt`, `updatedAt` et
+les champs `manager`, `parent`, `children` et `preview` du listing. Les KPI
+figurent dans `data.kpis` et couvrent l’organisation consultée et ses descendants.
+Les réponses de création, de modification et de suppression utilisent le DTO
+de base avec `managerId`, `createdAt` et `updatedAt`.

@@ -5,7 +5,12 @@ import {
 } from '../../common/pagination/pagination.dto';
 import { Trim } from '../../common/decorator/transform/trim.decorator';
 import { Reference } from '../../common/validation/reference.decorator';
-import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
+import {
+  ApiProperty,
+  ApiPropertyOptional,
+  IntersectionType,
+  PartialType,
+} from '@nestjs/swagger';
 import { Exclude, Expose, Type } from 'class-transformer';
 import { OrganizationType } from '../../generated/prisma/enums';
 import { UserSummaryDto } from '../../user/dto/user.dto';
@@ -223,6 +228,17 @@ export class OrganizationListKpisDto {
       'Utilisateurs directement rattachés aux organisations du périmètre filtré.',
   })
   totalEmployees!: number;
+}
+
+@Exclude()
+export class OrganizationDetailViewDto extends IntersectionType(
+  OrganizationDetailsDto,
+  OrganizationListItemDto,
+) {
+  @Expose()
+  @Type(() => OrganizationListKpisDto)
+  @ApiProperty({ type: OrganizationListKpisDto })
+  kpis!: OrganizationListKpisDto;
 }
 
 @Exclude()

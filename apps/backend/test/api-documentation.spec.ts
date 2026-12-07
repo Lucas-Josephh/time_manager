@@ -272,6 +272,17 @@ describe('Shared API documentation', () => {
           },
         },
       });
+      expect(organization.get?.responses['200']).toMatchObject({
+        content: {
+          'application/json': {
+            schema: {
+              properties: {
+                data: { $ref: '#/components/schemas/OrganizationDetailViewDto' },
+              },
+            },
+          },
+        },
+      });
       expect(organizations.get?.responses['200']).toMatchObject({
         content: {
           'application/json': {
@@ -298,6 +309,18 @@ describe('Shared API documentation', () => {
         },
       );
       const schemas = document.components?.schemas;
+      expect(schemas?.OrganizationDetailViewDto).toMatchObject({
+        properties: {
+          managerId: { nullable: true },
+          createdAt: { format: 'date-time' },
+          updatedAt: { format: 'date-time' },
+          manager: { nullable: true, allOf: [{ $ref: '#/components/schemas/UserSummaryDto' }] },
+          parent: { nullable: true, allOf: [{ $ref: '#/components/schemas/OrganizationSummaryDto' }] },
+          children: { items: { $ref: '#/components/schemas/OrganizationSummaryDto' } },
+          preview: { $ref: '#/components/schemas/OrganizationPreviewDto' },
+          kpis: { $ref: '#/components/schemas/OrganizationListKpisDto' },
+        },
+      });
       expect(schemas?.OrganizationListDto).toMatchObject({
         properties: {
           items: { items: { $ref: '#/components/schemas/OrganizationListItemDto' } },

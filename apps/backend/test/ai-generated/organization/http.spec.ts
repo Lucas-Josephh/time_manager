@@ -74,28 +74,58 @@ describe('Organization HTTP API', () => {
   });
 
   it('looks up and serializes the organization details', async () => {
+    const parent = { id: 'root', name: 'Root', type: 'organization', parentId: null };
+    const manager = { id: 'manager', firstname: 'Alice', lastname: 'Martin' };
+    const child = { id: 'child', name: 'Child', type: 'department', parentId: organization.id };
+    const grandchild = { id: 'grandchild', parentId: child.id };
+    const team = { id: 'team-support', name: 'Support' };
+    const descendantTeam = { id: 'team-admin', name: 'Administration' };
     const details = {
       ...organization,
-      parentId: 'root',
-      managerId: null,
+      parentId: parent.id,
+      managerId: manager.id,
       createdAt: '2026-10-14T12:00:00.000Z',
       updatedAt: '2026-10-15T12:00:00.000Z',
     };
     prisma.organization.findUnique.mockResolvedValue({
       ...details,
+      manager: { ...manager, email: 'private@example.test' },
+      parent: { ...parent, managerId: 'private' },
+      children: [{ ...child, children: [grandchild] }],
       internal: 'private',
     });
+    prisma.organization.findMany
+      .mockResolvedValueOnce([child])
+      .mockResolvedValueOnce([grandchild])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([
+        { ...child, teams: [], _count: { teams: 0 } },
+        { ...grandchild, teams: [descendantTeam], _count: { teams: 4 } },
+        { ...details, teams: [team], _count: { teams: 1 } },
+      ])
+      .mockResolvedValueOnce([
+        { type: 'department', _count: { teams: 1, users: 2 } },
+        { type: 'department', _count: { teams: 0, users: 1 } },
+        { type: 'department', _count: { teams: 4, users: 3 } },
+      ]);
     await request(app.getHttpServer())
       .get(`/api/organizations/${organization.id}`)
       .expect(200)
       .expect({
         success: true,
         message: 'request_successful',
-        data: details,
+        data: {
+          ...details, manager, parent, children: [child],
+          preview: { teams: [team, descendantTeam], total: 5 },
+          kpis: { totalTeams: 5, totalDepartments: 2, totalEmployees: 6 },
+        },
       });
-    expect(prisma.organization.findUnique).toHaveBeenCalledWith({
+    expect(prisma.organization.findUnique).toHaveBeenCalledWith(expect.objectContaining({
       where: { id: organization.id },
-    });
+    }));
+    expect(prisma.organization.findMany).toHaveBeenLastCalledWith(expect.objectContaining({
+      where: { id: { in: [organization.id, child.id, grandchild.id] } },
+    }));
   });
 
   it('returns a standard 404 for an absent organization', async () => {

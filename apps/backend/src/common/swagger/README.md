@@ -11,8 +11,8 @@ Exemple dans un contrôleur :
 ```ts
 @Get(':id')
 @ApiOrganizationFindOne()
-findOne(@Param('id') id: string) {
-  return this.organizationService.findOne(id);
+findOne(@Param('id') id: string, @Req() request: AuthRequest) {
+  return this.organizationService.findOne(id, request.session!.user.id);
 }
 ```
 

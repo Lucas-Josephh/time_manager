@@ -57,8 +57,8 @@ export class OrganizationController {
     type: OrganizationListDto,
     status: HttpStatus.OK,
   })
-  findAll(@Query() query: QueryOrganizationListDto, @Req() request: AuthRequest) {
-    return this.organizationService.findAll(request.session!.user.id, query);
+  findAll(@Query() query: QueryOrganizationListDto) {
+    return this.organizationService.findAll(query);
   }
 
   @Get('tree')
@@ -94,8 +94,8 @@ export class OrganizationController {
     type: OrganizationDetailsDto,
     status: HttpStatus.OK,
   })
-  findOne(@Param('id') id: string, @Req() request: AuthRequest) {
-    return this.organizationService.findOne(id, request.session!.user.id);
+  findOne(@Param('id') id: string) {
+    return this.organizationService.findOne(id);
   }
 
   @Patch(':id')

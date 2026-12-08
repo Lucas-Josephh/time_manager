@@ -124,7 +124,14 @@ Pour ajouter un utilisateur sans équipe, son organisation doit être dans le p�
 
 La nomination peut viser tout utilisateur existant, y compris un membre d’une autre équipe. Un membre de la cible doit d’abord en être retiré explicitement. Un déplacement conserve membres et manager ; une suppression avec membres est refusée.
 
-`GET /api/team/available-users?usage=member|transfer|manager&teamId=...` exige un usage et une cible. Les candidats membres sont sans équipe, les candidats transférables appartiennent à une autre équipe accessible, les candidats managers peuvent appartenir à une autre équipe. Le manager de la cible est exclu des candidats membres. Les contrôles sont répétés lors de l’écriture.
+`GET /api/team/available-users?usage=member` permet aux administrateurs de lister
+les utilisateurs sans équipe avant de créer une équipe. Avec `teamId`, un
+administrateur ou un manager habilité à gérer l’équipe cible peut consulter les
+candidats de son périmètre. Le manager de la cible est exclu des candidats membres.
+Les usages `transfer` et `manager` exigent un `teamId`. Les candidats
+transférables appartiennent à une autre équipe accessible et les candidats
+managers peuvent appartenir à une autre équipe. Les contrôles sont répétés lors
+de l’écriture.
 
 Tous les candidats de création sont vérifiés avant écriture. Une erreur annule toute la transaction. Les candidats membres indisponibles renvoient `409 team_members_unavailable` avec `data.unavailableMembers`.
 

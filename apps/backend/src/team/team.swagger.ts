@@ -117,9 +117,17 @@ export function ApiTeamFindAvailableUsers() {
   return applyDecorators(
     ApiOperation({
       summary: 'Lister les utilisateurs accessibles pour constituer une équipe',
-      description: `usage=member|transfer|manager et teamId sont obligatoires. member : utilisateurs sans équipe dans le périmètre autorisé. transfer : membres des autres équipes accessibles. manager : tout utilisateur existant sauf les membres de la cible. Les droits sur la cible sont vérifiés.`,
+      description: `- **member** liste les utilisateurs sans équipe. Sans \`teamId\`, seuls les administrateurs ont accès à la liste, toutes organisations confondues. Avec \`teamId\`, les droits sur l’équipe cible et le périmètre des candidats sont vérifiés. Le manager de la cible est exclu.
+- **transfer** liste les membres des autres équipes accessibles. \`teamId\` est requis.
+- **manager** liste les utilisateurs qui ne sont pas membres de l’équipe cible. \`teamId\` est requis.`,
     }),
-    ApiErrorResponse(HttpStatus.FORBIDDEN, 'forbidden', 'Aucun droit de gestion d’organisation ou d’équipe.'),
+    ApiValidationError(),
+    ApiNotFoundError('not_found'),
+    ApiErrorResponse(
+      HttpStatus.FORBIDDEN,
+      'forbidden',
+      'Administrateur requis sans teamId ou droits de gestion insuffisants sur l’équipe cible.',
+    ),
   );
 }
 

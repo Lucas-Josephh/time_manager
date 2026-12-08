@@ -2,7 +2,6 @@ import { ConflictException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma, Team } from '../../generated/prisma/client';
 import { TeamAuthorizationService } from './team-authorization.service';
-import { AvailableUsersQueryDto } from '../dto/team-actions.dto';
 
 @Injectable()
 export class TeamMembersService {
@@ -113,22 +112,31 @@ export class TeamMembersService {
     );
   }
 
-  async findAvailableUsers(actor: string, query: AvailableUsersQueryDto) {
+  async findUnassignedUsersForCreation(actor: string) {
+    await this.authorization.assertCanListCandidatesWithoutTeam(actor);
+    return this.listCandidates({ teamId: null });
+  }
+
+  async findAvailableUsers(actor: string, teamId: string, usage: 'member' | 'transfer') {
     const target = await this.prisma.team.findUniqueOrThrow({
-      where: { id: query.teamId },
+      where: { id: teamId },
     });
     await this.authorization.assertCanManageMembers(target, actor);
     const scope = await this.authorization.getOrganizationScope(actor, true);
     const teamScope = await this.authorization.getReadScope(actor);
     const where: Prisma.UserWhereInput =
-      query.usage === 'transfer'
-        ? { teamId: { not: query.teamId }, team: { is: teamScope } }
+      usage === 'transfer'
+        ? { teamId: { not: teamId }, team: { is: teamScope } }
         : {
             teamId: null,
             ...(scope === null ? {} : { organizationId: { in: scope } }),
           };
+    return this.listCandidates({ AND: [where, { id: { not: target.managerId ?? '' } }] });
+  }
+
+  private listCandidates(where: Prisma.UserWhereInput) {
     return this.prisma.user.findMany({
-      where: { AND: [where, { id: { not: target.managerId ?? '' } }] },
+      where,
       select: { id: true, firstname: true, lastname: true, image: true },
       orderBy: [{ lastname: 'asc' }, { firstname: 'asc' }, { id: 'asc' }],
     });

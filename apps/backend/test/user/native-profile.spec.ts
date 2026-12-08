@@ -46,6 +46,29 @@ describe('Native Better Auth profile contract', () => {
       .get('/api/auth/get-session')
       .set('Cookie', cookies);
 
+  it('reflects changes to manager assignments without signing in again', async () => {
+    context.findUserRoles
+      .mockResolvedValueOnce({
+        managedTeams: [{ id: 'team' }],
+        managedOrganizations: [],
+      })
+      .mockResolvedValueOnce({
+        managedTeams: [],
+        managedOrganizations: [{ id: 'org' }],
+      });
+
+    expect((await session().expect(200)).body.user).toMatchObject({
+      isAdmin: false,
+      isTeamManager: true,
+      isOrganizationManager: false,
+    });
+    expect((await session().expect(200)).body.user).toMatchObject({
+      isAdmin: false,
+      isTeamManager: false,
+      isOrganizationManager: true,
+    });
+  });
+
   it('updates names and lets a non-admin update only their own profile', async () => {
     await update({
       firstname: 'Alice',

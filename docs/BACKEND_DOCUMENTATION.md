@@ -303,6 +303,10 @@ d’affichage lorsque le prénom ou le nom change. Le trigger en base maintient
 également ce nom calculé lors des écritures.
 Les champs `phone`, `teamId` et `isAdmin` restent également exposés.
 `teamId` et `isAdmin` ne sont pas modifiables via les entrées utilisateur Better Auth.
+Dans la réponse de `GET /api/auth/get-session`, `user` inclut aussi les booléens
+`isTeamManager` et `isOrganizationManager`. Chacun indique si la personne est
+désignée comme manager d’au moins une équipe ou organisation, respectivement.
+Les trois indicateurs de rôle sont indépendants.
 La migration `20261024160000_add_user_display_name` peuple le nom d’affichage
 pour les comptes existants et installe sa synchronisation en base.
 

@@ -6,7 +6,7 @@ import {
   IsString,
   ValidateIf,
 } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Trim } from '../../common/decorator/transform/trim.decorator';
 export class AddMembersDto {
   @Trim({ each: true })
@@ -46,9 +46,15 @@ export class AvailableUsersQueryDto {
   @IsIn(['member', 'transfer', 'manager'])
   usage!: 'member' | 'transfer' | 'manager';
 
-  @ApiProperty()
+  @ApiPropertyOptional({
+    description:
+      'Équipe cible. Obligatoire pour transfer et manager. Seuls les administrateurs peuvent omettre teamId avec usage=member.',
+  })
+  @ValidateIf((query: AvailableUsersQueryDto, value: unknown) =>
+    query.usage !== 'member' || value !== undefined,
+  )
   @Trim()
   @IsString()
   @IsNotEmpty()
-  teamId!: string;
+  teamId?: string;
 }

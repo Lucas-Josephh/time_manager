@@ -897,7 +897,7 @@
                 }
               ]
             },
-            "description": "usage accepte member, transfer ou manager."
+            "description": "usage accepte member, transfer ou manager. Les administrateurs peuvent omettre teamId avec usage=member pour lister les utilisateurs sans équipe avant la création."
           },
           "response": []
         },

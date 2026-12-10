@@ -73,7 +73,7 @@ export function createAuth(
     },
 
     // The hooks configuration allows for custom logic to be executed at various points in the auth flow.
-    hooks: betterAuthHooks(),
+    hooks: betterAuthHooks(prisma),
 
     // The user configuration defines additional fields for the user model, which can be used for storing extra information about users.
     user: {

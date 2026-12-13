@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Plus, UserRoundGroup, X } from 'lucide-react';
 import { Form, Select } from 'antd';
@@ -17,6 +17,15 @@ type CreateTeamModalProps = {
   onCreated: () => void;
 };
 
+type AvailableEmployeesResponse = {
+  success: boolean;
+  data: {
+    id: string;
+    firstname: string;
+    lastname: string;
+  }[];
+};
+
 export default function CreateTeamModal({
   open,
   onClose,
@@ -26,12 +35,14 @@ export default function CreateTeamModal({
   const [isEmployeeSelectVisible, setIsEmployeeSelectVisible] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isLoadingEmployees, setIsLoadingEmployees] = useState(false);
+  const [employeesError, setEmployeesError] = useState<string | null>(null);
   const [employeesWithoutTeam, setEmployeesWithoutTeam] = useState<Person[]>(
     [],
   );
   const [selectedEmployees, setSelectedEmployees] = useState<Person[]>([]);
   const [managerId, setManagerId] = useState<string | null>(null);
-  const [departmentId, setDepartmentId] = useState<string>('');
+  const [organisationId, setDepartmentId] = useState<string>('');
 
   const [formData, setFormData] = useState({
     name: '',
@@ -50,11 +61,6 @@ export default function CreateTeamModal({
       ...previous,
       [field]: value,
     }));
-  };
-
-  const getEmployeesWithoutTeam = () => {
-    // do a GET /api/users/available-for-team
-    // setEmployeesWithoutTeam(employees)
   };
 
   const getManagerInfo = () => {
@@ -113,7 +119,8 @@ export default function CreateTeamModal({
         body: JSON.stringify({
           name: formData.name.trim(),
           managerId: managerId,
-          departmentId: departmentId,
+          organisationId: organisationId,
+          memberIds: selectedEmployees.map((employee) => employee.id),
         }),
       });
 
@@ -153,6 +160,53 @@ export default function CreateTeamModal({
     await createTeam();
   };
 
+  useEffect(() => {
+    if (!open) return;
+
+    const controller = new AbortController();
+
+    async function loadEmployees() {
+      setIsLoadingEmployees(true);
+      setEmployeesError(null);
+      setEmployeesWithoutTeam([]);
+
+      try {
+        const response = await fetch('/api/team/available-users?usage=member', {
+          signal: controller.signal,
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const result = (await response.json()) as AvailableEmployeesResponse;
+
+        if (controller.signal.aborted) return;
+
+        setEmployeesWithoutTeam(
+          result.data.map((employee) => ({
+            id: employee.id,
+            firstName: employee.firstname,
+            lastName: employee.lastname,
+            image: null,
+          })),
+        );
+      } catch {
+        if (!controller.signal.aborted) {
+          setEmployeesError(t('loadEmployeesFailed'));
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoadingEmployees(false);
+        }
+      }
+    }
+
+    void loadEmployees();
+
+    return () => controller.abort();
+  }, [open, t]);
+
   return (
     <ActionModal
       open={open}
@@ -187,22 +241,34 @@ export default function CreateTeamModal({
           icon={Plus}
           style={{ alignSelf: 'flex-start' }}
           onClick={() => setIsEmployeeSelectVisible(true)}
+          disabled={availableEmployees.length === 0}
         >
-          Add employee
+          {t('addEmployee')}
         </Button>
         {isEmployeeSelectVisible && (
           <Form.Item>
             <Select
               placeholder={t('selectEmployee')}
               style={{ height: 'var(--button-height)' }}
-              notFoundContent={t('noEmployeesAvailable')}
+              notFoundContent={
+                isLoadingEmployees
+                  ? t('loadingEmployees')
+                  : t('noEmployeesAvailable')
+              }
               options={availableEmployees.map((employee) => ({
                 label: `${employee.firstName} ${employee.lastName}`,
                 value: employee.id,
               }))}
               onChange={handleAddEmployee}
+              loading={isLoadingEmployees}
+              disabled={isLoadingEmployees || employeesError !== null}
             />{' '}
           </Form.Item>
+        )}
+        {employeesError && (
+          <p role="alert" className="input-message input-message--error">
+            {employeesError}
+          </p>
         )}
         {selectedEmployees.map((employee) => (
           <Card key={employee.id} className="teams-form_employee-card">

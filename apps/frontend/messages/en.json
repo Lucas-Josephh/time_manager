@@ -41,10 +41,13 @@
     "workingNow": "Working now",
     "companyPercentage": "% of the company",
     "createTeam": {
+      "addEmployee": "Add employee",
       "create": "Create",
       "cancel": "Cancel",
       "selectEmployee": "Select an employee",
       "noEmployeesAvailable": "No employees available",
+      "loadingEmployees": "Loading employees…",
+      "loadEmployeesFailed": "Unable to load employees.",
       "removeEmployee": "Remove {firstName} {lastName}",
       "createFailed": "Could not create the team. Please try again.",
       "validation": {

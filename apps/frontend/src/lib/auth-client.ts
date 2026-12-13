@@ -9,6 +9,13 @@ export const authClient = createAuthClient({
       user: {
         firstname: { type: 'string', required: true },
         lastname: { type: 'string', required: true },
+        isAdmin: { type: 'boolean', required: true, input: false },
+        isTeamManager: { type: 'boolean', required: true, input: false },
+        isOrganizationManager: {
+          type: 'boolean',
+          required: true,
+          input: false,
+        },
       },
     }),
   ],

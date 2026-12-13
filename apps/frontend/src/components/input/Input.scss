@@ -34,12 +34,15 @@
   padding: 12px 16px;
   border: 1.5px solid var(--color-border);
   border-radius: 10px;
-  
+  font-family: inherit;
+  font-size: 13px;
+  line-height: normal;
+
   &::placeholder {
     color: var(--color-ink-soft);
     opacity: 1;
   }
-  
+
   &--with-icon {
     padding-left: 40px;
   }

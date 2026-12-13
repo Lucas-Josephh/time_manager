@@ -45,6 +45,11 @@
     "workingNow": "Au travail actuellement",
     "companyPercentage": "% de l'entreprise",
     "createTeam": {
+      "nameLabel": "Nom",
+      "namePlaceholder": "Ex. : Marketing",
+      "managerLabel": "Manager",
+      "selectManager": "Sélectionnez un manager",
+      "removeManager": "Retirer le manager",
       "addEmployee": "Ajouter un employé",
       "create": "Créer",
       "cancel": "Annuler",

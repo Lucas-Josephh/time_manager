@@ -3,13 +3,13 @@
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Plus, UserRoundGroup, X } from 'lucide-react';
-import { Form, Select } from 'antd';
 import ActionModal from '@/components/modal/ActionModal';
 import Button from '@/components/button/Button';
 import { Card } from '@/components/card/card';
 import Input from '@/components/input/Input';
 import UserSummary from '@/components/userSummary/UserSummary';
 import { Person } from './TeamsView';
+import FieldSelect from '@/components/input/FieldSelect';
 
 type CreateTeamModalProps = {
   open: boolean;
@@ -40,20 +40,24 @@ export default function CreateTeamModal({
   const [employeesWithoutTeam, setEmployeesWithoutTeam] = useState<Person[]>(
     [],
   );
+  const [selectedManager, setSelectedManager] = useState<Person>();
   const [selectedEmployees, setSelectedEmployees] = useState<Person[]>([]);
-  const [managerId, setManagerId] = useState<string | null>(null);
-  const [organisationId, setDepartmentId] = useState<string>('');
+  // const [managerId, setManagerId] = useState<string | null>(null);
+  const [organisationId, setOrganisationId] = useState<string>('');
 
   const [formData, setFormData] = useState({
     name: '',
-    // managerId: '',
-    // departmentId: '',
   });
 
-  // Keep employees without a team who haven't already been selected
-  const availableEmployees = employeesWithoutTeam.filter(
+  // Personnes qui ne sont pas déjà membres de l’équipe
+  const availableManagers = employeesWithoutTeam.filter(
     (employee) =>
       !selectedEmployees.some((selected) => selected.id === employee.id),
+  );
+
+  // Même liste, en excluant aussi le manager sélectionné
+  const availableEmployees = availableManagers.filter(
+    (employee) => employee.id !== selectedManager?.id,
   );
 
   const updateField = (field: keyof typeof formData, value: string) => {
@@ -63,8 +67,14 @@ export default function CreateTeamModal({
     }));
   };
 
-  const getManagerInfo = () => {
-    // do a GET to get the ManagerId and DepartmentId from the current session
+  const handleSelectManager = (employeeId: string) => {
+    const employee = availableManagers.find(
+      (person) => person.id === employeeId,
+    );
+
+    if (!employee) return;
+
+    setSelectedManager(employee);
   };
 
   const handleAddEmployee = (employeeId: string) => {
@@ -88,15 +98,15 @@ export default function CreateTeamModal({
     setSelectedEmployees((previous) =>
       previous.filter((employee) => employee.id !== employeeId),
     );
+    setIsEmployeeSelectVisible(false);
   };
 
   const resetForm = () => {
     setFormData({
       name: '',
-      // managerId: '',
-      // departmentId: '',
     });
 
+    setSelectedManager(undefined);
     setSelectedEmployees([]);
     setIsEmployeeSelectVisible(false);
     setSubmitError(null);
@@ -118,7 +128,7 @@ export default function CreateTeamModal({
         },
         body: JSON.stringify({
           name: formData.name.trim(),
-          managerId: managerId,
+          managerId: selectedManager?.id ?? null,
           organisationId: organisationId,
           memberIds: selectedEmployees.map((employee) => employee.id),
         }),
@@ -229,13 +239,40 @@ export default function CreateTeamModal({
         <Input
           id="name"
           name="name"
-          label="Name"
+          label={t('nameLabel')}
           type="text"
-          placeholder="e.g. Marketing"
+          placeholder={t('namePlaceholder')}
           required
           value={formData.name}
           onChange={(event) => updateField('name', event.currentTarget.value)}
         ></Input>
+        {selectedManager ? (
+          <Card className="teams-form_employee-card">
+            <UserSummary
+              userName={`${selectedManager.firstName} ${selectedManager.lastName}`}
+            />
+            <Button
+              icon={X}
+              className="teams-form_employee-card-close"
+              aria-label={t('removeManager')}
+              onClick={() => setSelectedManager(undefined)}
+            />
+          </Card>
+        ) : (
+          <FieldSelect
+            id="manager"
+            label={t('managerLabel')}
+            placeholder={t('selectManager')}
+            options={availableManagers.map((employee) => ({
+              label: `${employee.firstName} ${employee.lastName}`,
+              value: employee.id,
+            }))}
+            onChange={handleSelectManager}
+            loading={isLoadingEmployees}
+            disabled={isLoadingEmployees || employeesError !== null}
+          />
+        )}
+
         <Button
           variant="secondary"
           icon={Plus}
@@ -246,24 +283,17 @@ export default function CreateTeamModal({
           {t('addEmployee')}
         </Button>
         {isEmployeeSelectVisible && (
-          <Form.Item>
-            <Select
-              placeholder={t('selectEmployee')}
-              style={{ height: 'var(--button-height)' }}
-              notFoundContent={
-                isLoadingEmployees
-                  ? t('loadingEmployees')
-                  : t('noEmployeesAvailable')
-              }
-              options={availableEmployees.map((employee) => ({
-                label: `${employee.firstName} ${employee.lastName}`,
-                value: employee.id,
-              }))}
-              onChange={handleAddEmployee}
-              loading={isLoadingEmployees}
-              disabled={isLoadingEmployees || employeesError !== null}
-            />{' '}
-          </Form.Item>
+          <FieldSelect
+            id="employee"
+            placeholder={t('selectEmployee')}
+            options={availableEmployees.map((employee) => ({
+              label: `${employee.firstName} ${employee.lastName}`,
+              value: employee.id,
+            }))}
+            onChange={handleAddEmployee}
+            loading={isLoadingEmployees}
+            disabled={isLoadingEmployees || employeesError !== null}
+          />
         )}
         {employeesError && (
           <p role="alert" className="input-message input-message--error">

@@ -41,6 +41,11 @@
     "workingNow": "Working now",
     "companyPercentage": "% of the company",
     "createTeam": {
+      "nameLabel": "Name",
+      "namePlaceholder": "e.g. Marketing",
+      "managerLabel": "Manager",
+      "selectManager": "Select a manager",
+      "removeManager": "Remove manager",
       "addEmployee": "Add employee",
       "create": "Create",
       "cancel": "Cancel",

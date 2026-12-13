@@ -17,8 +17,16 @@ const settings = {
 
 describe('Microsoft account linking', () => {
   it('automatically links Microsoft to an existing administrator-provisioned user only', async () => {
+    const prisma = {
+      user: {
+        findUnique: jest.fn().mockResolvedValue({
+          managedTeams: [],
+          managedOrganizations: [],
+        }),
+      },
+    };
     const options = createAuth(
-      {} as PrismaService,
+      prisma as unknown as PrismaService,
       new ConfigService(settings),
     ).options;
     options.database = memoryAdapter({

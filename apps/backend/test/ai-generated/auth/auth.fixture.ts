@@ -10,13 +10,14 @@ import { configureApp } from '../../../src/configure-app';
 import { createAuth } from '../../../src/lib/auth';
 import { PrismaService } from '../../../src/prisma/prisma.service';
 
-export function useAuthFixture(): {
-  readonly app: INestApplication;
-  readonly auth: ReturnType<typeof createAuth>;
-  origin: string;
-} {
+export function useAuthFixture() {
   let app: INestApplication;
   let auth: ReturnType<typeof createAuth>;
+  const findUserRoles = jest.fn().mockResolvedValue({
+    managedTeams: [],
+    managedOrganizations: [],
+  });
+  const prisma = { user: { findUnique: findUserRoles } };
 
   const origin = 'http://localhost:3000';
   beforeAll(async () => {
@@ -24,7 +25,7 @@ export function useAuthFixture(): {
     process.env.BETTER_AUTH_URL = 'http://localhost:3001';
     process.env.FRONTEND_URL = origin;
     const options = createAuth(
-      {} as PrismaService,
+      prisma as unknown as PrismaService,
       new ConfigService(process.env),
     ).options;
     options.logger = { disabled: true };
@@ -74,5 +75,6 @@ export function useAuthFixture(): {
       return auth;
     },
     origin,
+    findUserRoles,
   };
 }

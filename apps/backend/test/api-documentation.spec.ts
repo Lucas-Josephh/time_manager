@@ -189,10 +189,13 @@ describe('Shared API documentation', () => {
           },
         },
       });
-      for (const status of ['401', '403', '500']) {
+      for (const status of ['400', '401', '403', '404', '500']) {
         expect(availableUsers?.responses).toHaveProperty(status);
       }
-      expect(availableUsers?.parameters).toEqual(expect.arrayContaining([expect.objectContaining({ name: 'usage', required: true }), expect.objectContaining({ name: 'teamId', required: true })]));
+      expect(availableUsers?.parameters).toEqual(expect.arrayContaining([
+        expect.objectContaining({ name: 'usage', required: true }),
+        expect.objectContaining({ name: 'teamId', required: false }),
+      ]));
       expect(document.paths).not.toHaveProperty('/api/team/{id}/available-users');
       expect(document.components?.schemas?.UserSummaryDto).toMatchObject({
         properties: { id: {}, firstname: {}, lastname: {} },

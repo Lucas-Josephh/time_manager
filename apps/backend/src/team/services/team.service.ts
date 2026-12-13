@@ -1,4 +1,4 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma } from '../../generated/prisma/client';
 import { TeamAuthorizationService } from './team-authorization.service';
@@ -190,11 +190,17 @@ export class TeamService {
     );
   }
 
-  async findAvailableUsers(actor: string, query: AvailableUsersQueryDto) {
-    if (query.usage !== 'manager')
-      return this.members.findAvailableUsers(actor, query);
+  async findAvailableUsers(actor: string, { usage, teamId }: AvailableUsersQueryDto) {
+    if (teamId === undefined) {
+      if (usage !== 'member') throw new BadRequestException('team_id_required');
+      return this.members.findUnassignedUsersForCreation(actor);
+    }
+
+    if (usage !== 'manager')
+      return this.members.findAvailableUsers(actor, teamId, usage);
+
     const team = await this.prisma.team.findUniqueOrThrow({
-      where: { id: query.teamId },
+      where: { id: teamId },
     });
     await this.authorization.assertCanChangeManager(team, actor);
     return this.prisma.user.findMany({

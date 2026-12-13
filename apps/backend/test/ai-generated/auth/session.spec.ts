@@ -37,7 +37,12 @@ describe('Native Better Auth: session', () => {
       .get('/api/auth/get-session')
       .set('Cookie', cookies)
       .expect(200);
-    expect(session.body.user.email).toBe('admin@example.com');
+    expect(session.body.user).toMatchObject({
+      email: 'admin@example.com',
+      isAdmin: true,
+      isTeamManager: false,
+      isOrganizationManager: false,
+    });
   });
 
   it('revokes the session and clears cookies on sign-out', async () => {

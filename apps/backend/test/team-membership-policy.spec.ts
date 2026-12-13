@@ -181,7 +181,7 @@ describe('Team membership permissions by actor', () => {
     await request(app.getHttpServer()).get('/api/team').expect(403);
     await request(app.getHttpServer()).get('/api/team/available-users?usage=member&teamId=target').expect(403);
   });
-  it('requires explicit candidate usage and target', async () => {
+  it('requires explicit candidate usage', async () => {
     await request(app.getHttpServer()).get('/api/team/available-users').expect(400);
   });
   it('rolls back creation and earlier assignments if a transfer fails', async () => {

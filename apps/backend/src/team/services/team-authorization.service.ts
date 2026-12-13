@@ -48,6 +48,10 @@ export class TeamAuthorizationService {
     await this.assertCanCreate(team.organizationId, actor, tx);
   }
 
+  async assertCanListCandidatesWithoutTeam(actor: string) {
+    if (!(await this.auth.isAdmin(actor))) throw new ForbiddenException();
+  }
+
   /**
    * Assert that the actor can change the manager of the given team.
    *

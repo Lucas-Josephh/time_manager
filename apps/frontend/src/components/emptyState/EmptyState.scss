@@ -1,0 +1,38 @@
+.empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 32px 16px;
+  text-align: center;
+  background-color: white;
+
+  h2,
+  p {
+    margin: 0;
+  }
+
+  p {
+    max-width: 480px;
+  }
+
+  &_icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    background-color: var(--color-primary-background);
+    color: var(--color-primary-text);
+    border-radius: 10px;
+  }
+
+  &_actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 8px;
+  }
+}

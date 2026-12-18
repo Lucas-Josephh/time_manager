@@ -24,7 +24,7 @@
 
     &__selected {
       color: var(--color-primary-text);
-      background-color: #eaf2fb;
+      background-color: var(--color-primary-background);
     }
 
     &-logo__selected {
@@ -119,7 +119,7 @@
         }
 
         &__selected {
-          background-color: #eaf2fb;
+          background-color: var(--color-primary-background);
 
           .extranet-navbar-footer-settings-btn__text,
           .extranet-navbar-footer-settings__logo {

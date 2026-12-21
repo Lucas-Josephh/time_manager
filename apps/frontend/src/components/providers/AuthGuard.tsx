@@ -16,7 +16,7 @@ export default function AuthGuard({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!isPending && !isAuthenticated && !isPublicRoute) {
-      router.replace(tabs.register.href);
+      router.replace(tabs.login.href);
     }
   }, [isAuthenticated, isPending, isPublicRoute, router]);
 

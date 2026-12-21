@@ -122,12 +122,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/health",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "health"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
             },
             "description": ""
           },
@@ -149,13 +145,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/ok",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "ok"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "ok"]
             },
             "description": ""
           },
@@ -186,14 +177,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/sign-in/email",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "sign-in",
-                "email"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "sign-in", "email"]
             },
             "description": "Utiliser un compte existant. Postman conserve automatiquement le cookie de session. Aucune inscription publique.",
             "body": {
@@ -224,13 +209,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/get-session",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "get-session"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "get-session"]
             },
             "description": ""
           },
@@ -256,13 +236,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/change-password",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "change-password"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "change-password"]
             },
             "description": "À exécuter si mustChangePassword vaut true. Mettre ensuite la variable password à jour.",
             "body": {
@@ -297,13 +272,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/sign-out",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "sign-out"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "sign-out"]
             },
             "description": "",
             "body": {
@@ -339,12 +309,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/users?page=1&limit=10",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "users"
-              ],
+              "host": ["{{baseUrl}}"],
+              "path": ["users"],
               "query": [
                 {
                   "key": "page",
@@ -395,12 +361,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/users",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "users"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["users"]
             },
             "description": "Enregistre userId. Le compte devra changer son mot de passe à sa première connexion. teamId est facultatif.",
             "body": {
@@ -445,13 +407,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/users/{{userId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "users",
-                "{{userId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}"]
             },
             "description": ""
           },
@@ -477,13 +434,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/users/{{userId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "users",
-                "{{userId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}"]
             },
             "description": "",
             "body": {
@@ -519,12 +471,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/organizations?page=1&limit=10",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "organizations"
-              ],
+              "host": ["{{baseUrl}}"],
+              "path": ["organizations"],
               "query": [
                 {
                   "key": "page",
@@ -575,12 +523,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/organizations",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "organizations"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["organizations"]
             },
             "description": "",
             "body": {
@@ -625,13 +569,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/organizations/{{organizationId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "organizations",
-                "{{organizationId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["organizations", "{{organizationId}}"]
             },
             "description": ""
           },
@@ -657,13 +596,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/organizations/{{organizationId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "organizations",
-                "{{organizationId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["organizations", "{{organizationId}}"]
             },
             "description": "",
             "body": {
@@ -699,12 +633,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/team?page=1&limit=10",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "team"
-              ],
+              "host": ["{{baseUrl}}"],
+              "path": ["team"],
               "query": [
                 {
                   "key": "page",
@@ -760,12 +690,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/team",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "team"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["team"]
             },
             "description": "organizationId doit désigner une organisation existante. Enregistre teamId. managerId et transfers sont facultatifs.",
             "body": {
@@ -810,13 +736,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/team/{{teamId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "team",
-                "{{teamId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["team", "{{teamId}}"]
             },
             "description": ""
           },
@@ -842,13 +763,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/team/{{teamId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "team",
-                "{{teamId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["team", "{{teamId}}"]
             },
             "description": "",
             "body": {
@@ -879,13 +795,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/team/available-users?usage=member&teamId={{teamId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "team",
-                "available-users"
-              ],
+              "host": ["{{baseUrl}}"],
+              "path": ["team", "available-users"],
               "query": [
                 {
                   "key": "usage",
@@ -921,14 +832,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/team/{{teamId}}/members",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "team",
-                "{{teamId}}",
-                "members"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["team", "{{teamId}}", "members"]
             },
             "description": "Utilisateur sans équipe et dans le périmètre autorisé.",
             "body": {
@@ -959,15 +864,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/team/{{teamId}}/members/{{userId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "team",
-                "{{teamId}}",
-                "members",
-                "{{userId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["team", "{{teamId}}", "members", "{{userId}}"]
             },
             "description": ""
           },
@@ -993,14 +891,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/team/{{teamId}}/manager",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "team",
-                "{{teamId}}",
-                "manager"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["team", "{{teamId}}", "manager"]
             },
             "description": "Le manager doit être un utilisateur existant et ne peut pas être membre de cette équipe.",
             "body": {
@@ -1035,14 +927,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/team/{{teamId}}/manager",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "team",
-                "{{teamId}}",
-                "manager"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["team", "{{teamId}}", "manager"]
             },
             "description": "",
             "body": {
@@ -1077,14 +963,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/team/{{teamId}}/transfers",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "team",
-                "{{teamId}}",
-                "transfers"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["team", "{{teamId}}", "transfers"]
             },
             "description": "sourceTeamId est l’équipe source ; teamId dans l’URL est la destination.",
             "body": {
@@ -1120,12 +1000,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/schedule?page=1&limit=10",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "schedule"
-              ],
+              "host": ["{{baseUrl}}"],
+              "path": ["schedule"],
               "query": [
                 {
                   "key": "page",
@@ -1171,12 +1047,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/schedule",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "schedule"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["schedule"]
             },
             "description": "Administrateur ou responsable requis. Crée un planning racine et mémorise son identifiant dans scheduleId et rootScheduleId. Les sept jours sont obligatoires ; créneaux sur la même journée, sans chevauchement.",
             "body": {
@@ -1210,12 +1082,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/schedule",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "schedule"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["schedule"]
                 },
                 "description": "Administrateur ou responsable requis. Crée un planning racine et mémorise son identifiant dans scheduleId et rootScheduleId. Les sept jours sont obligatoires ; créneaux sur la même journée, sans chevauchement.",
                 "body": {
@@ -1275,13 +1143,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/schedule/tree",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "schedule",
-                "tree"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["schedule", "tree"]
             },
             "description": "Retourne un tableau de racines dans data, avec tous leurs descendants dans children. Sans pagination ; chaque feuille contient children: []. Chaque nœud expose weeklySchedule."
           },
@@ -1303,14 +1166,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/schedule/{{rootScheduleId}}/tree",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "schedule",
-                "{{rootScheduleId}}",
-                "tree"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["schedule", "{{rootScheduleId}}", "tree"]
             },
             "description": "Retourne un tableau contenant la racine demandée et tous ses descendants dans children. Utilise rootScheduleId pour conserver toute la branche après les modifications. Planning absent : 404."
           },
@@ -1332,13 +1189,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/schedule/{{scheduleId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "schedule",
-                "{{scheduleId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["schedule", "{{scheduleId}}"]
             },
             "description": "Retourne le planning avec weeklySchedule et sourceWorkScheduleId (null pour une racine)."
           },
@@ -1364,13 +1216,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/schedule/{{scheduleId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "schedule",
-                "{{scheduleId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["schedule", "{{scheduleId}}"]
             },
             "description": "Administrateur ou responsable requis. Crée un descendant indépendant : le planning source reste inchangé. Les champs omis sont copiés. Une weeklySchedule fournie remplace toute la semaine. Mémorise le nouvel identifiant dans scheduleId ; rootScheduleId conserve la racine.",
             "body": {
@@ -1426,14 +1273,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/schedule/{{scheduleId}}/assignments",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "schedule",
-                "{{scheduleId}}",
-                "assignments"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["schedule", "{{scheduleId}}", "assignments"]
             },
             "description": "Affecte le planning exact à toute la sélection. Ajouter les identifiants dans userIds (1 à 500, uniques). Date omise : instant serveur. Administrateur ou responsable du périmètre de chaque utilisateur requis. Échec atomique si un utilisateur est refusé. Réponse : data est un tableau des affectations avec workSchedule.weeklySchedule. data.errors est un objet indexé par nom d’input : userIds[index] pour les cases de la sélection initiale, userId pour les lectures. Chaque entrée contient messages. Les dates utilisent effectiveFrom, confirmRetroactive ou at.",
             "body": {
@@ -1467,14 +1308,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/schedule/{{scheduleId}}/assignments",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "schedule",
-                    "{{scheduleId}}",
-                    "assignments"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["schedule", "{{scheduleId}}", "assignments"]
                 },
                 "description": "Affecte le planning exact à toute la sélection. Ajouter les identifiants dans userIds (1 à 500, uniques). Date omise : instant serveur. Administrateur ou responsable du périmètre de chaque utilisateur requis. Échec atomique si un utilisateur est refusé. Réponse : data est un tableau des affectations avec workSchedule.weeklySchedule.",
                 "body": {
@@ -1519,14 +1354,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/schedule/{{scheduleId}}/assignments",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "schedule",
-                    "{{scheduleId}}",
-                    "assignments"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["schedule", "{{scheduleId}}", "assignments"]
                 },
                 "description": "Affecte le planning exact à toute la sélection. Ajouter les identifiants dans userIds (1 à 500, uniques). Date omise : instant serveur. Administrateur ou responsable du périmètre de chaque utilisateur requis. Échec atomique si un utilisateur est refusé. Réponse : data est un tableau des affectations avec workSchedule.weeklySchedule.",
                 "body": {
@@ -1571,14 +1400,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/schedule/{{scheduleId}}/assignments",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "schedule",
-                    "{{scheduleId}}",
-                    "assignments"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["schedule", "{{scheduleId}}", "assignments"]
                 },
                 "description": "Affecte le planning exact à toute la sélection. Ajouter les identifiants dans userIds (1 à 500, uniques). Date omise : instant serveur. Administrateur ou responsable du périmètre de chaque utilisateur requis. Échec atomique si un utilisateur est refusé. Réponse : data est un tableau des affectations avec workSchedule.weeklySchedule.",
                 "body": {
@@ -1623,14 +1446,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/schedule/{{scheduleId}}/assignments",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "schedule",
-                    "{{scheduleId}}",
-                    "assignments"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["schedule", "{{scheduleId}}", "assignments"]
                 },
                 "description": "Affecte le planning exact à toute la sélection. Ajouter les identifiants dans userIds (1 à 500, uniques). Date omise : instant serveur. Administrateur ou responsable du périmètre de chaque utilisateur requis. Échec atomique si un utilisateur est refusé. Réponse : data est un tableau des affectations avec workSchedule.weeklySchedule.",
                 "body": {
@@ -1675,14 +1492,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/schedule/{{scheduleId}}/assignments",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "schedule",
-                    "{{scheduleId}}",
-                    "assignments"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["schedule", "{{scheduleId}}", "assignments"]
                 },
                 "description": "Affecte le planning exact à toute la sélection. Ajouter les identifiants dans userIds (1 à 500, uniques). Date omise : instant serveur. Administrateur ou responsable du périmètre de chaque utilisateur requis. Échec atomique si un utilisateur est refusé. Réponse : data est un tableau des affectations avec workSchedule.weeklySchedule.",
                 "body": {
@@ -1729,14 +1540,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/schedule/{{scheduleId}}/assignments",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "schedule",
-                "{{scheduleId}}",
-                "assignments"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["schedule", "{{scheduleId}}", "assignments"]
             },
             "description": "Instant avec offset obligatoire. Une affectation strictement postérieure déjà programmée bloque toute la sélection : 409 later_schedule_assignment_exists avec data.conflictingAssignments. Une date identique déjà utilisée retourne 409 already_exists. 409 concurrent_modification : relire avant de réessayer. data.errors est un objet indexé par nom d’input : userIds[index] pour les cases de la sélection initiale, userId pour les lectures. Chaque entrée contient messages. Les dates utilisent effectiveFrom, confirmRetroactive ou at.",
             "body": {
@@ -1770,14 +1575,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/schedule/{{scheduleId}}/assignments",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "schedule",
-                    "{{scheduleId}}",
-                    "assignments"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["schedule", "{{scheduleId}}", "assignments"]
                 },
                 "description": "Instant avec offset obligatoire. Une affectation strictement postérieure déjà programmée bloque toute la sélection : 409 later_schedule_assignment_exists avec data.conflictingAssignments. Une date identique déjà utilisée retourne 409 already_exists. 409 concurrent_modification : relire avant de réessayer.",
                 "body": {
@@ -1822,14 +1621,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/schedule/{{scheduleId}}/assignments",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "schedule",
-                    "{{scheduleId}}",
-                    "assignments"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["schedule", "{{scheduleId}}", "assignments"]
                 },
                 "description": "Instant avec offset obligatoire. Une affectation strictement postérieure déjà programmée bloque toute la sélection : 409 later_schedule_assignment_exists avec data.conflictingAssignments. Une date identique déjà utilisée retourne 409 already_exists. 409 concurrent_modification : relire avant de réessayer.",
                 "body": {
@@ -1874,14 +1667,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/schedule/{{scheduleId}}/assignments",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "schedule",
-                    "{{scheduleId}}",
-                    "assignments"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["schedule", "{{scheduleId}}", "assignments"]
                 },
                 "description": "Instant avec offset obligatoire. Une affectation strictement postérieure déjà programmée bloque toute la sélection : 409 later_schedule_assignment_exists avec data.conflictingAssignments. Une date identique déjà utilisée retourne 409 already_exists. 409 concurrent_modification : relire avant de réessayer.",
                 "body": {
@@ -1926,14 +1713,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/schedule/{{scheduleId}}/assignments",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "schedule",
-                    "{{scheduleId}}",
-                    "assignments"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["schedule", "{{scheduleId}}", "assignments"]
                 },
                 "description": "Instant avec offset obligatoire. Une affectation strictement postérieure déjà programmée bloque toute la sélection : 409 later_schedule_assignment_exists avec data.conflictingAssignments. Une date identique déjà utilisée retourne 409 already_exists. 409 concurrent_modification : relire avant de réessayer.",
                 "body": {
@@ -1978,14 +1759,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/schedule/{{scheduleId}}/assignments",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "schedule",
-                    "{{scheduleId}}",
-                    "assignments"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["schedule", "{{scheduleId}}", "assignments"]
                 },
                 "description": "Instant avec offset obligatoire. Une affectation strictement postérieure déjà programmée bloque toute la sélection : 409 later_schedule_assignment_exists avec data.conflictingAssignments. Une date identique déjà utilisée retourne 409 already_exists. 409 concurrent_modification : relire avant de réessayer.",
                 "body": {
@@ -2032,14 +1807,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/schedule/{{scheduleId}}/assignments",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "schedule",
-                "{{scheduleId}}",
-                "assignments"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["schedule", "{{scheduleId}}", "assignments"]
             },
             "description": "Administrateur uniquement, confirmation explicite obligatoire. Peut être refusé si une affectation ultérieure existe déjà. Exécuter individuellement après vérification de la date et des utilisateurs. data.errors est un objet indexé par nom d’input : userIds[index] pour les cases de la sélection initiale, userId pour les lectures. Chaque entrée contient messages. Les dates utilisent effectiveFrom, confirmRetroactive ou at.",
             "body": {
@@ -2073,14 +1842,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/schedule/{{scheduleId}}/assignments",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "schedule",
-                    "{{scheduleId}}",
-                    "assignments"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["schedule", "{{scheduleId}}", "assignments"]
                 },
                 "description": "Administrateur uniquement, confirmation explicite obligatoire. Peut être refusé si une affectation ultérieure existe déjà. Exécuter individuellement après vérification de la date et des utilisateurs.",
                 "body": {
@@ -2125,14 +1888,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/schedule/{{scheduleId}}/assignments",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "schedule",
-                    "{{scheduleId}}",
-                    "assignments"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["schedule", "{{scheduleId}}", "assignments"]
                 },
                 "description": "Administrateur uniquement, confirmation explicite obligatoire. Peut être refusé si une affectation ultérieure existe déjà. Exécuter individuellement après vérification de la date et des utilisateurs.",
                 "body": {
@@ -2177,14 +1934,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/schedule/{{scheduleId}}/assignments",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "schedule",
-                    "{{scheduleId}}",
-                    "assignments"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["schedule", "{{scheduleId}}", "assignments"]
                 },
                 "description": "Administrateur uniquement, confirmation explicite obligatoire. Peut être refusé si une affectation ultérieure existe déjà. Exécuter individuellement après vérification de la date et des utilisateurs.",
                 "body": {
@@ -2229,14 +1980,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/schedule/{{scheduleId}}/assignments",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "schedule",
-                    "{{scheduleId}}",
-                    "assignments"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["schedule", "{{scheduleId}}", "assignments"]
                 },
                 "description": "Administrateur uniquement, confirmation explicite obligatoire. Peut être refusé si une affectation ultérieure existe déjà. Exécuter individuellement après vérification de la date et des utilisateurs.",
                 "body": {
@@ -2281,14 +2026,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/schedule/{{scheduleId}}/assignments",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "schedule",
-                    "{{scheduleId}}",
-                    "assignments"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["schedule", "{{scheduleId}}", "assignments"]
                 },
                 "description": "Administrateur uniquement, confirmation explicite obligatoire. Peut être refusé si une affectation ultérieure existe déjà. Exécuter individuellement après vérification de la date et des utilisateurs.",
                 "body": {
@@ -2331,15 +2070,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/schedule/users/{{userId}}/assignments?page=1&limit=10",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "schedule",
-                "users",
-                "{{userId}}",
-                "assignments"
-              ],
+              "host": ["{{baseUrl}}"],
+              "path": ["schedule", "users", "{{userId}}", "assignments"],
               "query": [
                 {
                   "key": "page",
@@ -2370,15 +2102,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/schedule/users/{{userId}}/assignments?page=1&limit=10",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "schedule",
-                    "users",
-                    "{{userId}}",
-                    "assignments"
-                  ],
+                  "host": ["{{baseUrl}}"],
+                  "path": ["schedule", "users", "{{userId}}", "assignments"],
                   "query": [
                     {
                       "key": "page",
@@ -2420,15 +2145,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/schedule/users/{{userId}}/assignments?page=1&limit=10",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "schedule",
-                    "users",
-                    "{{userId}}",
-                    "assignments"
-                  ],
+                  "host": ["{{baseUrl}}"],
+                  "path": ["schedule", "users", "{{userId}}", "assignments"],
                   "query": [
                     {
                       "key": "page",
@@ -2470,15 +2188,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/schedule/users/{{userId}}/assignments?page=1&limit=10",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "schedule",
-                    "users",
-                    "{{userId}}",
-                    "assignments"
-                  ],
+                  "host": ["{{baseUrl}}"],
+                  "path": ["schedule", "users", "{{userId}}", "assignments"],
                   "query": [
                     {
                       "key": "page",
@@ -2522,14 +2233,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/schedule/users/{{userId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "schedule",
-                "users",
-                "{{userId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["schedule", "users", "{{userId}}"]
             },
             "description": "Retourne la dernière affectation entrée en vigueur à l’instant serveur. data.assignment contient workSchedule, ou vaut null si aucune affectation ne s’applique. Accessible à l’utilisateur concerné, aux administrateurs et aux responsables de son périmètre. data.errors est un objet indexé par nom d’input : userIds[index] pour les cases de la sélection initiale, userId pour les lectures. Chaque entrée contient messages. Les dates utilisent effectiveFrom, confirmRetroactive ou at."
           },
@@ -2550,14 +2255,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/schedule/users/{{userId}}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "schedule",
-                    "users",
-                    "{{userId}}"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["schedule", "users", "{{userId}}"]
                 },
                 "description": "Retourne la dernière affectation entrée en vigueur à l’instant serveur. data.assignment contient workSchedule, ou vaut null si aucune affectation ne s’applique. Accessible à l’utilisateur concerné, aux administrateurs et aux responsables de son périmètre."
               },
@@ -2589,14 +2288,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/schedule/users/{{userId}}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "schedule",
-                    "users",
-                    "{{userId}}"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["schedule", "users", "{{userId}}"]
                 },
                 "description": "Retourne la dernière affectation entrée en vigueur à l’instant serveur. data.assignment contient workSchedule, ou vaut null si aucune affectation ne s’applique. Accessible à l’utilisateur concerné, aux administrateurs et aux responsables de son périmètre."
               },
@@ -2628,14 +2321,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/schedule/users/{{userId}}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "schedule",
-                    "users",
-                    "{{userId}}"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["schedule", "users", "{{userId}}"]
                 },
                 "description": "Retourne la dernière affectation entrée en vigueur à l’instant serveur. data.assignment contient workSchedule, ou vaut null si aucune affectation ne s’applique. Accessible à l’utilisateur concerné, aux administrateurs et aux responsables de son périmètre."
               },
@@ -2667,14 +2354,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/schedule/users/{{userId}}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "schedule",
-                    "users",
-                    "{{userId}}"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["schedule", "users", "{{userId}}"]
                 },
                 "description": "Retourne la dernière affectation entrée en vigueur à l’instant serveur. data.assignment contient workSchedule, ou vaut null si aucune affectation ne s’applique. Accessible à l’utilisateur concerné, aux administrateurs et aux responsables de son périmètre."
               },
@@ -2708,14 +2389,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/schedule/users/{{userId}}?at={{scheduleAt}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "schedule",
-                "users",
-                "{{userId}}"
-              ],
+              "host": ["{{baseUrl}}"],
+              "path": ["schedule", "users", "{{userId}}"],
               "query": [
                 {
                   "key": "at",
@@ -2742,14 +2417,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/schedule/users/{{userId}}?at={{scheduleAt}}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "schedule",
-                    "users",
-                    "{{userId}}"
-                  ],
+                  "host": ["{{baseUrl}}"],
+                  "path": ["schedule", "users", "{{userId}}"],
                   "query": [
                     {
                       "key": "at",
@@ -2787,14 +2456,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/schedule/users/{{userId}}?at={{scheduleAt}}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "schedule",
-                    "users",
-                    "{{userId}}"
-                  ],
+                  "host": ["{{baseUrl}}"],
+                  "path": ["schedule", "users", "{{userId}}"],
                   "query": [
                     {
                       "key": "at",
@@ -2832,14 +2495,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/schedule/users/{{userId}}?at={{scheduleAt}}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "schedule",
-                    "users",
-                    "{{userId}}"
-                  ],
+                  "host": ["{{baseUrl}}"],
+                  "path": ["schedule", "users", "{{userId}}"],
                   "query": [
                     {
                       "key": "at",
@@ -2877,14 +2534,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/schedule/users/{{userId}}?at={{scheduleAt}}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "schedule",
-                    "users",
-                    "{{userId}}"
-                  ],
+                  "host": ["{{baseUrl}}"],
+                  "path": ["schedule", "users", "{{userId}}"],
                   "query": [
                     {
                       "key": "at",
@@ -2948,12 +2599,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/clock",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "clock"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["clock"]
             },
             "description": "Renvoie la session ouverte, la dernière session terminée ou data.session à null. Si une session est ouverte, son identifiant est mémorisé dans clockSessionId."
           },
@@ -2974,12 +2621,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/clock",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "clock"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["clock"]
                 },
                 "description": "Renvoie la session ouverte, la dernière session terminée ou data.session à null. Si une session est ouverte, son identifiant est mémorisé dans clockSessionId."
               },
@@ -3011,12 +2654,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/clock",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "clock"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["clock"]
                 },
                 "description": "Renvoie la session ouverte, la dernière session terminée ou data.session à null. Si une session est ouverte, son identifiant est mémorisé dans clockSessionId."
               },
@@ -3066,13 +2705,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/clock/sessions",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "clock",
-                "sessions"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["clock", "sessions"]
             },
             "description": "Ouvre une session à l’heure du serveur. Le compte connecté doit avoir un planning en vigueur. La réponse 201 mémorise l’identifiant dans clockSessionId."
           },
@@ -3093,13 +2727,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/clock/sessions",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "clock",
-                    "sessions"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["clock", "sessions"]
                 },
                 "description": "Ouvre une session à l’heure du serveur. Le compte connecté doit avoir un planning en vigueur. La réponse 201 mémorise l’identifiant dans clockSessionId."
               },
@@ -3131,13 +2760,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/clock/sessions",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "clock",
-                    "sessions"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["clock", "sessions"]
                 },
                 "description": "Ouvre une session à l’heure du serveur. Le compte connecté doit avoir un planning en vigueur. La réponse 201 mémorise l’identifiant dans clockSessionId."
               },
@@ -3169,13 +2793,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/clock/sessions",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "clock",
-                    "sessions"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["clock", "sessions"]
                 },
                 "description": "Ouvre une session à l’heure du serveur. Le compte connecté doit avoir un planning en vigueur. La réponse 201 mémorise l’identifiant dans clockSessionId."
               },
@@ -3209,15 +2828,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/clock/sessions/{{clockSessionId}}/end",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "clock",
-                "sessions",
-                "{{clockSessionId}}",
-                "end"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["clock", "sessions", "{{clockSessionId}}", "end"]
             },
             "description": "Clôture la session du compte connecté identifiée par clockSessionId. Relancer la même requête conserve l’heure de départ initiale."
           },
@@ -3238,15 +2850,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/clock/sessions/{{clockSessionId}}/end",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "clock",
-                    "sessions",
-                    "{{clockSessionId}}",
-                    "end"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["clock", "sessions", "{{clockSessionId}}", "end"]
                 },
                 "description": "Clôture la session du compte connecté identifiée par clockSessionId. Relancer la même requête conserve l’heure de départ initiale."
               },
@@ -3278,15 +2883,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/clock/sessions/{{clockSessionId}}/end",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "clock",
-                    "sessions",
-                    "{{clockSessionId}}",
-                    "end"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["clock", "sessions", "{{clockSessionId}}", "end"]
                 },
                 "description": "Clôture la session du compte connecté identifiée par clockSessionId. Relancer la même requête conserve l’heure de départ initiale."
               },
@@ -3318,15 +2916,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/clock/sessions/{{clockSessionId}}/end",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "clock",
-                    "sessions",
-                    "{{clockSessionId}}",
-                    "end"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["clock", "sessions", "{{clockSessionId}}", "end"]
                 },
                 "description": "Clôture la session du compte connecté identifiée par clockSessionId. Relancer la même requête conserve l’heure de départ initiale."
               },
@@ -3366,13 +2957,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/team/{{teamId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "team",
-                "{{teamId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["team", "{{teamId}}"]
             },
             "description": ""
           },
@@ -3394,13 +2980,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/organizations/{{organizationId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "organizations",
-                "{{organizationId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["organizations", "{{organizationId}}"]
             },
             "description": ""
           },
@@ -3422,13 +3003,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/users/{{userId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "users",
-                "{{userId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}"]
             },
             "description": ""
           },

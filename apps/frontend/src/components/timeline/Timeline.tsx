@@ -1,4 +1,4 @@
-import { Card } from '../card/card';
+import { Card } from '../card/Card';
 import './Timeline.scss';
 
 export default function TimeLine({
@@ -27,7 +27,10 @@ export default function TimeLine({
     >
       <div className="extranet-timeline-container">
         {element.map((item, index) => (
-          <div className="extranet-timeline-container-content" key={index}>
+          <div
+            className={`extranet-timeline-container-content ${item.current ? 'extranet-timeline-container-content__selected' : ''}`}
+            key={index}
+          >
             <span className="extranet-timeline-container-content__hour">
               {item.formatDate.toLocaleTimeString([], {
                 hour: '2-digit',
@@ -50,7 +53,7 @@ export default function TimeLine({
                 <h3>{item.title}</h3>
               </div>
               <p className="extranet-timeline-container-content__description">
-                {item.description}
+                {item.current ? 'Current session' : item.description}
               </p>
             </div>
           </div>

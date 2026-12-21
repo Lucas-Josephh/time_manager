@@ -1,14 +1,21 @@
 .extranet-timeline {
-  width: 20%;
+  width: 100%;
 
   &-container {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 0.5rem;
+    padding-top: 0.5rem;
 
     &-content {
       display: flex;
       gap: 0.5rem;
+      padding: 0.625rem 0.75rem 0.625rem 0.75rem;
+      border-radius: 0.75rem;
+
+      &__selected {
+        background-color: var(--color-selected);
+      }
 
       &__hour {
         font-variant-numeric: tabular-nums;
@@ -47,16 +54,17 @@
 
       &__description {
         margin-top: 0.25rem;
-        padding-left: 1rem;
+        padding-left: 1rem !important;
+        margin-top: 0.5rem !important;
 
         &::before {
           content: '';
           display: block;
           width: 1px;
-          height: 2%;
+          height: 2.5%;
           background-color: #5a6b8530;
           position: absolute;
-          left: 5.5rem;
+          transform: translateX(-12.5px);
         }
       }
     }

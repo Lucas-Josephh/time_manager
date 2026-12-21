@@ -4,60 +4,95 @@ import { MapPin } from 'lucide-react';
 import Button from '../button/Button';
 import { useEffect, useState } from 'react';
 import './Recording.scss';
+import { ApiError, clockApi, type ClockSession } from '@/lib/api';
+import useAppNotification from '@/hooks/useAppNotification';
+
+const formatTime = (date: string) =>
+  new Date(date).toLocaleTimeString('fr-FR', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 
 export default function Recording() {
-  const [second, setSecond] = useState(0);
-  const [minute, setMinute] = useState(0);
-  const [hour, setHour] = useState(0);
-  const [clockOutAt, setClockOutAt] = useState('00:00');
-  const [clockedTotal, setClockedTotal] = useState('00:00');
-  const [clockInStart, setClockInStart] = useState(false);
+  const { notify } = useAppNotification();
+  const [session, setSession] = useState<ClockSession | null>(null);
+  const [now, setNow] = useState(0);
+  const [isPending, setIsPending] = useState(true);
+  const [totalSeconds, setTotalSeconds] = useState(0);
 
-  const handleClockOut = () => {
-    setClockInStart(false);
-    const time = new Date().toLocaleTimeString('fr-FR', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
+  const clockInStart = session !== null && session.endedAt === null;
+  const startedAt = clockInStart ? session.startedAt : null;
+
+  // The timer is derived from the server start date, so it survives a reload.
+  const elapsed = startedAt
+    ? Math.max(0, Math.floor((now - Date.parse(startedAt)) / 1000))
+    : 0;
+  const hour = Math.floor(elapsed / 3600);
+  const minute = Math.floor(elapsed / 60) % 60;
+  const second = elapsed % 60;
+
+  const clockOutAt = session?.endedAt ? formatTime(session.endedAt) : '00:00';
+  const clockedTotal = [totalSeconds / 3600, (totalSeconds / 60) % 60]
+    .map((value) => String(Math.floor(value)).padStart(2, '0'))
+    .join(':');
+
+  const showError = (error: unknown) => {
+    notify('error', {
+      title: 'Clocking failed',
+      description: error instanceof ApiError ? error.message : 'unknown_error',
     });
-    setClockOutAt(time);
+  };
 
-    const [totalHour, totalMinute] = clockedTotal.split(':').map(Number);
+  const handleClockIn = async () => {
+    setIsPending(true);
+    try {
+      const result = await clockApi.start();
+      setNow(Date.now());
+      setSession(result.session);
+    } catch (error) {
+      showError(error);
+    } finally {
+      setIsPending(false);
+    }
+  };
 
-    const newMinute = totalMinute + minute;
-    const extraHour = Math.floor(newMinute / 60);
+  const handleClockOut = async () => {
+    if (!session) return;
 
-    const newHour = totalHour + hour + extraHour;
-    const finalMinute = newMinute % 60;
-
-    setClockedTotal(
-      `${String(newHour).padStart(2, '0')}:${String(finalMinute).padStart(2, '0')}`,
-    );
-    setSecond(0);
-    setMinute(0);
-    setHour(0);
+    setIsPending(true);
+    try {
+      const { session: ended } = await clockApi.stop(session.id);
+      setSession(ended);
+      if (ended?.endedAt) {
+        const duration =
+          Date.parse(ended.endedAt) - Date.parse(ended.startedAt);
+        setTotalSeconds((total) => total + Math.floor(duration / 1000));
+      }
+    } catch (error) {
+      showError(error);
+    } finally {
+      setIsPending(false);
+    }
   };
 
   useEffect(() => {
-    if (!clockInStart) return;
+    clockApi
+      .current()
+      .then((result) => {
+        setNow(Date.now());
+        setSession(result.session);
+      })
+      .catch((error) => console.warn('Unable to load the clock state', error))
+      .finally(() => setIsPending(false));
+  }, []);
 
-    const interval = setInterval(() => {
-      setSecond((prevSecond) => {
-        if (prevSecond < 59) return prevSecond + 1;
+  useEffect(() => {
+    if (!startedAt) return;
 
-        setMinute((prevMinute) => {
-          if (prevMinute < 59) return prevMinute + 1;
-
-          setHour((prevHour) => (prevHour + 1) % 24);
-          return 0;
-        });
-
-        return 0;
-      });
-    }, 1000);
+    const interval = setInterval(() => setNow(Date.now()), 1000);
 
     return () => clearInterval(interval);
-  }, [clockInStart]);
+  }, [startedAt]);
 
   return (
     <div className="extranet-recording">
@@ -111,11 +146,19 @@ export default function Recording() {
       </div>
       <div className="extranet-recording-container-footer">
         {!clockInStart ? (
-          <Button variant="clock_in" onClick={() => setClockInStart(true)}>
+          <Button
+            variant="clock_in"
+            onClick={handleClockIn}
+            disabled={isPending}
+          >
             Clock In
           </Button>
         ) : (
-          <Button variant="clock_out" onClick={handleClockOut}>
+          <Button
+            variant="clock_out"
+            onClick={handleClockOut}
+            disabled={isPending}
+          >
             Clock Out
           </Button>
         )}

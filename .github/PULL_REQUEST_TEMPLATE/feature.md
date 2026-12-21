@@ -1,32 +1,32 @@
-## Fonctionnalité
+## Feature
 
-<!-- Décrire le besoin et le comportement attendu. -->
+<!-- Describe the need and the expected behavior. -->
 
-## Ticket associé
+## Related issue
 
-<!-- Indiquer le numéro de l'issue ou le lien vers la tâche. -->
+<!-- Add the issue number or a link to the task. -->
 
-## Changements apportés
+## Changes
 
-- <!-- Modification principale -->
+- <!-- Main change -->
 
-## Critères d'acceptation
+## Acceptance criteria
 
-<!-- Lister les critères vérifiables de la fonctionnalité. -->
+<!-- List the criteria reviewers can verify. -->
 
-- [ ] Critère à préciser
+- [ ] Add an acceptance criterion.
 
 ## Validation
 
-<!-- Décrire les tests exécutés, les parcours vérifiés et les résultats. Ajouter des captures si l'interface évolue. -->
+<!-- List the tests you ran, the user flows you checked, and the results. Include screenshots for UI changes. -->
 
-## Impacts techniques
+## Technical impact
 
-<!-- Préciser les impacts éventuels sur l'API, les autorisations, les traductions, les migrations Prisma et la configuration. -->
+<!-- Describe any changes to the API, permissions, translations, Prisma migrations, or configuration. -->
 
 ## Checklist
 
-- [ ] La PR cible `dev`.
-- [ ] Les critères d'acceptation ont été vérifiés.
-- [ ] Les tests pertinents ont réussi.
-- [ ] Les migrations et la documentation concernées sont à jour, si nécessaire.
+- [ ] This pull request targets `dev`.
+- [ ] I verified the acceptance criteria.
+- [ ] Relevant tests passed.
+- [ ] I updated the affected migrations and documentation as needed.

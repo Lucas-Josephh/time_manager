@@ -1,40 +1,36 @@
-.screen--dashboard {
-  display: grid;
-  grid-template-areas:
-    'menu header'
-    'menu content';
-  grid-template-columns: 260px minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
-}
+.app-dashboard {
+  &-time {
+    display: grid;
+    grid-template-columns: minmax(0, 2.25fr) minmax(0, 1fr);
+    gap: 1.25rem;
 
-.dashboard-menu {
-  grid-area: menu;
-
-  p {
-    margin: 0;
-    padding: 0;
+    > .extranet-timeline {
+      margin: 0;
+    }
   }
-}
 
-.dashboard-content {
-  background-color: #dd5e93;
-  grid-area: content;
+  &-card {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 1rem;
 
-  p {
-    margin: 0;
-    padding: 0;
+    &__info {
+      font-size: 25px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: var(--color-accent-background);
+    }
+
+    &-activities {
+      display: grid;
+      grid-template-columns: minmax(0, 67fr) minmax(0, 33fr);
+      gap: 1rem;
+    }
   }
 }
 
 @media (max-width: 1024px) {
-  .screen--dashboard {
-    grid-template-areas:
-      'header'
-      'content';
+  .app-dashboard-card-activities {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .dashboard-menu {
-    display: none;
   }
 }

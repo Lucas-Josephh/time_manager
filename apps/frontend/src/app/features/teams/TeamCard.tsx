@@ -1,17 +1,28 @@
-import { Divider } from 'antd';
+import { Avatar, Divider, Tooltip } from 'antd';
 import { Card } from '@/components/card/card';
 import type { Person } from './TeamsView';
 import { useTranslations } from 'next-intl';
 
+const avatarBackgrounds = [
+  'var(--color-warning)',
+  'var(--color-success)',
+  'var(--color-info)',
+  'var(--color-ink-soft)',
+  'var(--color-navy)',
+  'var(--color-primary)',
+];
+
 type TeamCardProps = {
   name: string;
   membersCount: number;
+  members: Person[];
   manager: Person | null;
 };
 
 export default function TeamCard({
   name,
   membersCount,
+  members,
   manager,
 }: TeamCardProps) {
   const t = useTranslations('TeamsPage');
@@ -39,7 +50,39 @@ export default function TeamCard({
       </div>
       <Divider />
       <div className="team-card_members">
-        <p>Avatars</p>
+        <Avatar.Group
+          size={32}
+          max={{
+            count: 5,
+            style: {
+              fontSize: 11,
+              fontWeight: 600,
+              color: 'var(--color-ink-soft)',
+              backgroundColor: 'var(--color-background)',
+            },
+          }}
+        >
+          {members.map((member, index) => (
+            <Tooltip
+              key={member.id}
+              title={`${member.firstname} ${member.lastname}`}
+            >
+              <Avatar
+                src={member.image || undefined}
+                alt={`${member.firstname} ${member.lastname}`}
+                style={{
+                  fontSize: 12,
+                  fontWeight: 600,
+                  color: 'var(--color-card-background)',
+                  backgroundColor:
+                    avatarBackgrounds[index % avatarBackgrounds.length],
+                }}
+              >
+                {`${member.firstname.charAt(0)}${member.lastname.charAt(0)}`.toUpperCase()}
+              </Avatar>
+            </Tooltip>
+          ))}
+        </Avatar.Group>
       </div>
     </Card>
   );

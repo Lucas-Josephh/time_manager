@@ -293,6 +293,7 @@ export default function TeamsView() {
                 key={team.id}
                 name={team.name}
                 membersCount={team.members.length}
+                members={team.members}
                 manager={team.manager}
               />
             ))}

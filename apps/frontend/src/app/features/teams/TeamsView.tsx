@@ -2,7 +2,7 @@
 
 import PageHeader from '@/components/pageHeader/PageHeader';
 import './TeamsView.scss';
-import { Plus } from 'lucide-react';
+import { BuildingComplex, Plus, UserRoundGroup } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { CloseCircleOutlined, LoadingOutlined } from '@ant-design/icons';
 import StatusView from '@/components/loading/StatusView';
@@ -11,6 +11,9 @@ import Button from '@/components/button/Button';
 import CreateTeamModal from './CreateTeamModal';
 import TeamCard from './TeamCard';
 import TeamsStatistics from './TeamsStatistics';
+import { authClient } from '@/lib/auth-client';
+import EmptyState from '@/components/emptyState/EmptyState';
+import CreateOrganizationModal from './CreateOrganizationModal';
 
 export type Person = {
   id: string;
@@ -25,6 +28,11 @@ type Team = {
   organizationId: string;
   manager: Person | null;
   members: Person[];
+};
+
+type Organization = {
+  id: string;
+  name: string;
 };
 
 export type TeamsResponse = {
@@ -43,12 +51,40 @@ export type TeamsResponse = {
 export default function TeamsView() {
   const t = useTranslations('TeamsPage');
   const navigation = useTranslations('Navigation');
+  const organizationsTranslations = useTranslations('OrganizationsPage');
+
+  const { data: session, isPending: isSessionLoading } =
+    authClient.useSession();
 
   const [teams, setTeams] = useState<Team[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [hasError, setHasError] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isLoadingTeams, setIsLoadingTeams] = useState(true);
+  const [teamsError, setTeamsError] = useState(false);
+  const [organizations, setOrganizations] = useState<Organization[]>([]);
+  const [isLoadingOrganizations, setIsLoadingOrganizations] = useState(true);
+  const [organizationsError, setOrganizationsError] = useState<string | null>(
+    null,
+  );
+  const [isCreateTeamModalOpen, setIsCreateTeamModalOpen] = useState(false);
+  const [isCreateOrganizationModalOpen, setIsCreateOrganizationModalOpen] =
+    useState(false);
 
+  const user = session?.user;
+  const canCreateTeam = Boolean(user?.isAdmin || user?.isOrganizationManager);
+  const canCreateOrganization = Boolean(
+    user?.isAdmin || user?.isOrganizationManager,
+  );
+  const hasEligibleOrganization = organizations.length > 0;
+  const hasNoTeams = teams.length === 0;
+  const needsOrganizations = canCreateTeam || canCreateOrganization;
+  const isLoading =
+    isSessionLoading ||
+    isLoadingTeams ||
+    (needsOrganizations && isLoadingOrganizations);
+  const hasError =
+    teamsError || (needsOrganizations && Boolean(organizationsError));
+  const showCreateOrganizationEmptyState =
+    canCreateOrganization && !hasEligibleOrganization;
+  const canCreateTeamInOrganization = canCreateTeam && hasEligibleOrganization;
   const teamCount = teams.length;
   const memberIds = teams.flatMap((team) =>
     team.members.map((member) => member.id),
@@ -57,13 +93,23 @@ export default function TeamsView() {
   const employeesCount = uniqueMemberIds.size;
   const organizationCount = new Set(teams.map((team) => team.organizationId))
     .size;
+  const showHeaderCreateTeamButton =
+    !isLoading && !hasError && !hasNoTeams && canCreateTeamInOrganization;
 
-  const showModal = () => {
-    setIsModalOpen(true);
+  const showCreateTeamModal = () => {
+    setIsCreateTeamModalOpen(true);
   };
 
   const handleCloseTeamModal = () => {
-    setIsModalOpen(false);
+    setIsCreateTeamModalOpen(false);
+  };
+
+  const showCreateOrganizationModal = () => {
+    setIsCreateOrganizationModalOpen(true);
+  };
+
+  const handleCloseOrganizationModal = () => {
+    setIsCreateOrganizationModalOpen(false);
   };
 
   const loadTeams = useCallback((signal?: AbortSignal) => {
@@ -82,20 +128,53 @@ export default function TeamsView() {
       })
       .catch(() => {
         if (!signal?.aborted) {
-          setHasError(true);
+          setTeamsError(true);
         }
       })
       .finally(() => {
         if (!signal?.aborted) {
-          setLoading(false);
+          setIsLoadingTeams(false);
+        }
+      });
+  }, []);
+
+  const loadOrganizations = useCallback((signal?: AbortSignal) => {
+    return fetch('/api/organizations', { signal })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error('Impossible de charger les organisations');
+        }
+
+        return response.json();
+      })
+      .then((result) => {
+        if (!signal?.aborted) {
+          setOrganizations(result.data.items);
+        }
+      })
+      .catch(() => {
+        if (!signal?.aborted) {
+          setOrganizationsError('Impossible de charger les organisations');
+        }
+      })
+      .finally(() => {
+        if (!signal?.aborted) {
+          setIsLoadingOrganizations(false);
         }
       });
   }, []);
 
   const handleTeamCreated = () => {
-    setLoading(true);
-    setHasError(false);
+    setIsLoadingTeams(true);
+    setTeamsError(false);
     void loadTeams();
+  };
+
+  const handleOrganizationCreated = async () => {
+    setIsLoadingOrganizations(true);
+    setOrganizationsError(null);
+
+    await loadOrganizations();
   };
 
   useEffect(() => {
@@ -106,23 +185,35 @@ export default function TeamsView() {
     return () => controller.abort();
   }, [loadTeams]);
 
+  useEffect(() => {
+    if (isSessionLoading || !needsOrganizations) return;
+
+    const controller = new AbortController();
+
+    void loadOrganizations(controller.signal);
+
+    return () => controller.abort();
+  }, [isSessionLoading, needsOrganizations, loadOrganizations]);
+
   return (
     <div className="teams-view">
       <PageHeader
         title={navigation('teams')}
         subtitle={t('subtitle')}
         actions={
-          <Button icon={Plus} onClick={showModal}>
-            Create team
-          </Button>
+          showHeaderCreateTeamButton ? (
+            <Button icon={Plus} onClick={showCreateTeamModal}>
+              {t('createTeam.title')}
+            </Button>
+          ) : undefined
         }
       />
       <CreateTeamModal
-        open={isModalOpen}
+        open={isCreateTeamModalOpen}
         onClose={handleCloseTeamModal}
         onCreated={handleTeamCreated}
       />
-      {loading ? (
+      {isLoading ? (
         <StatusView
           status="loading"
           message={t('loading')}
@@ -134,6 +225,43 @@ export default function TeamsView() {
           message={t('loadFailed')}
           icon={CloseCircleOutlined}
         />
+      ) : hasNoTeams ? (
+        showCreateOrganizationEmptyState ? (
+          <>
+            <EmptyState
+              icon={BuildingComplex}
+              title={t('noOrganizations.title')}
+              description={t('noOrganizations.description')}
+              actions={
+                <Button icon={Plus} onClick={showCreateOrganizationModal}>
+                  {organizationsTranslations('createOrganization.title')}
+                </Button>
+              }
+            ></EmptyState>
+            <CreateOrganizationModal
+              open={isCreateOrganizationModalOpen}
+              onClose={handleCloseOrganizationModal}
+              onCreated={handleOrganizationCreated}
+            ></CreateOrganizationModal>
+          </>
+        ) : (
+          <EmptyState
+            icon={UserRoundGroup}
+            title={t('noTeams.title')}
+            description={
+              canCreateTeamInOrganization
+                ? t('noTeams.createDescription')
+                : t('noTeams.managedDescription')
+            }
+            actions={
+              canCreateTeamInOrganization ? (
+                <Button icon={Plus} onClick={showCreateTeamModal}>
+                  {t('createTeam.title')}
+                </Button>
+              ) : undefined
+            }
+          ></EmptyState>
+        )
       ) : (
         <>
           <TeamsStatistics

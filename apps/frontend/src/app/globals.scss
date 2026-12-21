@@ -191,6 +191,10 @@ form {
     text-align: center;
   }
 
+  > p {
+    margin-bottom: 24px;
+  }
+
   > .account-created-modal__password-field {
     margin-bottom: 10px;
   }

@@ -40,8 +40,18 @@
     "activeContracts": "Active contracts",
     "workingNow": "Working now",
     "companyPercentage": "% of the company",
+    "noTeams": {
+      "title": "No teams yet",
+      "createDescription": "Create your first team to bring your colleagues together.",
+      "managedDescription": "The teams you manage will appear here."
+    },
+    "noOrganizations": {
+      "title": "Create your first organization",
+      "description": "Teams must belong to an organization. Create an organization to start building your teams."
+    },
     "createTeam": {
-      "nameLabel": "Name",
+      "title": "Create team",
+      "nameLabel": "Team name",
       "namePlaceholder": "e.g. Marketing",
       "managerLabel": "Manager",
       "selectManager": "Select a manager",
@@ -58,6 +68,22 @@
       "validation": {
         "nameRequired": "Please enter a team name.",
         "nameTooLong": "The team name must be 255 characters or fewer."
+      }
+    }
+  },
+  "OrganizationsPage": {
+    "createOrganization": {
+      "title": "Create organization",
+      "description": "Organizations group teams, employees and nested sub-organizations.",
+      "nameLabel": "Organization name",
+      "namePlaceholder": "e.g. Operations",
+      "parentLabel": "Parent organization",
+      "noParent": "No parent (root organization)",
+      "rootOrganizationHelp": "No organizations exist yet. This organization will be created at the root level.",
+      "createFailed": "Could not create the organization. Please try again.",
+      "validation": {
+        "nameRequired": "Please enter an organization name.",
+        "nameTooLong": "The organization name must be 255 characters or fewer."
       }
     }
   },

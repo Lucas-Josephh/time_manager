@@ -44,8 +44,18 @@
     "activeContracts": "Contrats actifs",
     "workingNow": "Au travail actuellement",
     "companyPercentage": "% de l'entreprise",
+    "noTeams": {
+      "title": "Aucune équipe pour le moment",
+      "createDescription": "Créez votre première équipe pour regrouper vos collaborateurs.",
+      "managedDescription": "Les équipes que vous managez apparaîtront ici."
+    },
+    "noOrganizations": {
+      "title": "Créez votre première organisation",
+      "description": "Les équipes doivent appartenir à une organisation. Créez une organisation pour commencer à constituer vos équipes."
+    },
     "createTeam": {
-      "nameLabel": "Nom",
+      "title": "Créer une équipe",
+      "nameLabel": "Nom de l'équipe",
       "namePlaceholder": "Ex. : Marketing",
       "managerLabel": "Manager",
       "selectManager": "Sélectionnez un manager",
@@ -62,6 +72,22 @@
       "validation": {
         "nameRequired": "Veuillez saisir un nom d'équipe.",
         "nameTooLong": "Le nom de l'équipe ne doit pas dépasser 255 caractères."
+      }
+    }
+  },
+  "OrganizationsPage": {
+    "createOrganization": {
+      "title": "Créer une organisation",
+      "description": "Les organisations regroupent des équipes, des employés et des sous-organisations.",
+      "nameLabel": "Nom de l’organisation",
+      "namePlaceholder": "Ex. : Opérations",
+      "parentLabel": "Organisation parente",
+      "noParent": "Aucune (organisation racine)",
+      "rootOrganizationHelp": "Il n’existe encore aucune organisation. Cette organisation sera créée à la racine.",
+      "createFailed": "Impossible de créer l’organisation. Veuillez réessayer.",
+      "validation": {
+        "nameRequired": "Veuillez saisir un nom d’organisation.",
+        "nameTooLong": "Le nom de l’organisation ne doit pas dépasser 255 caractères."
       }
     }
   },

@@ -1,11 +1,17 @@
-# Time Manager
+# Tempoo
 
-Monorepo foundation for an employee time management application.
+Tempoo gère les organisations, les horaires et les pointages des salariés. Le [guide de démarrage](docs/demarrage.md) décrit le lancement local et la démonstration Atelier Aster.
 
-Developer onboarding and daily workflow: [Guide de démarrage](docs/GETTING_STARTED.md) (French).
+Les [spécifications fonctionnelles](docs/specifications.md) expliquent les règles de gestion des comptes, la délégation des droits, la composition des équipes, l’évolution des horaires et le pointage. Chaque cas d’usage indique le résultat attendu et comment le vérifier.
 
-Backend reference: [Documentation du backend](docs/BACKEND_DOCUMENTATION.md),
-including [Validation et erreurs](docs/VALIDATION_AND_ERRORS.md) (French).
+La [documentation de Tempoo](docs/index.md) se consulte aussi dans le navigateur.
+
+```bash
+pnpm install --frozen-lockfile
+pnpm docs:dev
+```
+
+Ouvrir l’adresse affichée par VitePress. Pour consulter la version construite, lancer `pnpm docs:build` puis `pnpm docs:preview`.
 
 ## Architecture
 
@@ -142,7 +148,7 @@ The backend generates its Prisma client before development/build and connects to
 | http://localhost:8080            | Docker Nginx entry point                    |
 | http://localhost:8080/api/health | Backend through Docker Nginx                |
 
-`HTTP_PORT` changes the Nginx entry port. The frontend displays only **Time Manager**; there are no API clients or browser calls to the backend yet.
+`HTTP_PORT` changes the Nginx entry port. See the [functional specifications](docs/specifications.md) for what is available in the frontend and through the API.
 
 ## API documentation
 
@@ -150,9 +156,9 @@ Swagger UI is available at http://localhost:3001/api/docs when running the backe
 
 Documentation is generated from NestJS controllers using `@nestjs/swagger`.
 Keep route parameters, DTO schemas, HTTP statuses, and response examples in Swagger.
-See the [backend developer guide](docs/BACKEND_DOCUMENTATION.md#développer-un-contrôleur-nestjs)
-for contribution conventions. Better Auth routes use a separate middleware and
-are documented in the backend guide.
+See the [contribution guide](docs/contribuer.md)
+for contribution conventions and the [authentication guide](docs/authentification.md)
+for the Better Auth integration.
 
 ## Build and checks
 

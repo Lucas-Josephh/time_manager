@@ -1,0 +1,39 @@
+import axios, { isAxiosError, type AxiosRequestConfig } from 'axios';
+
+// Same-origin requests go through Next.js in development and Nginx in Docker,
+// so the session cookie is sent automatically. Client components only.
+export const apiClient = axios.create({ baseURL: '/api', timeout: 10_000 });
+
+type ApiResponse<T> = { success: boolean; message: string; data: T };
+
+export class ApiError extends Error {
+  constructor(
+    /** Error code sent by the backend, e.g. "unauthorized". */
+    message: string,
+    /** HTTP status, absent when no response was received. */
+    readonly status?: number,
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+apiClient.interceptors.response.use(undefined, (error: unknown) => {
+  if (!isAxiosError<ApiResponse<unknown>>(error)) {
+    return Promise.reject(error);
+  }
+  const { response } = error;
+  return Promise.reject(
+    new ApiError(
+      response?.data?.message ??
+        (response ? 'request_failed' : 'network_error'),
+      response?.status,
+    ),
+  );
+});
+
+/** Send a request and unwrap the backend's { success, message, data } envelope. */
+export async function request<T>(config: AxiosRequestConfig): Promise<T> {
+  const response = await apiClient.request<ApiResponse<T>>(config);
+  return response.data.data;
+}

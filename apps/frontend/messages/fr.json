@@ -37,6 +37,10 @@
     "menu": "Menu"
   },
   "TeamsPage": {
+    "teamCard": {
+      "subtitle": "{membersCount, plural, =0 {# employés} one {# employé} other {# employés}}",
+      "hoursThisWeek": "Heures cette semaine"
+    },
     "subtitle": "Présences, absences et heures enregistrées cette semaine.",
     "loading": "Chargement des équipes",
     "loadFailed": "Impossible de charger les équipes",

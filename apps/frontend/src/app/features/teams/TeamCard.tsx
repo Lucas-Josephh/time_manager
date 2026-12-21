@@ -1,25 +1,40 @@
 import { Divider } from 'antd';
 import { Card } from '@/components/card/card';
+import type { Person } from './TeamsView';
+import { useTranslations } from 'next-intl';
 
-export default function TeamCard() {
+type TeamCardProps = {
+  name: string;
+  membersCount: number;
+  manager: Person | null;
+};
+
+export default function TeamCard({
+  name,
+  membersCount,
+  manager,
+}: TeamCardProps) {
+  const t = useTranslations('TeamsPage');
+
   return (
-    <Card
-      title="teamName"
-      subtitle="employees · {departmentName}"
-      // type="table"
-    >
-      <p>
-        Manager <b>managerFirstName managerLastName</b>
-      </p>
+    <Card title={name} subtitle={t('teamCard.subtitle', { membersCount })}>
+      {manager && (
+        <p>
+          {t('createTeam.managerLabel')}{' '}
+          <b>
+            {manager.firstname} {manager.lastname}
+          </b>
+        </p>
+      )}
       <Divider />
       <div className="team-card_statistics">
         <div>
-          <p>Working now</p>
-          <h4>number</h4>
+          <p>{t('workingNow')}</p>
+          <h4>workingNowCount</h4>
         </div>
         <div>
-          <p>Hours this week</p>
-          <h4>number</h4>
+          <p>{t('teamCard.hoursThisWeek')}</p>
+          <h4>workedMinutesThisWeek</h4>
         </div>
       </div>
       <Divider />

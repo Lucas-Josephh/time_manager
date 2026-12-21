@@ -17,8 +17,8 @@ import CreateOrganizationModal from './CreateOrganizationModal';
 
 export type Person = {
   id: string;
-  firstName: string;
-  lastName: string;
+  firstname: string;
+  lastname: string;
   image: string | null;
 };
 
@@ -26,6 +26,7 @@ type Team = {
   id: string;
   name: string;
   organizationId: string;
+  organization: Organization;
   manager: Person | null;
   members: Person[];
 };
@@ -122,32 +123,35 @@ export default function TeamsView() {
     setIsCreateOrganizationModalOpen(false);
   };
 
-  const loadTeams = useCallback((signal?: AbortSignal) => {
-    return fetch('/api/team', { signal })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error(t('loadFailed'));
-        }
+  const loadTeams = useCallback(
+    (signal?: AbortSignal) => {
+      return fetch('/api/team', { signal })
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error(t('loadFailed'));
+          }
 
-        return response.json() as Promise<TeamsResponse>;
-      })
-      .then((result) => {
-        if (!signal?.aborted) {
-          setTeams(result.data.items);
-          setTeamCount(result.data.meta.total);
-        }
-      })
-      .catch(() => {
-        if (!signal?.aborted) {
-          setTeamsError(true);
-        }
-      })
-      .finally(() => {
-        if (!signal?.aborted) {
-          setIsLoadingTeams(false);
-        }
-      });
-  }, [t]);
+          return response.json() as Promise<TeamsResponse>;
+        })
+        .then((result) => {
+          if (!signal?.aborted) {
+            setTeams(result.data.items);
+            setTeamCount(result.data.meta.total);
+          }
+        })
+        .catch(() => {
+          if (!signal?.aborted) {
+            setTeamsError(true);
+          }
+        })
+        .finally(() => {
+          if (!signal?.aborted) {
+            setIsLoadingTeams(false);
+          }
+        });
+    },
+    [t],
+  );
 
   const loadOrganizations = useCallback(
     (signal?: AbortSignal) => {
@@ -284,7 +288,14 @@ export default function TeamsView() {
             departmentCount={departmentCount}
           />
           <div className="teams-list">
-            <TeamCard />
+            {teams.map((team) => (
+              <TeamCard
+                key={team.id}
+                name={team.name}
+                membersCount={team.members.length}
+                manager={team.manager}
+              />
+            ))}
           </div>
         </>
       )}

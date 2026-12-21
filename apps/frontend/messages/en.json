@@ -33,6 +33,10 @@
     "settings": "Settings"
   },
   "TeamsPage": {
+    "teamCard": {
+      "subtitle": "{membersCount, plural, =0 {# employees} one {# employee} other {# employees}}",
+      "hoursThisWeek": "Hours this week"
+    },
     "subtitle": "Attendance, absence and hours logged this week.",
     "loading": "Loading teams",
     "loadFailed": "Unable to load teams",

@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import type { IconType } from 'react-icons';
-import './card.scss';
+import './Card.scss';
 
 export function Card({
   children,

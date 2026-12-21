@@ -172,10 +172,14 @@ export default function Navbar() {
         </div>
         <div>
           <div className="extranet-navbar-footer-logout">
-            <Avatar className="extranet-navbar-footer__avatar">YB</Avatar>
+            <Avatar shape="circle" className="extranet-navbar-footer__avatar">
+              YB
+            </Avatar>
             <div className="extranet-navbar-footer-logout-container">
               <div>
-                <p>Yarelly Berger</p>
+                <p className="extranet-navbar-footer-logout-container__name">
+                  Yarelly Berger
+                </p>
                 <p className="extranet-navbar-footer-logout-container__role">
                   Frontend Developer
                 </p>

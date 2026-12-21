@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { Card } from './card';
+import { Card } from './Card';
 
 describe('Card', () => {
   it('renders its heading, content and footer', () => {

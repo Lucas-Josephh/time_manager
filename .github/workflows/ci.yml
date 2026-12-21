@@ -90,7 +90,9 @@ jobs:
 
   deploy:
     name: Deploy frontend to Vercel
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.repository == 'Lucas-Josephh/time_manager'
     needs: [tests, containers, security]
     runs-on: ubuntu-latest
     steps:
@@ -134,3 +136,35 @@ jobs:
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: pnpm dlx vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+
+  mirror:
+    name: Mirror repository
+    # Runs after a successful deployment, only from the source repository.
+    # Skipped until the MIRROR_REPOSITORY variable is defined.
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.repository == 'Lucas-Josephh/time_manager' &&
+      vars.MIRROR_REPOSITORY != ''
+    needs: [deploy]
+    runs-on: ubuntu-latest
+    concurrency:
+      group: mirror-repository
+    steps:
+      - name: Push all branches and tags to the destination
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MIRROR_REPOSITORY: ${{ vars.MIRROR_REPOSITORY }}
+          MIRROR_TOKEN: ${{ secrets.MIRROR_TOKEN }}
+        run: |
+          if [[ -z "$MIRROR_TOKEN" ]]; then
+            echo "Missing required GitHub Actions secret: MIRROR_TOKEN"
+            exit 1
+          fi
+
+          # A bare clone contains the full history of every branch and tag.
+          git clone --bare "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" source.git
+
+          # "+" follows rewritten history. Without --prune, nothing is deleted
+          # from the destination.
+          git -C source.git push "https://x-access-token:${MIRROR_TOKEN}@github.com/${MIRROR_REPOSITORY}.git" \
+            '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'

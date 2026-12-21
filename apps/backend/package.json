@@ -6,15 +6,17 @@
     "dev": "prisma generate && nest start --watch",
     "build": "prisma generate && nest build",
     "start": "node dist/main.js",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings=0",
     "test": "prisma generate && node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand",
     "test:cov": "prisma generate && node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage --runInBand",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:studio": "prisma studio",
+    "prisma:seed:demo": "prisma generate && ts-node prisma/seed-demo.ts",
     "user:create": "ts-node src/commands/create-user.ts"
   },
   "dependencies": {
+    "@better-auth/i18n": "1.7.7",
     "@better-auth/prisma-adapter": "1.7.7",
     "@nestjs/common": "12.1.2",
     "@nestjs/config": "12.0.1",
@@ -24,9 +26,12 @@
     "@prisma/adapter-pg": "7.10.0",
     "@prisma/client": "7.10.0",
     "better-auth": "1.7.7",
+    "class-transformer": "0.5.1",
+    "class-validator": "0.15.1",
     "pg": "8.23.1",
     "reflect-metadata": "0.2.2",
-    "rxjs": "7.8.2"
+    "rxjs": "7.8.2",
+    "swagger-ui-express": "5.0.1"
   },
   "devDependencies": {
     "@nestjs/cli": "12.0.8",

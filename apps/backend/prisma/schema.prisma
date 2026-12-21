@@ -2,56 +2,197 @@ generator client {
   provider     = "prisma-client"
   output       = "../src/generated/prisma"
   moduleFormat = "cjs"
+  previewFeatures = ["partialIndexes"]
 }
 
 datasource db {
   provider = "postgresql"
 }
 
-model Department {
-  id        String   @id
+enum DayOfWeek {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+model WorkSchedule {
+  timezone  String   @default("Europe/Paris")
+  id        String   @id @default(uuid())
   name      String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  teams     Team[]
 
-  @@map("department")
+  createdByUserId String
+  createdBy       User   @relation(fields: [createdByUserId], references: [id], onDelete: Restrict)
+
+  usersAssignments     UserWorkScheduleAssignment[]
+  sourceWorkScheduleId String?
+  sourceWorkSchedule   WorkSchedule?                @relation("ScheduleOrigin", fields: [sourceWorkScheduleId], references: [id], onDelete: Restrict)
+  derivedSchedules     WorkSchedule[]               @relation("ScheduleOrigin")
+  days                 ScheduleDay[]
+  workSessions         WorkSession[]
+
+  @@index([sourceWorkScheduleId])
+  @@map("work_schedule")
+}
+
+model ScheduleDay {
+  id             String    @id @default(uuid())
+  workScheduleId String
+  dayOfWeek      DayOfWeek
+
+  workSchedule WorkSchedule @relation(fields: [workScheduleId], references: [id], onDelete: Restrict)
+
+  timeSlots TimeSlot[]
+
+  @@unique([workScheduleId, dayOfWeek])
+  @@map("schedule_day")
+}
+
+/**
+ * Represents the assignment of a work schedule to a user.
+ * - One user can be associate with same multiple work schedule
+ * - One user can be associate to any work schedule
+ */
+model UserWorkScheduleAssignment {
+  id             String       @id @default(uuid())
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  workScheduleId String
+  workSchedule   WorkSchedule @relation(fields: [workScheduleId], references: [id], onDelete: Restrict)
+  effectiveFrom  DateTime     @default(now()) @db.Timestamptz(3)
+
+  @@unique([userId, effectiveFrom])
+  @@index([workScheduleId])
+  @@map("user_work_schedule_assignment")
+}
+
+model TimeSlot {
+  id            String @id @default(uuid())
+  scheduleDayId String
+  startTime     String
+  endTime       String
+
+  scheduleDay ScheduleDay @relation(fields: [scheduleDayId], references: [id], onDelete: Restrict)
+
+  @@index([scheduleDayId])
+  @@map("time_slot")
+}
+
+enum OrganizationType {
+  department
+  organization
+}
+
+model Organization {
+  id        String           @id @default(uuid())
+  name      String
+  type      OrganizationType @default(organization)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  parentId String?
+  parent   Organization?  @relation("OrganizationHierarchy", fields: [parentId], references: [id], onDelete: Restrict)
+  children Organization[] @relation("OrganizationHierarchy")
+
+  managerId String?
+  manager   User?   @relation("OrganizationManager", fields: [managerId], references: [id], onDelete: SetNull)
+
+  teams Team[]
+  users User[] @relation("OrganizationMembers")
+
+  @@index([parentId])
+  @@index([managerId])
+  @@map("organization")
 }
 
 model Team {
-  id           String     @id
-  name         String
-  departmentId String
-  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
-  managerId    String?
-  manager      User?      @relation("TeamManager", fields: [managerId], references: [id], onDelete: SetNull)
-  members      User[]     @relation("TeamMembers")
+  id   String @id @default(uuid())
+  name String @unique
 
-  @@index([departmentId])
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  managerId String?
+  manager   User?   @relation("TeamManager", fields: [managerId], references: [id], onDelete: SetNull)
+
+  members User[] @relation("TeamMembers")
+
+  @@index([organizationId])
+  @@index([managerId])
   @@map("team")
 }
 
 model User {
-  id            String    @id
-  firstname     String
-  lastname      String
-  email         String
-  phone         String?
-  isAdmin       Boolean   @default(false)
-  emailVerified Boolean   @default(false)
-  image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  sessions      Session[]
-  accounts      Account[]
-  teamId        String?
-  team          Team?     @relation("TeamMembers", fields: [teamId], references: [id], onDelete: SetNull)
-  managedTeams  Team[]    @relation("TeamManager")
+  id                 String   @id
+  name               String
+  firstname          String
+  lastname           String
+  email              String
+  job                String?
+  phone              String?
+  isAdmin            Boolean  @default(false)
+  mustChangePassword Boolean  @default(false)
+  emailVerified      Boolean  @default(false)
+  image              String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  sessions Session[]
+  accounts Account[]
+
+  // A user can be associated to a single organization
+  organizationId String?
+  organization   Organization? @relation("OrganizationMembers", fields: [organizationId], references: [id], onDelete: SetNull)
+
+  // A user can manage multiple organizations
+  managedOrganizations Organization[] @relation("OrganizationManager")
+
+  // A user can be a member of a single team
+  teamId String?
+  team   Team?   @relation("TeamMembers", fields: [teamId], references: [id], onDelete: Restrict)
+
+  // A user can manager multiple teams (disclaimer: manager != member)
+  managedTeams Team[] @relation("TeamManager")
+
+  // A user can make multiple work session to store their work timee
+  workSessions WorkSession[]
+
+  // A user can create multiple work schedule
+  workSchedules WorkSchedule[]
+
+  // A user can be assigned to a multiple work schedules
+  workScheduleAssignments UserWorkScheduleAssignment[]
 
   @@unique([email])
+  @@index([organizationId])
+  @@index([teamId])
   @@map("user")
+}
+
+model WorkSession {
+  id        String    @id @default(uuid())
+  userId    String
+  startedAt DateTime
+  endedAt   DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  workScheduleId String
+  workSchedule   WorkSchedule @relation(fields: [workScheduleId], references: [id], onDelete: Restrict)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId, startedAt])
+  @@unique([userId], map: "work_session_one_open_per_user_idx", where: { endedAt: null })
+  @@map("work_session")
 }
 
 model Session {

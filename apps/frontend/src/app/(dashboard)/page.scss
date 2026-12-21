@@ -1,0 +1,36 @@
+.app-dashboard {
+  &-time {
+    display: grid;
+    grid-template-columns: minmax(0, 2.25fr) minmax(0, 1fr);
+    gap: 1.25rem;
+
+    > .extranet-timeline {
+      margin: 0;
+    }
+  }
+
+  &-card {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 1rem;
+
+    &__info {
+      font-size: 25px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: var(--color-accent-background);
+    }
+
+    &-activities {
+      display: grid;
+      grid-template-columns: minmax(0, 67fr) minmax(0, 33fr);
+      gap: 1rem;
+    }
+  }
+}
+
+@media (max-width: 1024px) {
+  .app-dashboard-card-activities {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -2,30 +2,40 @@
   "name": "time-manager",
   "version": "0.0.0",
   "private": true,
-  "packageManager": "pnpm@12.9.1",
+  "packageManager": "pnpm@12.26.0",
   "engines": {
     "node": "^24.9.0"
   },
   "scripts": {
     "dev": "turbo run dev",
+    "dev:demo": "node --env-file-if-exists=.env scripts/dev-demo.mjs",
     "build": "turbo run build",
+    "docs:dev": "vitepress dev docs --host 127.0.0.1",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vite preview docs --outDir .vitepress/dist --host 127.0.0.1 --port 4173 --strictPort",
     "lint": "turbo run lint",
     "test": "turbo run test",
+    "ci:verify": "pnpm format:check:ci && pnpm docs:build && pnpm lint && pnpm test:cov && pnpm build",
     "prisma:generate": "pnpm --filter backend prisma:generate",
     "prisma:migrate": "pnpm --filter backend prisma:migrate",
     "prisma:db:seed": "pnpm --filter backend exec prisma db seed",
+    "prisma:db:seed:demo": "pnpm --filter backend prisma:seed:demo",
     "prisma:studio": "pnpm --filter backend prisma:studio",
     "prisma:db:push": "pnpm --filter backend exec prisma migrate deploy",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "format:check:ci": "prettier --check .github/workflows/ci.yml README.md 'docs/*.md' docs/.vitepress/config.mts docker-compose.yml docker-compose.dev.yml apps/backend/package.json apps/frontend/eslint.config.mjs apps/frontend/next.config.ts apps/frontend/package.json apps/frontend/src/app/features/auth/RegisterForm.tsx apps/frontend/vitest.config.mts apps/frontend/src/components/button/Button.test.tsx apps/frontend/src/components/card/Card.test.tsx package.json pnpm-workspace.yaml",
     "test:cov": "turbo run test:cov"
   },
   "devDependencies": {
+    "mermaid": "11.17.2",
     "prettier": "3.9.9",
-    "turbo": "2.11.7"
+    "turbo": "2.11.7",
+    "vite": "5.4.21",
+    "vitepress": "1.6.4",
+    "vitepress-plugin-mermaid": "2.0.17"
   },
   "dependencies": {
-    "antd": "^6.6.5",
-    "@better-auth/i18n": "^1.7.7"
+    "antd": "^6.7.2"
   }
 }

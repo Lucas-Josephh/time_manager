@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 import { ApiResponse } from '../types/api-response';
+import { mapPrismaException } from './prisma-exception.mapper';
 
 const DEFAULT_MESSAGES: Record<number, string> = {
   400: 'bad_request',
@@ -26,6 +27,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
   constructor(private readonly adapterHost: HttpAdapterHost) {}
   catch(exception: unknown, host: ArgumentsHost): void {
+    exception = mapPrismaException(exception);
     const status =
       exception instanceof HttpException
         ? exception.getStatus()
@@ -48,21 +50,21 @@ export class HttpExceptionFilter implements ExceptionFilter {
             ? exceptionResponse.message
             : undefined;
 
-      // Accepte uniquement un code comme "user_not_found".
+      // Accepte uniquement un code comme "not_found".
       if (
         typeof customMessage === 'string' &&
         /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/.test(customMessage)
       ) {
         message = customMessage;
-        if (
-          typeof exceptionResponse === 'object' &&
-          'data' in exceptionResponse &&
-          typeof exceptionResponse.data === 'object' &&
-          exceptionResponse.data !== null &&
-          !Array.isArray(exceptionResponse.data)
-        ) {
-          data = exceptionResponse.data as Record<string, unknown>;
-        }
+      }
+      if (
+        typeof exceptionResponse === 'object' &&
+        'data' in exceptionResponse &&
+        typeof exceptionResponse.data === 'object' &&
+        exceptionResponse.data !== null &&
+        !Array.isArray(exceptionResponse.data)
+      ) {
+        data = exceptionResponse.data as Record<string, unknown>;
       }
     }
 

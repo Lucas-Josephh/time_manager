@@ -1,22 +1,21 @@
-import { Controller, Get } from '@nestjs/common';
-import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { ResponseMessage } from './common/decorator/response-message.decorator';
+import {
+  ApiAppController,
+  ApiAppHealth,
+} from './app.swagger';
 
-@ApiTags('Health')
+import { Controller, Get } from '@nestjs/common';
+import { ApiResult } from './common/decorator/api-result.decorator';
+import { HealthDto } from './app.dto';
+
+@ApiAppController()
 @Controller('health')
 export class AppController {
 
   @Get()
-  @ApiOperation({ summary: 'Vérifier que l’API répond' })
-  @ResponseMessage('health_check_successful')
-  @ApiOkResponse({
-    description: 'Cela permet de vérifier que l\'API répond correctement.',
-    schema: {
-      type: 'object',
-      properties: {
-        status: { type: 'string', enum: ['ok'], example: 'ok' },
-      },
-    },
+  @ApiAppHealth()
+  @ApiResult({
+    type: HealthDto,
+    message: 'health_check_successful',
   })
   health(): { status: 'ok' } {
     return { status: 'ok' };

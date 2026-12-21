@@ -35,6 +35,19 @@ type Organization = {
   name: string;
 };
 
+export type PersonResponse = {
+  success: boolean;
+  data: {
+    items: Team[];
+    meta: {
+      total: number;
+      page: number;
+      limit: number;
+      totalPages: number;
+    };
+  };
+};
+
 export type TeamsResponse = {
   success: boolean;
   data: {
@@ -57,13 +70,12 @@ export default function TeamsView() {
     authClient.useSession();
 
   const [teams, setTeams] = useState<Team[]>([]);
+  const [teamCount, setTeamCount] = useState(0);
   const [isLoadingTeams, setIsLoadingTeams] = useState(true);
   const [teamsError, setTeamsError] = useState(false);
   const [organizations, setOrganizations] = useState<Organization[]>([]);
   const [isLoadingOrganizations, setIsLoadingOrganizations] = useState(true);
-  const [organizationsError, setOrganizationsError] = useState<string | null>(
-    null,
-  );
+  const [organizationsError, setOrganizationsError] = useState(false);
   const [isCreateTeamModalOpen, setIsCreateTeamModalOpen] = useState(false);
   const [isCreateOrganizationModalOpen, setIsCreateOrganizationModalOpen] =
     useState(false);
@@ -80,18 +92,16 @@ export default function TeamsView() {
     isSessionLoading ||
     isLoadingTeams ||
     (needsOrganizations && isLoadingOrganizations);
-  const hasError =
-    teamsError || (needsOrganizations && Boolean(organizationsError));
+  const hasError = teamsError || (needsOrganizations && organizationsError);
   const showCreateOrganizationEmptyState =
     canCreateOrganization && !hasEligibleOrganization;
   const canCreateTeamInOrganization = canCreateTeam && hasEligibleOrganization;
-  const teamCount = teams.length;
   const memberIds = teams.flatMap((team) =>
     team.members.map((member) => member.id),
   );
   const uniqueMemberIds = new Set(memberIds);
   const employeesCount = uniqueMemberIds.size;
-  const organizationCount = new Set(teams.map((team) => team.organizationId))
+  const departmentCount = new Set(teams.map((team) => team.organizationId))
     .size;
   const showHeaderCreateTeamButton =
     !isLoading && !hasError && !hasNoTeams && canCreateTeamInOrganization;
@@ -116,7 +126,7 @@ export default function TeamsView() {
     return fetch('/api/team', { signal })
       .then((response) => {
         if (!response.ok) {
-          throw new Error('Failed to load teams');
+          throw new Error(t('loadFailed'));
         }
 
         return response.json() as Promise<TeamsResponse>;
@@ -124,6 +134,7 @@ export default function TeamsView() {
       .then((result) => {
         if (!signal?.aborted) {
           setTeams(result.data.items);
+          setTeamCount(result.data.meta.total);
         }
       })
       .catch(() => {
@@ -136,33 +147,36 @@ export default function TeamsView() {
           setIsLoadingTeams(false);
         }
       });
-  }, []);
+  }, [t]);
 
-  const loadOrganizations = useCallback((signal?: AbortSignal) => {
-    return fetch('/api/organizations', { signal })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error('Impossible de charger les organisations');
-        }
+  const loadOrganizations = useCallback(
+    (signal?: AbortSignal) => {
+      return fetch('/api/organizations', { signal })
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error(organizationsTranslations('loadFailed'));
+          }
 
-        return response.json();
-      })
-      .then((result) => {
-        if (!signal?.aborted) {
-          setOrganizations(result.data.items);
-        }
-      })
-      .catch(() => {
-        if (!signal?.aborted) {
-          setOrganizationsError('Impossible de charger les organisations');
-        }
-      })
-      .finally(() => {
-        if (!signal?.aborted) {
-          setIsLoadingOrganizations(false);
-        }
-      });
-  }, []);
+          return response.json();
+        })
+        .then((result) => {
+          if (!signal?.aborted) {
+            setOrganizations(result.data.items);
+          }
+        })
+        .catch(() => {
+          if (!signal?.aborted) {
+            setOrganizationsError(true);
+          }
+        })
+        .finally(() => {
+          if (!signal?.aborted) {
+            setIsLoadingOrganizations(false);
+          }
+        });
+    },
+    [organizationsTranslations],
+  );
 
   const handleTeamCreated = () => {
     setIsLoadingTeams(true);
@@ -172,7 +186,7 @@ export default function TeamsView() {
 
   const handleOrganizationCreated = async () => {
     setIsLoadingOrganizations(true);
-    setOrganizationsError(null);
+    setOrganizationsError(false);
 
     await loadOrganizations();
   };
@@ -267,7 +281,7 @@ export default function TeamsView() {
           <TeamsStatistics
             teamCount={teamCount}
             employeesCount={employeesCount}
-            departmentCount={organizationCount}
+            departmentCount={departmentCount}
           />
           <div className="teams-list">
             <TeamCard />

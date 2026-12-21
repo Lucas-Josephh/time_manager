@@ -72,6 +72,7 @@
     }
   },
   "OrganizationsPage": {
+    "loadFailed": "Unable to load organizations.",
     "createOrganization": {
       "title": "Create organization",
       "description": "Organizations group teams, employees and nested sub-organizations.",

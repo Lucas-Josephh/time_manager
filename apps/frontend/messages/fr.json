@@ -76,6 +76,7 @@
     }
   },
   "OrganizationsPage": {
+    "loadFailed": "Impossible de charger les organisations.",
     "createOrganization": {
       "title": "Créer une organisation",
       "description": "Les organisations regroupent des équipes, des employés et des sous-organisations.",

@@ -1,7 +1,7 @@
 'use client';
 
 import { ReactNode } from 'react';
-import './page.scss';
+import './globals-page.scss';
 import DashboardHeader from '../../components/header/LayoutHeader';
 import Navbar from '@/components/navbar/Navbar';
 

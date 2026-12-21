@@ -1,5 +1,5 @@
 import { Avatar, Divider, Tooltip } from 'antd';
-import { Card } from '@/components/card/card';
+import { Card } from '@/components/card/Card';
 import type { Person } from './TeamsView';
 import { useTranslations } from 'next-intl';
 

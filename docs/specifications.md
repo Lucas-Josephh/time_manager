@@ -1,6 +1,6 @@
 # Spécifications fonctionnelles
 
-Cette page décrit les comportements attendus de Tempoo et comment les vérifier. Un cas d’usage peut être réalisé depuis l’interface ou par l’API. Les détails de chaque opération HTTP sont décrits dans Swagger à `/api/docs`.
+Cette page décrit les comportements attendus de Tempoo et comment les vérifier. Chaque use case présente une user story, un scénario et ses critères d’acceptation. Le scénario peut passer par l’interface ou par l’API. Les détails de chaque opération HTTP sont décrits dans Swagger à `/api/docs`.
 
 ## Vocabulaire et profils
 
@@ -19,7 +19,7 @@ Un utilisateur peut cumuler ces responsabilités. L’action demandée et la res
 
 ## Se connecter
 
-**Histoire utilisateur.** En tant que salarié, je veux me connecter pour accéder à mon espace de travail.
+**User story.** En tant que salarié, je veux me connecter pour accéder à mon espace de travail.
 
 **Scénario.** Un utilisateur possède un compte actif. Il s’identifie avec son adresse électronique et son mot de passe, ou avec Microsoft si un annuaire est configuré. Le serveur ouvre une session et les opérations protégées vérifient sa validité.
 
@@ -33,7 +33,7 @@ Un utilisateur peut cumuler ces responsabilités. L’action demandée et la res
 
 ## Créer un compte
 
-**Histoire utilisateur.** En tant qu’administrateur, je veux préparer le compte d’une nouvelle personne pour qu’elle puisse se connecter.
+**User story.** En tant qu’administrateur, je veux préparer le compte d’une nouvelle personne pour qu’elle puisse se connecter.
 
 **Scénario.** L’administrateur renseigne le profil et un mot de passe initial. Tempoo crée le compte et impose le changement de mot de passe avant l’accès aux opérations métier.
 
@@ -47,7 +47,7 @@ Un utilisateur peut cumuler ces responsabilités. L’action demandée et la res
 
 ## Mettre à jour ou supprimer un compte
 
-**Histoire utilisateur.** En tant qu’administrateur, je veux tenir les profils à jour et retirer les comptes inutilisés tout en préservant l’organisation et l’historique de travail.
+**User story.** En tant qu’administrateur, je veux tenir les profils à jour et retirer les comptes inutilisés tout en préservant l’organisation et l’historique de travail.
 
 **Scénario.** L’administrateur consulte le profil, puis corrige ses informations ou demande la suppression du compte. Les changements d’appartenance passent par la gestion d’équipe. Le changement de mot de passe passe par [Better Auth](authentification.md).
 
@@ -62,7 +62,7 @@ Un utilisateur peut cumuler ces responsabilités. L’action demandée et la res
 
 ## Délégation hiérarchique
 
-**Histoire utilisateur.** En tant que responsable d’une organisation, je veux gérer les unités qui dépendent de moi pour pouvoir faire évoluer mon service sans obtenir de droits sur les autres branches.
+**User story.** En tant que responsable d’une organisation, je veux gérer les unités qui dépendent de moi pour pouvoir faire évoluer mon service sans obtenir de droits sur les autres branches.
 
 ### Pourquoi l’organigramme porte les autorisations
 
@@ -98,7 +98,7 @@ Déplacer une unité peut changer qui a le droit de la gérer. Le serveur vérif
 
 ## Constituer et dissoudre une équipe
 
-**Histoire utilisateur.** En tant que responsable, je veux savoir qui peut rejoindre une équipe, gérer ses membres et préparer sa fermeture.
+**User story.** En tant que responsable, je veux savoir qui peut rejoindre une équipe, gérer ses membres et préparer sa fermeture.
 
 **Scénario.** Le responsable consulte les candidats pour l’équipe qu’il peut gérer. Les personnes proposées dépendent de l’action. Un ajout concerne une personne sans équipe. Un transfert concerne une personne rattachée à une autre équipe accessible. Pour nommer le responsable, la personne choisie doit être extérieure à l’équipe cible et l’auteur doit pouvoir gérer son organisation.
 
@@ -113,7 +113,7 @@ Déplacer une unité peut changer qui a le droit de la gérer. Le serveur vérif
 
 ## Transférer un membre d’équipe
 
-**Histoire utilisateur.** En tant que responsable, je veux transférer un salarié vers une autre équipe sans modifier son rattachement à une organisation.
+**User story.** En tant que responsable, je veux transférer un salarié vers une autre équipe sans modifier son rattachement à une organisation.
 
 **Scénario.** Le salarié appartient à l’équipe source. La personne qui demande le transfert dispose de droits sur les deux équipes. Le salarié rejoint la destination et son organisation reste identique.
 
@@ -127,7 +127,7 @@ Déplacer une unité peut changer qui a le droit de la gérer. Le serveur vérif
 
 ## Créer ou faire évoluer un horaire
 
-**Histoire utilisateur.** En tant que responsable, je veux préparer une nouvelle version d’un horaire pour faire évoluer les créneaux futurs tout en conservant la référence utilisée jusque-là.
+**User story.** En tant que responsable, je veux préparer une nouvelle version d’un horaire pour faire évoluer les créneaux futurs tout en conservant la référence utilisée jusque-là.
 
 **Scénario.** Un administrateur, un responsable d’équipe ou un responsable d’organisation prépare un horaire hebdomadaire. Les créneaux suivent le fuseau de cet horaire. Une modification crée un nouvel horaire lié à sa source, y compris si seul le nom change.
 
@@ -141,7 +141,7 @@ Déplacer une unité peut changer qui a le droit de la gérer. Le serveur vérif
 
 ## Affecter un horaire
 
-**Histoire utilisateur.** En tant que responsable, je veux choisir à partir de quand un nouvel horaire s’applique à mes salariés pour préparer un changement sans perdre leur historique.
+**User story.** En tant que responsable, je veux choisir à partir de quand un nouvel horaire s’applique à mes salariés pour préparer un changement sans perdre leur historique.
 
 **Scénario.** Le responsable sélectionne un horaire, des salariés dans son périmètre et un instant d’effet. À une date donnée, Tempoo applique la dernière affectation entrée en vigueur. Les pointages déjà enregistrés conservent leur propre horaire de référence.
 
@@ -155,7 +155,7 @@ Déplacer une unité peut changer qui a le droit de la gérer. Le serveur vérif
 
 ## Pointer son arrivée et son départ
 
-**Histoire utilisateur.** En tant que salarié, je veux enregistrer mon arrivée et mon départ pour conserver une trace de ma période de travail.
+**User story.** En tant que salarié, je veux enregistrer mon arrivée et mon départ pour conserver une trace de ma période de travail.
 
 **Scénario.** Le salarié se connecte et dispose d’un horaire applicable. À l’arrivée, Tempoo ouvre une session à l’heure du serveur et mémorise l’horaire en vigueur. Au départ, Tempoo clôture cette session à l’heure du serveur.
 
@@ -170,7 +170,7 @@ Déplacer une unité peut changer qui a le droit de la gérer. Le serveur vérif
 
 ## Consulter son pointage courant
 
-**Histoire utilisateur.** En tant que salarié, je veux savoir si mon pointage est ouvert ou quand mon dernier pointage s’est terminé.
+**User story.** En tant que salarié, je veux savoir si mon pointage est ouvert ou quand mon dernier pointage s’est terminé.
 
 **Critères d’acceptation**
 
@@ -182,7 +182,7 @@ Déplacer une unité peut changer qui a le droit de la gérer. Le serveur vérif
 
 ## Consulter les indicateurs d’une organisation
 
-**Histoire utilisateur.** En tant qu’utilisateur connecté, je veux comprendre la taille d’une branche de l’organisation afin de situer les équipes et les effectifs.
+**User story.** En tant qu’utilisateur connecté, je veux comprendre la taille d’une branche de l’organisation afin de situer les équipes et les effectifs.
 
 **Scénario.** Tempoo calcule le nombre d’équipes visibles, le nombre de départements avec au moins une équipe visible directement rattachée et le nombre de salariés rattachés aux organisations concernées. Le détail couvre l’organisation sélectionnée et ses descendantes.
 

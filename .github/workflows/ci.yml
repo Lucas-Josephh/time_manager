@@ -117,7 +117,6 @@ jobs:
             fi
           done
       - name: Pull Vercel project settings and production environment
-        working-directory: apps/frontend
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
@@ -127,12 +126,10 @@ jobs:
           printf '{"orgId":"%s","projectId":"%s"}\n' "$VERCEL_ORG_ID" "$VERCEL_PROJECT_ID" > .vercel/project.json
           pnpm dlx vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
       - name: Build production output with Vercel environment variables
-        working-directory: apps/frontend
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: pnpm dlx vercel@latest build --prod --token="$VERCEL_TOKEN"
       - name: Deploy the prebuilt frontend
-        working-directory: apps/frontend
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: pnpm dlx vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN"

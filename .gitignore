@@ -2,6 +2,7 @@ node_modules/
 .next/
 dist/
 .turbo/
+docs/.vitepress/cache/
 coverage/
 *.tsbuildinfo
 .env

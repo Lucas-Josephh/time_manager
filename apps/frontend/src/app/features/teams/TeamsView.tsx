@@ -22,14 +22,22 @@ export type Person = {
 type Team = {
   id: string;
   name: string;
-  departmentId: string;
+  organizationId: string;
   manager: Person | null;
   members: Person[];
 };
 
 export type TeamsResponse = {
   success: boolean;
-  data: Team[];
+  data: {
+    items: Team[];
+    meta: {
+      total: number;
+      page: number;
+      limit: number;
+      totalPages: number;
+    };
+  };
 };
 
 export default function TeamsView() {
@@ -47,7 +55,8 @@ export default function TeamsView() {
   );
   const uniqueMemberIds = new Set(memberIds);
   const employeesCount = uniqueMemberIds.size;
-  const departmentCount = new Set(teams.map((team) => team.departmentId)).size;
+  const organizationCount = new Set(teams.map((team) => team.organizationId))
+    .size;
 
   const showModal = () => {
     setIsModalOpen(true);
@@ -68,7 +77,7 @@ export default function TeamsView() {
       })
       .then((result) => {
         if (!signal?.aborted) {
-          setTeams(result.data);
+          setTeams(result.data.items);
         }
       })
       .catch(() => {
@@ -130,7 +139,7 @@ export default function TeamsView() {
           <TeamsStatistics
             teamCount={teamCount}
             employeesCount={employeesCount}
-            departmentCount={departmentCount}
+            departmentCount={organizationCount}
           />
           <div className="teams-list">
             <TeamCard />

@@ -171,4 +171,44 @@ export class TeamWithRelationsDto extends TeamDetailsDto {
   members!: UserSummaryDto[];
 }
 
-export class TeamListDto extends PaginatedDto(TeamWithRelationsDto) {}
+@Exclude()
+export class TeamListItemDto extends TeamWithRelationsDto {
+  @Expose()
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    example: 3,
+    description: "Membres de l'équipe dont une session de travail est en cours.",
+  })
+  workingNowCount!: number;
+
+  @Expose()
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    example: 1920,
+    description:
+      "Minutes travaillées par les membres actuels depuis lundi à minuit (Europe/Paris), sessions en cours incluses jusqu'à maintenant.",
+  })
+  workedMinutesThisWeek!: number;
+}
+
+@Exclude()
+export class TeamListStatisticsDto {
+  @Expose()
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    example: 18,
+    description:
+      'Membres au travail dans toutes les équipes accessibles, indépendamment des filtres et de la page.',
+  })
+  workingNowCount!: number;
+}
+
+export class TeamListDto extends PaginatedDto(TeamListItemDto) {
+  @Expose()
+  @Type(() => TeamListStatisticsDto)
+  @ApiProperty({ type: TeamListStatisticsDto })
+  statistics!: TeamListStatisticsDto;
+}

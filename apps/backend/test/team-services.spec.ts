@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import { ForbiddenException } from '@nestjs/common';
 import { TeamAuthorizationService } from '../src/team/services/team-authorization.service';
 import { TeamMembersService } from '../src/team/services/team-members.service';
+import { TeamStatisticsService } from '../src/team/services/team-statistics.service';
 import { TeamService } from '../src/team/services/team.service';
 import { AuthService } from '../src/auth/auth.service';
 import { PrismaService } from '../src/prisma/prisma.service';
@@ -24,7 +25,7 @@ describe('Team providers', () => {
   let service: TeamService;
   beforeAll(async () => {
     const module = await Test.createTestingModule({
-      providers: [OrganizationHierarchyService, TeamAuthorizationService, TeamMembersService, TeamService,
+      providers: [OrganizationHierarchyService, TeamAuthorizationService, TeamMembersService, TeamStatisticsService, TeamService,
         { provide: PrismaService, useValue: prisma },
         { provide: AuthService, useValue: { isAdmin: async (actor: string) => actor === 'admin' } }],
     }).compile();

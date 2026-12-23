@@ -107,7 +107,12 @@ Session requise. Admin : toutes les équipes. Manager d’organisation : ses org
 - Pagination : \`page\` (défaut 1), \`limit\` (défaut 10, maximum 100).
 - Résultats dans \`data.items\` ; \`data.meta\` contient total, page, limit et totalPages.
 - Les filtres se cumulent et s’appliquent aussi au total.
-- Organisation, responsable et membres inclus.`,
+- Organisation, responsable et membres inclus.
+
+### Statistiques
+- \`workingNowCount\` : membres de l’équipe dont une session est en cours. Le responsable n’est pas compté.
+- \`workedMinutesThisWeek\` : minutes travaillées par les membres actuels depuis lundi à minuit (Europe/Paris), sessions en cours incluses. Une session commencée avant lundi compte à partir de lundi.
+- \`data.statistics.workingNowCount\` : total sur toutes les équipes accessibles, indépendamment des filtres et de la page.`,
     }),
     ApiValidationError(),
   );

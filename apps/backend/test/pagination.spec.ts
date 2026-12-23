@@ -9,6 +9,7 @@ describe('Shared list pagination', () => {
   const delegate = () => ({ findMany: jest.fn(), count: jest.fn(), findUniqueOrThrow: mockFindUniqueOrThrow, findUnique: jest.fn() });
   const prisma = {
     user: delegate(), team: delegate(), organization: delegate(),
+    workSession: { findMany: jest.fn(), count: jest.fn() },
     $transaction: jest.fn(),
   };
   beforeAll(async () => { app = await createHttpTestApp(prisma); });
@@ -16,6 +17,8 @@ describe('Shared list pagination', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     prisma.user.findUnique.mockResolvedValue({ id: 'admin', isAdmin: true });
+    prisma.workSession.findMany.mockResolvedValue([]);
+    prisma.workSession.count.mockResolvedValue(0);
     prisma.$transaction.mockImplementation(queries =>
       typeof queries === 'function' ? queries(prisma) : Promise.all(queries),
     );
@@ -47,7 +50,7 @@ describe('Shared list pagination', () => {
       expect(prisma[model].count).toHaveBeenCalledWith({ where });
       expect(prisma[model].findMany).toHaveBeenCalledWith(expect.objectContaining({ where, skip: 20, take: 10 }));
       expect(prisma.$transaction).toHaveBeenCalledWith(
-        expect.any(model === 'organization' ? Function : Array),
+        expect.any(model === 'user' ? Array : Function),
         { isolationLevel: 'RepeatableRead' },
       );
     });
@@ -60,7 +63,7 @@ describe('Shared list pagination', () => {
       expect(response.body.data).toEqual({ items: [], meta: {
         total, page: 5, limit: 10, totalPages: Math.ceil(total / 10),
         ...(model === 'organization' ? organizationKpis : {}),
-      } });
+      }, ...(model === 'team' ? { statistics: { workingNowCount: 0 } } : {}) });
     });
 
     it.each([{ page: 0 }, { page: 1.5 }, { page: 'abc' }, { limit: 0 }, { limit: 101 }, { limit: 2.5 }])(

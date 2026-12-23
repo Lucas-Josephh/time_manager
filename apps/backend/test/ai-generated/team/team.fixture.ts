@@ -15,6 +15,7 @@ export function useTeamFixture() {
       findMany: jest.fn(),
       count: jest.fn(),
     },
+    workSession: { findMany: jest.fn(), count: jest.fn() },
     organization: { findUniqueOrThrow: mockFindUniqueOrThrow, findUnique: jest.fn(), findMany: jest.fn() },
     user: { count: jest.fn(), findUniqueOrThrow: mockFindUniqueOrThrow, findUnique: jest.fn(), updateMany: jest.fn(), findMany: jest.fn() },
   };
@@ -35,6 +36,8 @@ export function useTeamFixture() {
   beforeEach(() => {
     jest.resetAllMocks();
     prisma.$transaction.mockImplementation((callback: (tx: typeof prisma) => unknown) => typeof callback === 'function' ? callback(prisma) : Promise.all(callback));
+    prisma.workSession.findMany.mockResolvedValue([]);
+    prisma.workSession.count.mockResolvedValue(0);
     prisma.organization.findMany.mockResolvedValue([]);
     prisma.user.count.mockResolvedValue(0);
     prisma.user.findMany.mockImplementation(async ({ where }) =>

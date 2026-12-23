@@ -262,7 +262,7 @@ Use this branch flow:
 
 Configure GitHub branch protection to require the CI quality, container, and security checks before merging to `dev` or `main`, disallow direct pushes, and require pull requests. GitHub does not store these repository protections in the source tree.
 
-Vercel hosts the Next.js frontend. The NestJS API and PostgreSQL still need a reachable backend/database host. Configure `BACKEND_URL` (the public API origin) and any other frontend build/runtime variables in the Vercel project's Production Environment; the deployment workflow pulls them from Vercel before building. Configure the backend's `FRONTEND_URL` to the Vercel origin in the backend host. Add only these GitHub Actions secrets for deployment authentication: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID`. Set the Vercel project root to `apps/frontend`. If a required Vercel credential is missing, deployment stops with an explicit error.
+Vercel hosts the Next.js frontend. The NestJS API and PostgreSQL still need a reachable backend/database host. Configure `BACKEND_URL` (the public API origin) and any other frontend build/runtime variables in the Vercel project's Production Environment; the deployment workflow pulls them from Vercel before building. Configure the backend's `FRONTEND_URL` to the Vercel origin in the backend host. Add only these GitHub Actions secrets for deployment authentication: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_FRONT_PROJECT_ID`. Set the Vercel project root to `apps/frontend`. If a required Vercel credential is missing, deployment stops with an explicit error.
 
 ## Validation
 

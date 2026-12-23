@@ -2,7 +2,7 @@
 
 Tempoo gère les organisations, les horaires et les pointages des salariés. Le [guide de démarrage](docs/demarrage.md) décrit le lancement local et la démonstration Atelier Aster.
 
-Les [spécifications fonctionnelles](docs/specifications.md) expliquent les règles de gestion des comptes, la délégation des droits, la composition des équipes, l’évolution des horaires et le pointage. Chaque cas d’usage indique le résultat attendu et comment le vérifier.
+Les [spécifications fonctionnelles](docs/specifications.md) expliquent les règles de gestion des comptes, la délégation des droits, la composition des équipes, l’évolution des horaires et le pointage. Chaque use case indique le résultat attendu et comment le vérifier.
 
 La [documentation de Tempoo](docs/index.md) se consulte aussi dans le navigateur.
 

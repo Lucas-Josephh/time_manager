@@ -58,7 +58,7 @@ Atelier Aster utilise une base de démonstration distincte. Prévoir **Node.js 2
 Le script applique les migrations, charge les données de démonstration lors du premier passage et lance les deux applications. Pour reprendre le scénario à zéro, choisir un autre nom de base de démonstration. Pour revenir au lancement complet dans Compose, rétablir les origines du modèle `.env.example`.
 
 ::: tip Premier essai
-Commencer par le [cas d’usage du pointage](specifications.md#pointer-son-arrivee-et-son-depart). La connexion se fait dans l’interface. Le pointage se vérifie actuellement via Swagger.
+Commencer par le [use case du pointage](specifications.md#pointer-son-arrivee-et-son-depart). La connexion se fait dans l’interface. Le pointage se vérifie actuellement via Swagger.
 :::
 
 [Comprendre les règles métier](specifications.md) · [Diagnostiquer un échec de démarrage](exploitation.md)

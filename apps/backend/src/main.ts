@@ -5,7 +5,7 @@ import { configureApp } from './configure-app';
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
 
-  configureApp(app);
+  configureApp(app, { banAbusiveIps: true });
   await app.listen(3001, '0.0.0.0');
 }
 

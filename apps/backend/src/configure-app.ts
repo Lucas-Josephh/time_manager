@@ -6,8 +6,12 @@ import { AuthService } from './auth/auth.service';
 import { ConfigService } from '@nestjs/config';
 import type { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { createIpBanMiddleware } from './common/security/ip-ban.middleware';
 
-export function configureApp(app: INestApplication): void {
+export function configureApp(
+  app: INestApplication,
+  { banAbusiveIps = false }: { banAbusiveIps?: boolean } = {},
+): void {
   // Allows @Reference to receive PrismaService from Nest.
   const moduleRef = app.get(ModuleRef);
   useContainer(
@@ -21,6 +25,10 @@ export function configureApp(app: INestApplication): void {
     origin: app.get(ConfigService).getOrThrow<string>('FRONTEND_URL'),
     credentials: true,
   });
+
+  // Ban IPs sending 15 requests within a second. Registered before every other
+  // handler, including the auth routes, so it covers the whole API.
+  if (banAbusiveIps) app.use(createIpBanMiddleware());
 
   // Route parameters are available when DTO validation runs.
   // AsyncLocalStorage keeps a separate context for each request.

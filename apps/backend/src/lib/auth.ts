@@ -95,8 +95,9 @@ export function createAuth(
       defaultCookieAttributes: { httpOnly: true, sameSite: 'lax' },
     },
 
-    // Defines rate limiting settings for the auth system to prevent abuse.
-    rateLimit: { enabled: true },
+    // Better Auth's own limits are off: the only limit is the IP ban applied to
+    // every request in configureApp (see common/security/ip-ban.middleware.ts).
+    rateLimit: { enabled: false },
 
     // The plugins array allows for extending the auth system with additional functionality, such as translations.
     plugins: [betterAuthTranslations()],

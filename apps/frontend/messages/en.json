@@ -6,6 +6,7 @@
     "firstName": "First name",
     "lastName": "Last name",
     "phone": "Phone",
+    "organization": "Organization",
     "email": "Email",
     "password": "Password",
     "temporaryPassword": "Temporary password",
@@ -45,6 +46,7 @@
       "firstName": "John",
       "lastName": "Doe",
       "phone": "e.g. 06 12 34 56 78",
+      "organization": "Choose an organization",
       "email": "you@example.com"
     },
     "validation": {
@@ -54,7 +56,7 @@
       "lastNameRequired": "Please enter a last name.",
       "lastNameLettersOnly": "Last name must contain only letters.",
       "phoneRequired": "Please enter a phone number.",
-      "phoneDigitsOnly": "Phone number must contain only digits.",
+      "phoneInvalid": "Enter a valid French phone number (e.g. 06 12 34 56 78).",
       "emailRequired": "Please enter an email.",
       "emailInvalid": "Invalid email."
     },
@@ -62,7 +64,9 @@
       "passwordCopiedTitle": "Password copied",
       "passwordCopiedDescription": "The password has been copied to your clipboard.",
       "passwordCopyFailedTitle": "Unable to copy password",
-      "passwordCopyFailedDescription": "Show the password and copy it manually."
+      "passwordCopyFailedDescription": "Show the password and copy it manually.",
+      "createFailedTitle": "Unable to create the account",
+      "createFailedDescription": "The server rejected the request ({code})."
     },
     "temporaryPasswordHelp": "A temporary password has been generated automatically. The employee will be asked to change it upon their first login.",
     "success": {

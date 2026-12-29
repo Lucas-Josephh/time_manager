@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import {
   clockApi,
   DailyEntriesApi,
-  UserApi,
+  userApi,
   type ClockSession,
   type DailyEntry,
 } from '@/lib/api';
@@ -142,7 +142,7 @@ export default function TimeSheetFeature() {
   useEffect(() => {
     if (!userId) return;
 
-    UserApi.getUser(userId).then((result) =>
+    userApi.getUser(userId).then((result) =>
       setUser({
         firstName: result.firstname,
         lastName: result.lastname,

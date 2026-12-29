@@ -11,10 +11,11 @@ import {
   IntersectionType,
   PartialType,
 } from '@nestjs/swagger';
-import { Exclude, Expose, Type } from 'class-transformer';
+import { Exclude, Expose, Transform, Type } from 'class-transformer';
 import { OrganizationType } from '../../generated/prisma/enums';
 import { UserSummaryDto } from '../../user/dto/user.dto';
 import {
+  IsBoolean,
   IsEnum,
   IsNotEmpty,
   IsOptional,
@@ -70,6 +71,19 @@ export class PartialOrganizationDto extends PartialType(OrganizationDto, {
 }) {}
 
 export class QueryOrganizationListDto extends PaginationQueryDto {
+  @ApiPropertyOptional({
+    type: Boolean,
+    default: false,
+    description:
+      'true : renvoie toutes les organisations sur une seule page ; page et limit sont alors ignorés.',
+  })
+  @Transform(({ value }: { value: unknown }) =>
+    value === 'true' ? true : value === 'false' ? false : value,
+  )
+  @IsOptional()
+  @IsBoolean()
+  all?: boolean;
+
   @ApiPropertyOptional({
     enum: OrganizationType,
     description: 'Filtrer par type.',

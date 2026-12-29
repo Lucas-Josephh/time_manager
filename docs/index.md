@@ -16,6 +16,6 @@ Les [spécifications](specifications.md) décrivent les actions permises pour ch
 
 ## Modifier
 
-Le [guide de contribution](contribuer.md) indique où modifier une règle et quels tests relancer. Le [guide d’exploitation](exploitation.md) couvre la configuration de production, les migrations et le diagnostic des journaux.
+Le [guide de contribution](contribuer.md) indique où modifier une règle et quels tests relancer. Le [guide d’exploitation](exploitation.md) couvre la configuration de production, les migrations et le consultation des logs.
 
 Le contrat HTTP est publié par Swagger à `/api/docs` sur l’API démarrée. Le site documentaire peut être consulté seul.

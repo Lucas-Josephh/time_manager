@@ -50,6 +50,16 @@ jobs:
             apps/frontend/coverage/
           if-no-files-found: ignore
           retention-days: 14
+      - name: Build coverage summary
+        if: always() && hashFiles('apps/*/coverage/cobertura-coverage.xml') != ''
+        uses: irongut/CodeCoverageSummary@v1.3.0
+        with:
+          filename: apps/*/coverage/cobertura-coverage.xml
+          format: markdown
+          output: both
+      - name: Show coverage on the run page
+        if: always() && hashFiles('code-coverage-results.md') != ''
+        run: cat code-coverage-results.md >> "$GITHUB_STEP_SUMMARY"
 
   containers:
     name: Docker development and production builds

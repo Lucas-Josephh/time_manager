@@ -73,6 +73,10 @@ describe('Team membership permissions by actor', () => {
         return { count: selected.length };
       }),
     },
+    workSession: {
+      findMany: jest.fn(async () => []),
+      count: jest.fn<Promise<number>, [{ where: Row }]>(async () => 0),
+    },
     $transaction: jest.fn(async (callback: (tx: unknown) => Promise<unknown>): Promise<unknown> => {
       const savedUsers = structuredClone(users);
       const savedTeams = structuredClone(teams);
@@ -198,6 +202,11 @@ describe('Team membership permissions by actor', () => {
     const filtered = await request(app.getHttpServer()).get('/api/team?organizationId=external').expect(200);
     expect(filtered.body.data.items).toEqual([]);
     expect(filtered.body.data.meta.total).toBe(0);
+    // The global count keeps the actor's scope and ignores the filters.
+    const [[all], [withFilter]] = prisma.workSession.count.mock.calls;
+    expect(withFilter).toEqual(all);
+    const { team: scope } = all.where.user as { team: Row };
+    expect(teams.filter(t => matches(t, scope)).map(t => t.id).sort()).toEqual(['source', 'target']);
   });
   it('lists only a team manager’s own teams', async () => {
     actor = 'team-manager';

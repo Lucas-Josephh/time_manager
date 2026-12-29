@@ -15,11 +15,11 @@ flowchart LR
     Migration["Conteneur de migration"] --> Base
 ```
 
-Le conteneur de migration applique le schéma avant le démarrage de l’API. Sur l’hôte, les réécritures de Next.js relaient les appels `/api/*` quand le navigateur utilise le port de l’interface.
+Le conteneur de migration applique le schéma avant le démarrage de l’API. Sur l’hôte, la configuration `rewrites()` de Next.js relaie les appels `/api/*` quand le navigateur utilise le port de l’interface.
 
 ## Suivre un pointage
 
-1. **Identifier le salarié.** La garde d’authentification NestJS passe les en-têtes de la requête à Better Auth. Elle transmet la session valide au contrôleur. Le contrôleur utilise l’identifiant du salarié connecté.
+1. **Identifier le salarié.** Le guard d’authentification NestJS (`AuthGuard`) passe les en-têtes de la requête à Better Auth. Il transmet la session valide au contrôleur. Le contrôleur utilise l’identifiant du salarié connecté.
 2. **Choisir l’horaire.** Le service de pointage fixe l’heure d’arrivée côté serveur et recherche la dernière affectation qui a pris effet à cet instant.
 3. **Enregistrer le pointage.** Le service conserve à la fois l’identifiant du salarié et celui de l’horaire. Un index unique partiel dans PostgreSQL garantit au plus une session ouverte par salarié.
 4. **Renvoyer le résultat.** Le contrôleur définit les données exposées. Le mécanisme commun de NestJS s’occupe de la sérialisation des réponses métier.
@@ -36,7 +36,7 @@ Le serveur combine l’action demandée, le profil de l’auteur et le lien entr
 
 Cette organisation du code laisse la navigation au navigateur et la décision d’autorisation au serveur. Lorsqu’une branche change de parent, les appartenances des salariés restent attachées à leurs unités ou équipes. Leur position dans l’organigramme permet de recalculer le périmètre des responsables.
 
-**Où lire cette logique.** `organization-hierarchy.service.ts` parcourt la hiérarchie. `organization-authorization.service.ts` décide qui peut gérer une unité. `team-authorization.service.ts` et le service d’autorisation des affectations appliquent les règles propres à leurs ressources. Voir le [cas d’usage de délégation](specifications.md#delegation-hierarchique).
+**Où lire cette logique.** `organization-hierarchy.service.ts` parcourt la hiérarchie. `organization-authorization.service.ts` décide qui peut gérer une unité. `team-authorization.service.ts` et le service d’autorisation des affectations appliquent les règles propres à leurs ressources. Voir le [use case de délégation](specifications.md#delegation-hierarchique).
 
 **Coût des parcours.** La recherche des parents dépend de la profondeur de l’organigramme. La recherche des descendants interroge la base par niveau et déduplique les unités déjà trouvées. Les index sur le parent et le responsable aident à retrouver les unités. La pagination limite le nombre de résultats renvoyés, tandis que le calcul d’un total peut parcourir une branche entière. La capacité sur de grands organigrammes reste à mesurer.
 

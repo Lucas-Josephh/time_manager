@@ -28,7 +28,8 @@
     "dashboard": "Tableau de bord",
     "timeClock": "Pointage",
     "timesheet": "Feuille de temps",
-    "schedule": "Planning",
+    "schedule": "Mes plannings",
+    "scheduleManagement": "Gestion des plannings",
     "teams": "Équipes",
     "employees": "Employés",
     "requests": "Demandes",
@@ -178,6 +179,161 @@
     "recentActivity": {
       "title": "Activité récente",
       "subtitle": "Derniers pointages"
+    }
+  },
+  "SchedulePage": {
+    "loadError": "Impossible de charger les données",
+    "noSchedule": "Aucun planning affecté",
+    "kinds": {
+      "work": "Jour travaillé",
+      "weekend": "Week-end",
+      "off": "Repos"
+    },
+    "totalPlanned": "{duration} prévues",
+    "today": "Aujourd'hui",
+    "noWorkingHours": "Aucune heure de travail",
+    "mine": {
+      "current": "En cours",
+      "upcoming": "À venir",
+      "past": "Historique",
+      "from": "À partir du {from}",
+      "range": "Du {from} au {to}",
+      "perWeek": "{duration} / semaine",
+      "empty": "Aucun planning ne vous a encore été attribué.",
+      "since": "Depuis le {from}",
+      "sinceUntil": "Depuis le {from}, jusqu'au {to}",
+      "showWeek": "Voir la semaine",
+      "hideWeek": "Masquer la semaine",
+      "noCurrent": "Aucun planning en cours."
+    },
+    "manage": {
+      "title": "Gestion des plannings",
+      "subtitle": "Créez des semaines types et affectez-les à vos salariés.",
+      "newSchedule": "Nouveau planning",
+      "searchPlaceholder": "Rechercher un planning",
+      "derived": "Version modifiée",
+      "empty": "Aucun planning",
+      "actions": "Actions du planning",
+      "status": {
+        "active": "Actifs",
+        "archived": "Archivés"
+      },
+      "columns": {
+        "name": "Nom",
+        "week": "Heures / semaine",
+        "timezone": "Fuseau",
+        "createdBy": "Créé par"
+      },
+      "weekSummary": "{duration} · {days, plural, =0 {aucun jour} one {# jour} other {# jours}}",
+      "emptyArchived": "Aucun planning archivé"
+    },
+    "detail": {
+      "edit": "Modifier",
+      "assign": "Affecter",
+      "assignedUsers": "Salariés affectés",
+      "assignedEmpty": "Aucun salarié n'a ce planning en ce moment.",
+      "viewSchedule": "Voir le planning",
+      "notFound": "Planning introuvable",
+      "back": "Retour aux plannings",
+      "derivedFrom": "Version modifiée de « {name} »",
+      "derivedFromUnknown": "Version modifiée d'un planning existant",
+      "timezone": "Fuseau : {timezone}"
+    },
+    "lifecycle": {
+      "archive": "Archiver",
+      "restore": "Restaurer",
+      "delete": "Supprimer",
+      "archivedBadge": "Archivé",
+      "archived": "Planning archivé",
+      "restored": "Planning restauré",
+      "deleted": "Planning supprimé",
+      "changeError": "Impossible de changer l'état du planning",
+      "deleteTitle": "Supprimer « {name} » ?",
+      "deleteConfirmation": "Cette suppression est définitive."
+    },
+    "editor": {
+      "newTitle": "Nouveau planning",
+      "editTitle": "Modifier « {name} »",
+      "versionNotice": "Enregistrer crée une nouvelle version : vous choisirez ensuite qui y passe. Les autres gardent l'ancienne.",
+      "name": "Nom",
+      "namePlaceholder": "Ex. : Temps plein bureau",
+      "timezone": "Fuseau horaire",
+      "week": "Semaine type",
+      "copyMonday": "Copier lundi sur les jours ouvrés",
+      "cancel": "Annuler",
+      "create": "Créer le planning",
+      "save": "Enregistrer",
+      "created": "Planning créé",
+      "saved": "Nouvelle version enregistrée",
+      "saveError": "Impossible d'enregistrer le planning",
+      "dayOff": "Non travaillé",
+      "break": "Pause",
+      "addBreak": "Ajouter une pause",
+      "removeBreak": "Supprimer la pause",
+      "times": {
+        "startTime": "Arrivée",
+        "lunchTime": "Début de la pause",
+        "backToWorkTime": "Fin de la pause",
+        "endTime": "Départ"
+      },
+      "nameRequired": "Le nom est obligatoire.",
+      "incomplete": "Renseignez toutes les heures.",
+      "outOfOrder": "Les heures doivent se suivre, dans la même journée.",
+      "invalid": "Corrigez les erreurs avant d'enregistrer.",
+      "totalLabel": "Total prévu",
+      "workedDaysLabel": "Jours travaillés"
+    },
+    "assign": {
+      "title": "Affecter « {name} »",
+      "users": "Salariés",
+      "usersPlaceholder": "Choisir des salariés",
+      "start": "Prise d'effet",
+      "now": "Immédiatement",
+      "from": "À partir du",
+      "retroactive": "Je confirme l'affectation rétroactive.",
+      "success": "{count, plural, one {# salarié affecté} other {# salariés affectés}}",
+      "error": "Affectation impossible",
+      "submit": "Affecter",
+      "usersHint": "Membres des équipes que vous pouvez consulter.",
+      "retroactiveForbidden": "Seul un administrateur peut choisir une date passée."
+    },
+    "apply": {
+      "title": "Qui passe à la nouvelle version ?",
+      "intro": "{count, plural, one {# personne a} other {# personnes ont}} encore « {name} ». Cochez celles qui passent à la nouvelle version.",
+      "selected": "{selected} sur {total} sélectionnés",
+      "selectNone": "Tout décocher",
+      "submit": "{count, plural, =0 {Appliquer} one {Appliquer à # personne} other {Appliquer à # personnes}}",
+      "later": "Plus tard",
+      "success": "{count, plural, one {# personne passe} other {# personnes passent}} à la nouvelle version",
+      "loadError": "Impossible de charger les personnes concernées",
+      "selectPage": "Cocher la page"
+    },
+    "drawer": {
+      "title": "Planning de {name}",
+      "editNotice": "Les changements créent un planning propre à {name} : ses collègues gardent le leur.",
+      "save": "Enregistrer et affecter",
+      "saved": "Planning de {name} mis à jour",
+      "edit": "Modifier son planning"
+    },
+    "codes": {
+      "schedule_archived": "Ce planning est archivé. Restaurez-le pour pouvoir l'affecter.",
+      "later_schedule_assignment_exists": "Un planning est déjà prévu après cette date pour au moins un salarié.",
+      "outside_management_scope": "Au moins un salarié est hors de votre périmètre.",
+      "retroactive_assignment_forbidden": "Seul un administrateur peut affecter un planning à une date passée.",
+      "retroactive_assignment_confirmation_required": "Confirmez l'affectation rétroactive.",
+      "schedule_assignment_forbidden": "Vous ne pouvez pas affecter ce planning.",
+      "schedule_has_assignments": "Ce planning est lié à une affectation. Vous pouvez l'archiver.",
+      "schedule_has_work_sessions": "Ce planning est lié à un pointage. Vous pouvez l'archiver.",
+      "schedule_has_derived_versions": "Ce planning est à l'origine d'une autre version. Vous pouvez l'archiver.",
+      "reference_conflict": "Ce planning est encore référencé. Vous pouvez l'archiver.",
+      "concurrent_modification": "Le planning vient de changer. Réessayez.",
+      "forbidden": "Vous n'avez pas les droits pour effectuer cette action.",
+      "not_found": "Ce planning n'existe plus.",
+      "unknown_error": "Une erreur est survenue. Réessayez.",
+      "network_error": "Le serveur est injoignable. Vérifiez votre connexion.",
+      "validation_failed": "Certaines valeurs sont invalides.",
+      "already_exists": "Un planning commence déjà à cette date pour au moins un salarié.",
+      "ip_banned": "Trop de requêtes. Réessayez dans quelques minutes."
     }
   }
 }

@@ -1,0 +1,62 @@
+.apply-version {
+  &__intro {
+    margin: 0;
+    font-size: 14px;
+    color: var(--color-ink-soft);
+  }
+
+  &__list-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  &__bulk {
+    display: flex;
+    gap: 0.75rem;
+
+    button {
+      padding: 0;
+      border: none;
+      background: none;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-primary-text);
+      cursor: pointer;
+
+      &:disabled {
+        color: var(--color-ink-faint);
+        cursor: default;
+      }
+
+      &:not(:disabled):hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  &__list {
+    max-height: 260px;
+    margin: 0;
+    padding: 0.25rem 0;
+    overflow-y: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-xs);
+    list-style: none;
+
+    li {
+      padding: 0.375rem 0.75rem;
+
+      & + li {
+        border-top: 1px solid var(--color-border);
+      }
+    }
+  }
+
+  &__name {
+    font-weight: 500;
+  }
+}

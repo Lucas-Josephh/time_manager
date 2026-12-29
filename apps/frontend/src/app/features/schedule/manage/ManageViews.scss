@@ -1,0 +1,102 @@
+.schedule-manage {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+
+  &-card.card {
+    margin: 0;
+    padding: 1.25rem 1.5rem;
+  }
+
+  &-card__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+
+    h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+  }
+
+  &__search {
+    max-width: 320px;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  &__delete.button {
+    color: var(--color-danger);
+  }
+
+  &__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    align-self: flex-start;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--color-ink-soft);
+
+    &:hover {
+      color: var(--color-accent-foreground);
+    }
+  }
+
+  &__row-action.button {
+    padding: 6px 12px;
+    font-size: 13.5px;
+    gap: 6px;
+  }
+
+  &__lineage {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: 0.5rem;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-ink-soft);
+
+    &:hover,
+    &:focus-visible {
+      color: var(--color-primary-text);
+      text-decoration: underline;
+    }
+  }
+
+  &__person {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-weight: 600;
+
+    .ant-avatar {
+      flex-shrink: 0;
+      background-color: var(--color-selected);
+      color: var(--color-primary-text);
+      font-size: 11px;
+      font-weight: 700;
+    }
+  }
+
+  &__name-cell {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+
+    a {
+      font-weight: 600;
+      color: var(--color-primary-text);
+    }
+  }
+}

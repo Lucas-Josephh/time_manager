@@ -1,0 +1,17 @@
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(8.25rem, 1fr));
+  gap: 0.875rem;
+  overflow-x: auto;
+}
+
+@media (max-width: 640px) {
+  .week-grid {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-x: visible;
+
+    .day-column {
+      min-height: 0;
+    }
+  }
+}

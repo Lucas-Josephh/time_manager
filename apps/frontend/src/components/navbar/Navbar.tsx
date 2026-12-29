@@ -1,4 +1,6 @@
 import {
+  CalendarCog,
+  CalendarDays,
   ChartColumn,
   ClipboardList,
   Clock,
@@ -14,7 +16,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { tabs } from '@/config/navigation';
 import { Avatar } from 'antd';
-import { authClient } from '@/lib/auth-client';
+import { authClient, canManageSchedules } from '@/lib/auth-client';
 import { useRouter } from 'next/navigation';
 import useAppNotification from '@/hooks/useAppNotification';
 import Image from 'next/image';
@@ -33,6 +35,7 @@ export default function Navbar() {
   const navigation = useTranslations('Navigation');
   const router = useRouter();
 
+  const { data: session } = authClient.useSession();
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [select, setSelect] = useState(navigation('dashboard'));
 
@@ -48,6 +51,21 @@ export default function Navbar() {
       name: navigation('timesheet'),
       link: tabs.timesheet.href,
     },
+    {
+      logo: CalendarDays,
+      name: navigation('schedule'),
+      link: tabs.schedule.href,
+    },
+    // Admins and managers only, like the API that creates and assigns schedules.
+    ...(canManageSchedules(session?.user)
+      ? [
+          {
+            logo: CalendarCog,
+            name: navigation('scheduleManagement'),
+            link: tabs.scheduleManagement.href,
+          },
+        ]
+      : []),
     { logo: Users, name: navigation('teams'), link: tabs.teams.href },
     {
       logo: UserRound,

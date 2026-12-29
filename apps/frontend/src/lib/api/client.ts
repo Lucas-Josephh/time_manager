@@ -6,12 +6,17 @@ export const apiClient = axios.create({ baseURL: '/api', timeout: 10_000 });
 
 type ApiResponse<T> = { success: boolean; message: string; data: T };
 
+/** Validation errors by input name, e.g. `weeklySchedule[MONDAY][0][endTime]`. */
+export type FieldErrors = Record<string, { messages: string[] }>;
+
 export class ApiError extends Error {
   constructor(
     /** Error code sent by the backend, e.g. "unauthorized". */
     message: string,
     /** HTTP status, absent when no response was received. */
     readonly status?: number,
+    /** Validation errors sent with a 4xx response, if any. */
+    readonly fieldErrors?: FieldErrors,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -19,7 +24,7 @@ export class ApiError extends Error {
 }
 
 apiClient.interceptors.response.use(undefined, (error: unknown) => {
-  if (!isAxiosError<ApiResponse<unknown>>(error)) {
+  if (!isAxiosError<ApiResponse<{ errors?: FieldErrors } | null>>(error)) {
     return Promise.reject(error);
   }
   const { response } = error;
@@ -28,6 +33,7 @@ apiClient.interceptors.response.use(undefined, (error: unknown) => {
       response?.data?.message ??
         (response ? 'request_failed' : 'network_error'),
       response?.status,
+      response?.data?.data?.errors,
     ),
   );
 });

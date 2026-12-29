@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "work_session" ADD COLUMN     "globalInDay" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP;

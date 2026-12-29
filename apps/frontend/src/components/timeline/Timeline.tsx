@@ -1,3 +1,5 @@
+import { useLocale, useTranslations } from 'next-intl';
+import { formatTime } from '@/lib/timesheet';
 import { Card } from '../card/Card';
 import './Timeline.scss';
 
@@ -15,6 +17,8 @@ export default function TimeLine({
     current: boolean;
   }[];
 }) {
+  const t = useTranslations('ClockCard');
+  const locale = useLocale();
   const currentTime: Date = new Date();
   currentTime.setHours(currentTime.getHours(), currentTime.getMinutes(), 0, 0);
 
@@ -32,10 +36,7 @@ export default function TimeLine({
             key={index}
           >
             <span className="extranet-timeline-container-content__hour">
-              {item.formatDate.toLocaleTimeString([], {
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
+              {formatTime(item.formatDate, locale)}
             </span>
             <div>
               <div className="extranet-timeline-container-content-title">
@@ -53,7 +54,7 @@ export default function TimeLine({
                 <h3>{item.title}</h3>
               </div>
               <p className="extranet-timeline-container-content__description">
-                {item.current ? 'Current session' : item.description}
+                {item.current ? t('currentSession') : item.description}
               </p>
             </div>
           </div>

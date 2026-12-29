@@ -19,7 +19,9 @@
     "signIn": "Sign in",
     "signOut": "Sign out",
     "unexpectedError": "An error occurred.",
-    "or": "Or"
+    "or": "Or",
+    "duration": "{hours}h {minutes}m",
+    "comingSoon": "This page is coming soon."
   },
   "Navigation": {
     "menu": "Menu",
@@ -31,7 +33,12 @@
     "employees": "Employees",
     "requests": "Requests",
     "reports": "Reports",
-    "settings": "Settings"
+    "settings": "Settings",
+    "open": "Open navigation",
+    "profile": "My profile",
+    "tagline": "Workforce",
+    "workspace": "Workspace",
+    "role": "Frontend Developer"
   },
   "TeamsPage": {
     "teamCard": {
@@ -149,5 +156,80 @@
     },
     "signInWithMicrosoft": "Continue with Microsoft 365",
     "sessionCheckFailed": "Unable to verify the session."
+  },
+  "ClockCard": {
+    "clockedIn": "You are currently clocked in",
+    "clockedOut": "You are currently clocked out",
+    "office": "Office",
+    "currentSession": "Current session",
+    "lastSession": "Last session",
+    "clockedOutAt": "Clocked out at",
+    "totalToday": "Total today",
+    "clockIn": "Clock in",
+    "clockOut": "Clock out",
+    "viewTimesheet": "View timesheet",
+    "failed": "Clocking failed",
+    "errors": {
+      "work_schedule_required": "No work schedule is assigned to you. Contact your manager.",
+      "work_session_already_open": "You are already clocked in. Reload the page.",
+      "work_session_cancelled": "This session was cancelled because its clock-out was forgotten."
+    },
+    "forgotten": {
+      "title": "Forgotten clock-out",
+      "message": "You did not clock out on {day}. The session started at {time} is not counted."
+    }
+  },
+  "TimesheetPage": {
+    "title": "My Timesheet",
+    "workingWeek": "working week",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "entries": {
+      "title": "Daily entries",
+      "subtitle": "Click a day to review the full breakdown or request a correction."
+    },
+    "columns": {
+      "date": "Date",
+      "clockIn": "Clock in",
+      "lunchStart": "Lunch start",
+      "lunchEnd": "Lunch end",
+      "clockOut": "Clock out",
+      "worked": "Worked",
+      "status": "Status"
+    },
+    "status": {
+      "completed": "Completed",
+      "missing": "Missing entry",
+      "review": "To review"
+    }
+  },
+  "DashboardPage": {
+    "greeting": "Hello, {firstName}",
+    "createUser": "Create user",
+    "schedule": {
+      "title": "Today's schedule",
+      "clockIn": "Clock in",
+      "lunch": "Lunch break",
+      "backToWork": "Back to work",
+      "clockOut": "Expected clock out",
+      "team": "Engineering Team · Office",
+      "lunchDuration": "{minutes} minutes",
+      "target": "{duration} target"
+    },
+    "cards": {
+      "hoursWorked": "Hours worked this week",
+      "vsLastWeek": "{change} vs last week",
+      "stillToLog": "{duration} still to log",
+      "days": "{count, plural, one {# day} other {# days}}",
+      "daysUsed": "{count, plural, one {# day used} other {# days used}} this year"
+    },
+    "weeklyActivity": {
+      "title": "Weekly activity",
+      "subtitle": "Expected vs. worked hours"
+    },
+    "recentActivity": {
+      "title": "Recent activity",
+      "subtitle": "Latest clock events"
+    }
   }
 }

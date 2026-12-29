@@ -1,0 +1,123 @@
+.timesheet-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  color: var(--color-ink);
+
+  th {
+    padding: 0.875rem 1rem;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-align: left;
+    text-transform: uppercase;
+    color: var(--color-ink-faint);
+  }
+
+  td {
+    padding: 1rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  &__weekday {
+    font-weight: 600;
+  }
+
+  &__date {
+    font-size: 12.5px;
+    color: var(--color-ink-faint);
+  }
+
+  &__strong {
+    font-weight: 600;
+  }
+
+  &__chevron {
+    width: 1%;
+    color: var(--color-ink-faint);
+  }
+}
+
+.timesheet-status {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &--completed {
+    color: var(--color-primary-text);
+    background: #eaf2fb;
+    border-color: #cfe0f5;
+  }
+
+  &--approved {
+    color: #1e8a64;
+    background: #e5f6ef;
+    border-color: #c3e9da;
+  }
+
+  &--missing {
+    color: var(--color-danger);
+    background: #fdeaea;
+    border-color: #f6c9c9;
+  }
+
+  &--pending,
+  &--review {
+    color: var(--color-warning-text);
+    background: #fff1e2;
+    border-color: #fbd9b3;
+  }
+}
+
+.timesheet-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.timesheet-week {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+
+  &__label {
+    min-width: 11rem;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    color: var(--color-ink);
+  }
+
+  &__button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-xs);
+    background: var(--color-card-background);
+    color: var(--color-ink);
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: var(--color-selected);
+    }
+
+    &:disabled {
+      color: var(--color-ink-faint);
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+  }
+}
+
+.timesheet-table__row--today td {
+  background: var(--color-selected);
+}

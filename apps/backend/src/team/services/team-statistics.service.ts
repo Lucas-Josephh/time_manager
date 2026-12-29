@@ -32,6 +32,7 @@ export class TeamStatisticsService {
     const sessions = teamIds.length
       ? await tx.workSession.findMany({
           where: {
+            cancelledAt: null,
             user: { teamId: { in: teamIds } },
             OR: [{ endedAt: null }, { endedAt: { gt: weekStart } }],
           },
@@ -73,7 +74,11 @@ export class TeamStatisticsService {
     scope: Prisma.TeamWhereInput,
   ): Promise<number> {
     return tx.workSession.count({
-      where: { endedAt: null, user: { teamId: { not: null }, team: scope } },
+      where: {
+        endedAt: null,
+        cancelledAt: null,
+        user: { teamId: { not: null }, team: scope },
+      },
     });
   }
 }

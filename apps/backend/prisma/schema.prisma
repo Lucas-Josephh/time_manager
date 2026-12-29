@@ -1,7 +1,7 @@
 generator client {
-  provider     = "prisma-client"
-  output       = "../src/generated/prisma"
-  moduleFormat = "cjs"
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  moduleFormat    = "cjs"
   previewFeatures = ["partialIndexes"]
 }
 
@@ -178,20 +178,22 @@ model User {
 }
 
 model WorkSession {
-  id        String    @id @default(uuid())
-  userId    String
-  startedAt DateTime
-  endedAt   DateTime?
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  id          String    @id @default(uuid())
+  userId      String
+  startedAt   DateTime
+  endedAt     DateTime?
+  // Set when the clock-out was forgotten: the session is kept but not counted
+  cancelledAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   workScheduleId String
   workSchedule   WorkSchedule @relation(fields: [workScheduleId], references: [id], onDelete: Restrict)
 
   user User @relation(fields: [userId], references: [id], onDelete: Restrict)
 
+  @@unique([userId], map: "work_session_one_open_per_user_idx", where: { endedAt: null, cancelledAt: null })
   @@index([userId, startedAt])
-  @@unique([userId], map: "work_session_one_open_per_user_idx", where: { endedAt: null })
   @@map("work_session")
 }
 

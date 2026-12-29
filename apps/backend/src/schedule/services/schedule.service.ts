@@ -1,4 +1,8 @@
-import { SCHEDULE_DAYS, createEmptyWeek } from '../schedule-week';
+import {
+  SCHEDULE_DAYS,
+  dayToSlots,
+  weekFromStoredDays,
+} from '../schedule-week';
 import { scheduleDetails } from '../schedule.include';
 import { assertValidSchedule } from '../schedule-validation';
 import { Injectable } from '@nestjs/common';
@@ -8,7 +12,6 @@ import {
   QueryScheduleDto,
   UpdateScheduleDto,
   WeeklyScheduleDto,
-  ScheduleTimeSlotDto,
 } from '../dto/schedule.dto';
 import { Prisma } from '../../generated/prisma/client';
 import { paginate } from '../../common/pagination/paginate';
@@ -121,15 +124,10 @@ export class ScheduleService {
         });
 
         const timezone = dto.timezone ?? source.timezone;
-        let week = dto.weeklySchedule;
-        if (!week) {
-          week = createEmptyWeek<ScheduleTimeSlotDto>();
-          for (const day of source.days) {
-            week[day.dayOfWeek] = day.timeSlots;
-          }
-        }
-
-        assertValidSchedule(week, timezone);
+        assertValidSchedule(
+          dto.weeklySchedule ?? weekFromStoredDays(source.days),
+          timezone,
+        );
 
         const days = dto.weeklySchedule
           ? this.buildDays(dto.weeklySchedule)
@@ -179,7 +177,7 @@ export class ScheduleService {
     return SCHEDULE_DAYS.map((dayOfWeek) => ({
       dayOfWeek,
       timeSlots: {
-        create: week[dayOfWeek].map((slot) => ({
+        create: week[dayOfWeek].flatMap(dayToSlots).map((slot) => ({
           startTime: slot.startTime,
           endTime: slot.endTime,
         })),

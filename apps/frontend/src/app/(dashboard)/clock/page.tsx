@@ -1,3 +1,6 @@
+import { useTranslations } from 'next-intl';
+
 export default function TimeClock() {
-  return <div>TimeClock content</div>;
+  const t = useTranslations('Common');
+  return <div>{t('comingSoon')}</div>;
 }

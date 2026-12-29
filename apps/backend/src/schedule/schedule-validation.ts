@@ -4,8 +4,6 @@ import { ValidationException } from '../common/validation/validation.exception';
 import type { FieldErrors } from '../common/validation/format-validation-errors';
 import { TIME_PATTERN } from '../common/validation/time.pattern';
 
-type Slot = { startTime: string; endTime: string };
-
 export function isValidTimezone(value: unknown): value is string {
   if (typeof value !== 'string' || !value || /^[+-]/.test(value)) return false;
   try {
@@ -16,32 +14,14 @@ export function isValidTimezone(value: unknown): value is string {
   }
 }
 
-type Interval = { start: number; end: number };
+const DAY_KEYS = ['startTime', 'lunchTime', 'backToWorkTime', 'endTime'];
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-function isValidSlot(value: unknown): value is Slot {
-  if (!isObject(value)) {
-    return false;
-  }
-
-  if (
-    typeof value.startTime !== 'string' ||
-    typeof value.endTime !== 'string'
-  ) {
-    return false;
-  }
-
-  if (
-    !TIME_PATTERN.test(value.startTime) ||
-    !TIME_PATTERN.test(value.endTime)
-  ) {
-    return false;
-  }
-
-  return true;
+function isTime(value: unknown): value is string {
+  return typeof value === 'string' && TIME_PATTERN.test(value);
 }
 
 function timeToMinutes(time: string): number {
@@ -49,7 +29,7 @@ function timeToMinutes(time: string): number {
   return Number(hours) * 60 + Number(minutes);
 }
 
-/** Collect precise input names while preserving the submitted slot order. */
+/** Collect precise input names for every invalid or out-of-order time. */
 export function getScheduleWeekErrors(
   value: unknown,
   field = 'weeklySchedule',
@@ -59,40 +39,37 @@ export function getScheduleWeekErrors(
     return errors.add(field, 'invalid_schedule_slots').toObject();
 
   for (const day of SCHEDULE_DAYS) {
-    const slots = value[day];
-    if (!Array.isArray(slots)) {
+    const entries = value[day];
+    // A day holds at most one entry: empty is a day off.
+    if (!Array.isArray(entries) || entries.length > 1) {
       errors.at(field, day).add('invalid_schedule_slots');
       continue;
     }
-    const intervals: (Interval & { index: number })[] = [];
-    for (const [index, slot] of slots.entries()) {
-      if (!isValidSlot(slot)) {
-        errors.at(field, day, index).add('invalid_schedule_slots');
-        continue;
-      }
-      const start = timeToMinutes(slot.startTime);
-      const end = timeToMinutes(slot.endTime);
-      if (end <= start) {
-        errors
-          .at(field, day, index, 'endTime')
-          .add('schedule_end_time_must_follow_start_time');
-        continue;
-      }
-      intervals.push({ start, end, index });
+    if (entries.length === 0) continue;
+    const entry: unknown = entries[0];
+    if (
+      !isObject(entry) ||
+      Object.keys(entry).some((key) => !DAY_KEYS.includes(key))
+    ) {
+      errors.at(field, day, 0).add('invalid_schedule_slots');
+      continue;
     }
 
-    // Keep original indexes when sorting, including overlaps with a containing slot.
-    intervals.sort((first, second) => first.start - second.start);
-    let furthest: (typeof intervals)[number] | undefined;
-    for (const interval of intervals) {
-      if (furthest && interval.start < furthest.end) {
-        for (const index of [furthest.index, interval.index]) {
-          errors
-            .at(field, day, index, 'startTime')
-            .add('schedule_slots_overlap');
-        }
-      }
-      if (!furthest || interval.end > furthest.end) furthest = interval;
+    // The break is optional, but its two times go together.
+    const hasBreak = entry.lunchTime != null || entry.backToWorkTime != null;
+    const keys = hasBreak ? DAY_KEYS : ['startTime', 'endTime'];
+    const invalid = keys.filter((key) => !isTime(entry[key]));
+    for (const key of invalid)
+      errors.at(field, day, 0, key).add('invalid_schedule_slots');
+    if (invalid.length) continue;
+
+    // Times must strictly increase, so a day never crosses midnight.
+    let previous = timeToMinutes(entry.startTime as string);
+    for (const key of keys.slice(1)) {
+      const current = timeToMinutes(entry[key] as string);
+      if (current <= previous)
+        errors.at(field, day, 0, key).add('schedule_time_out_of_order');
+      previous = current;
     }
   }
   return errors.toObject();

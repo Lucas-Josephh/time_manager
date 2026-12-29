@@ -14,7 +14,14 @@ const week = () =>
     FRIDAY: [],
     SATURDAY: [],
     SUNDAY: [],
-  }) as Record<string, { startTime: string; endTime: string }[]>;
+  }) as Record<string, unknown>;
+
+const fullDay = {
+  startTime: '09:00',
+  lunchTime: '12:30',
+  backToWorkTime: '13:30',
+  endTime: '17:00',
+};
 
 describe('Schedule time validation', () => {
   it.each(['Europe/Paris', 'America/New_York', 'UTC'])(
@@ -25,38 +32,82 @@ describe('Schedule time validation', () => {
     'refuses invalid zone %p',
     (zone) => expect(isValidTimezone(zone)).toBe(false),
   );
-  it('accepts adjacent slots and unsorted non-overlapping slots', () => {
+
+  it('accepts a week made only of days off', () => {
+    expect(isValidWeek(week())).toBe(true);
+  });
+
+  it('accepts a day with a break and a continuous day', () => {
     const value = week();
-    value.MONDAY = [
-      { startTime: '13:00', endTime: '17:00' },
-      { startTime: '09:00', endTime: '13:00' },
+    value.MONDAY = [fullDay];
+    value.TUESDAY = [{ startTime: '09:00', endTime: '17:00' }];
+    value.WEDNESDAY = [
+      {
+        startTime: '09:00',
+        lunchTime: null,
+        backToWorkTime: null,
+        endTime: '17:00',
+      },
     ];
     expect(isValidWeek(value)).toBe(true);
   });
+
   it.each([
-    [{ startTime: '12:00', endTime: '12:00' }],
-    [{ startTime: '22:00', endTime: '06:00' }],
-    [
-      { startTime: '09:00', endTime: '17:00' },
-      { startTime: '12:00', endTime: '13:00' },
-    ],
-  ])('rejects invalid durations and overlaps: %p', (...slots) => {
+    ['a day crossing midnight', { startTime: '22:00', endTime: '06:00' }],
+    ['an empty day', { startTime: '12:00', endTime: '12:00' }],
+    ['a break after the end', { ...fullDay, lunchTime: '18:00' }],
+    ['a return before the break', { ...fullDay, backToWorkTime: '12:00' }],
+    ['a lunch without return', { ...fullDay, backToWorkTime: null }],
+    ['a return without lunch', { ...fullDay, lunchTime: undefined }],
+    ['a missing start', { endTime: '17:00' }],
+    ['an unknown key', { ...fullDay, extra: '10:00' }],
+    ['a bad time format', { ...fullDay, startTime: '9h' }],
+    ['a nested list', [{ startTime: '09:00', endTime: '17:00' }]],
+  ])('rejects %s', (_label, day) => {
     const value = week();
-    value.MONDAY = slots;
+    value.MONDAY = [day];
     expect(isValidWeek(value)).toBe(false);
   });
+
+  it.each([
+    ['an object instead of a list', fullDay],
+    ['null instead of a list', null],
+    ['a string instead of a list', '09:00'],
+  ])('rejects %s', (_label, day) => {
+    const value = week();
+    value.MONDAY = day;
+    expect(isValidWeek(value)).toBe(false);
+  });
+
+  it('rejects a day with more than one entry', () => {
+    const value = week();
+    value.MONDAY = [fullDay, fullDay];
+    expect(getScheduleWeekErrors(value)).toEqual({
+      'weeklySchedule[MONDAY]': { messages: ['invalid_schedule_slots'] },
+    });
+  });
+
+  it('rejects a missing day', () => {
+    const value = week();
+    delete value.SUNDAY;
+    expect(getScheduleWeekErrors(value)).toEqual({
+      'weeklySchedule[SUNDAY]': { messages: ['invalid_schedule_slots'] },
+    });
+  });
+
   it('checks each day independently', () => {
     const value = week();
-    value.MONDAY = [{ startTime: '09:00', endTime: '17:00' }];
-    value.TUESDAY = [{ startTime: '09:00', endTime: '17:00' }];
+    value.MONDAY = [fullDay];
+    value.TUESDAY = [fullDay];
     expect(isValidWeek(value)).toBe(true);
   });
-  it('points an invalid duration to the exact endTime input', () => {
+
+  it('points an out-of-order time to the exact input', () => {
     const value = week();
-    value.MONDAY = [{ startTime: '09:00', endTime: '08:00' }];
+    value.MONDAY = [{ ...fullDay, endTime: '08:00' }];
     expect(getScheduleWeekErrors(value)).toEqual({
       'weeklySchedule[MONDAY][0][endTime]': {
-        messages: ['schedule_end_time_must_follow_start_time'],
+        messages: ['schedule_time_out_of_order'],
       },
     });
     expect(() => assertValidSchedule(value, 'UTC')).toThrow(
@@ -69,25 +120,20 @@ describe('Schedule time validation', () => {
     );
   });
 
-  it('keeps original indexes and finds every overlap with a containing slot', () => {
+  it('reports every time that does not follow the previous one', () => {
     const value = week();
     value.MONDAY = [
-      { startTime: '14:00', endTime: '15:00' },
-      { startTime: '09:00', endTime: '17:00' },
-      { startTime: '10:00', endTime: '11:00' },
-      { startTime: '17:00', endTime: '18:00' },
+      {
+        startTime: '09:00',
+        lunchTime: '08:00',
+        backToWorkTime: '07:00',
+        endTime: '17:00',
+      },
     ];
-    expect(getScheduleWeekErrors(value)).toEqual({
-      'weeklySchedule[MONDAY][0][startTime]': {
-        messages: ['schedule_slots_overlap'],
-      },
-      'weeklySchedule[MONDAY][1][startTime]': {
-        messages: ['schedule_slots_overlap'],
-      },
-      'weeklySchedule[MONDAY][2][startTime]': {
-        messages: ['schedule_slots_overlap'],
-      },
-    });
+    expect(Object.keys(getScheduleWeekErrors(value))).toEqual([
+      'weeklySchedule[MONDAY][0][lunchTime]',
+      'weeklySchedule[MONDAY][0][backToWorkTime]',
+    ]);
   });
 
   it('protects direct service calls as well as DTO validation', () => {

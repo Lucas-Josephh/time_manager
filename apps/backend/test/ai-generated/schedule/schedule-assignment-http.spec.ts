@@ -150,7 +150,12 @@ describe('Schedule assignment HTTP API', () => {
       isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
     });
     expect(response.body.data[0].workSchedule.weeklySchedule.MONDAY).toEqual([
-      { startTime: '09:00', endTime: '17:00' },
+      {
+        startTime: '09:00',
+        lunchTime: null,
+        backToWorkTime: null,
+        endTime: '17:00',
+      },
     ]);
     expect(response.body.data[0].workSchedule).not.toHaveProperty('days');
     expect(response.body.data[0].workSchedule.createdBy).not.toHaveProperty(
@@ -458,6 +463,31 @@ describe('Schedule assignment HTTP API', () => {
         orderBy: { effectiveFrom: 'desc' },
       }),
     );
+  });
+
+  it('returns the weekly schedule days from Monday to Sunday', async () => {
+    const day = (dayOfWeek: string) => ({ dayOfWeek, timeSlots: [] });
+    prisma.userWorkScheduleAssignment.findFirst.mockResolvedValue({
+      ...assignment,
+      workSchedule: {
+        ...schedule,
+        days: [day('SUNDAY'), day('WEDNESDAY'), day('MONDAY')],
+      },
+    });
+    const response = await request(app.getHttpServer())
+      .get('/api/schedule/users/target')
+      .expect(200);
+    expect(
+      Object.keys(response.body.data.assignment.workSchedule.weeklySchedule),
+    ).toEqual([
+      'MONDAY',
+      'TUESDAY',
+      'WEDNESDAY',
+      'THURSDAY',
+      'FRIDAY',
+      'SATURDAY',
+      'SUNDAY',
+    ]);
   });
 
   it('returns explicit null when no schedule is applicable', async () => {

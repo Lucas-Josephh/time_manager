@@ -2,23 +2,46 @@
 
 import { MapPin } from 'lucide-react';
 import Button from '../button/Button';
-import { useEffect, useState } from 'react';
+import MessageCard from '../message-card/MessageCard';
+import { useCallback, useEffect, useState } from 'react';
 import './Recording.scss';
-import { ApiError, clockApi, type ClockSession } from '@/lib/api';
+import { useLocale, useTranslations } from 'next-intl';
+import {
+  ApiError,
+  clockApi,
+  type ClockDay,
+  type ClockSession,
+} from '@/lib/api';
+import {
+  formatLongDay,
+  formatTime,
+  splitMinutes,
+  toIsoDate,
+} from '@/lib/timesheet';
 import useAppNotification from '@/hooks/useAppNotification';
 
-const formatTime = (date: string) =>
-  new Date(date).toLocaleTimeString('fr-FR', {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+/** Today's summary, or null when it cannot be loaded. */
+async function loadToday(): Promise<ClockDay | null> {
+  const date = toIsoDate(new Date());
+  try {
+    const { days } = await clockApi.summary(date, date);
+    return days[0] ?? null;
+  } catch (error) {
+    console.warn('Unable to load the summary of the day', error);
+    return null;
+  }
+}
 
 export default function Recording() {
+  const t = useTranslations('ClockCard');
+  const common = useTranslations('Common');
+  const locale = useLocale();
   const { notify } = useAppNotification();
   const [session, setSession] = useState<ClockSession | null>(null);
   const [now, setNow] = useState(0);
   const [isPending, setIsPending] = useState(true);
-  const [totalSeconds, setTotalSeconds] = useState(0);
+  const [today, setToday] = useState<ClockDay | null>(null);
+  const [cancelled, setCancelled] = useState<ClockSession | null>(null);
 
   const clockInStart = session !== null && session.endedAt === null;
   const startedAt = clockInStart ? session.startedAt : null;
@@ -31,17 +54,40 @@ export default function Recording() {
   const minute = Math.floor(elapsed / 60) % 60;
   const second = elapsed % 60;
 
-  const clockOutAt = session?.endedAt ? formatTime(session.endedAt) : '00:00';
-  const clockedTotal = [totalSeconds / 3600, (totalSeconds / 60) % 60]
-    .map((value) => String(Math.floor(value)).padStart(2, '0'))
-    .join(':');
+  const clockOutAt = session?.endedAt
+    ? formatTime(session.endedAt, locale)
+    : '00:00';
+  // A page left open overnight restarts from zero.
+  const isUpToDate = today?.date === toIsoDate(new Date());
+  const total = splitMinutes(isUpToDate ? today.workedMinutes : 0);
+  const clockedTotal = `${total.hours.padStart(2, '0')}:${total.minutes}`;
 
   const showError = (error: unknown) => {
+    // The API answers with a code, such as "work_schedule_required".
+    const key = error instanceof ApiError ? `errors.${error.message}` : null;
     notify('error', {
-      title: 'Clocking failed',
-      description: error instanceof ApiError ? error.message : 'unknown_error',
+      title: t('failed'),
+      description:
+        key && t.has(key as 'errors.work_schedule_required')
+          ? t(key as 'errors.work_schedule_required')
+          : common('unexpectedError'),
     });
   };
+
+  const loadClock = useCallback(
+    () =>
+      clockApi
+        .current()
+        .then((result) => {
+          setNow(Date.now());
+          setSession(result.session);
+          setCancelled(result.cancelledSession);
+        })
+        .catch((error) =>
+          console.warn('Unable to load the clock state', error),
+        ),
+    [],
+  );
 
   const handleClockIn = async () => {
     setIsPending(true);
@@ -49,6 +95,7 @@ export default function Recording() {
       const result = await clockApi.start();
       setNow(Date.now());
       setSession(result.session);
+      setCancelled(null);
     } catch (error) {
       showError(error);
     } finally {
@@ -65,28 +112,20 @@ export default function Recording() {
     try {
       const { session: ended } = await clockApi.stop(session.id);
       setSession(ended);
-      if (ended?.endedAt) {
-        const duration =
-          Date.parse(ended.endedAt) - Date.parse(ended.startedAt);
-        setTotalSeconds((total) => total + Math.floor(duration / 1000));
-      }
+      setToday(await loadToday());
     } catch (error) {
       showError(error);
+      // The session may have been cancelled meanwhile.
+      await loadClock();
     } finally {
       setIsPending(false);
     }
   };
 
   useEffect(() => {
-    clockApi
-      .current()
-      .then((result) => {
-        setNow(Date.now());
-        setSession(result.session);
-      })
-      .catch((error) => console.warn('Unable to load the clock state', error))
-      .finally(() => setIsPending(false));
-  }, []);
+    loadClock().finally(() => setIsPending(false));
+    loadToday().then(setToday);
+  }, [loadClock]);
 
   useEffect(() => {
     if (!startedAt) return;
@@ -106,18 +145,18 @@ export default function Recording() {
             <div
               className={`extranet-recording-container-header-title-point ${clockInStart ? 'extranet-recording-container-header-title-point__clocked' : ''}`}
             ></div>
-            You are currently clocked out
+            {t(clockInStart ? 'clockedIn' : 'clockedOut')}
           </div>
           <div
             className="extranet-recording-container-header-title"
             style={{ fontWeight: '500' }}
           >
             <MapPin size={14} />
-            Office · Montpellier
+            {t('office')} · Montpellier
           </div>
         </div>
         <div className="extranet-recording-container-session text-uppercase">
-          Last session
+          {t(clockInStart ? 'currentSession' : 'lastSession')}
         </div>
         <div className="extranet-recording-container-children">
           <div className="extranet-recording-container-children__time">
@@ -129,7 +168,7 @@ export default function Recording() {
           <div className="extranet-recording-container-children-details">
             <div className="extranet-recording-container-children-details-content">
               <div className="extranet-recording-container-children-details-content__label">
-                Clocked out at
+                {t('clockedOutAt')}
               </div>
               <div className="extranet-recording-container-children-details-content__value">
                 {clockOutAt}
@@ -137,7 +176,7 @@ export default function Recording() {
             </div>
             <div className="extranet-recording-container-children-details-content">
               <div className="extranet-recording-container-children-details-content__label">
-                Total today
+                {t('totalToday')}
               </div>
               <div className="extranet-recording-container-children-details-content__value">
                 {clockedTotal}
@@ -145,6 +184,16 @@ export default function Recording() {
             </div>
           </div>
         </div>
+        {cancelled && (
+          <MessageCard
+            type="warning"
+            title={t('forgotten.title')}
+            message={t('forgotten.message', {
+              day: formatLongDay(cancelled.startedAt, locale),
+              time: formatTime(cancelled.startedAt, locale),
+            })}
+          />
+        )}
       </div>
       <div className="extranet-recording-container-footer">
         {!clockInStart ? (
@@ -153,7 +202,7 @@ export default function Recording() {
             onClick={handleClockIn}
             disabled={isPending}
           >
-            Clock In
+            {t('clockIn')}
           </Button>
         ) : (
           <Button
@@ -161,11 +210,11 @@ export default function Recording() {
             onClick={handleClockOut}
             disabled={isPending}
           >
-            Clock Out
+            {t('clockOut')}
           </Button>
         )}
 
-        <Button variant="timesheet">View timesheet</Button>
+        <Button variant="timesheet">{t('viewTimesheet')}</Button>
       </div>
     </div>
   );

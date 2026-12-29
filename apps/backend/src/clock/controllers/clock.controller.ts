@@ -7,18 +7,25 @@ import {
   ParseUUIDPipe,
   Post,
   Put,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
 import { AuthGuard } from '../../auth/guards/auth.guard';
 import type { AuthRequest } from '../../auth/auth.types';
 import { ApiResult } from '../../common/decorator/api-result.decorator';
-import { ClockResponseDto } from '../dto/clock-response.dto';
+import {
+  ClockResponseDto,
+  ClockStateResponseDto,
+  ClockSummaryResponseDto,
+  QueryClockSummaryDto,
+} from '../dto/clock-response.dto';
 import {
   ApiClockController,
   ApiClockCurrent,
   ApiClockStart,
   ApiClockStop,
+  ApiClockSummary,
 } from '../clock.swagger';
 import { ClockService } from '../services/clock.service';
 
@@ -31,9 +38,20 @@ export class ClockController {
   @Get()
   @Header('Cache-Control', 'private, no-store')
   @ApiClockCurrent()
-  @ApiResult({ type: ClockResponseDto, status: HttpStatus.OK })
+  @ApiResult({ type: ClockStateResponseDto, status: HttpStatus.OK })
   current(@Req() request: AuthRequest) {
     return this.clockService.current(request.session!.user.id);
+  }
+
+  @Get('summary')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiClockSummary()
+  @ApiResult({ type: ClockSummaryResponseDto, status: HttpStatus.OK })
+  summary(
+    @Query() { from, to }: QueryClockSummaryDto,
+    @Req() request: AuthRequest,
+  ) {
+    return this.clockService.summary(request.session!.user.id, from, to);
   }
 
   @Post('sessions')

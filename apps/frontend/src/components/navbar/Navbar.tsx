@@ -72,7 +72,7 @@ export default function Navbar() {
 
       if (error) {
         notify('error', {
-          title: login('errors.signOutfailed'),
+          title: login('errors.signOutFailed'),
           description: error.message ?? login('errors.signOutFailed'),
         });
         return;
@@ -82,7 +82,7 @@ export default function Navbar() {
       router.refresh();
     } catch {
       notify('error', {
-        title: login('errors.signOutfailed'),
+        title: login('errors.signOutFailed'),
         description: login('errors.serverUnavailable'),
       });
     } finally {

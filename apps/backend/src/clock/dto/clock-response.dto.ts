@@ -70,6 +70,13 @@ class ClockDayDto {
 
   @Expose()
   @ApiProperty({
+    description: 'Minutes prévues au planning, pause non comprise.',
+    example: 420,
+  })
+  plannedMinutes!: number;
+
+  @Expose()
+  @ApiProperty({
     type: String,
     enum: ['completed', 'missing', 'review'],
     nullable: true,

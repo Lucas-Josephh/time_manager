@@ -55,3 +55,17 @@ export async function requestResult(
     throw error;
   }
 }
+
+/** Query accepted by every paginated list route. */
+export type PaginationQuery = { page?: number; limit?: number };
+
+/** Shape of `data` for a paginated list route; `M` adds route-specific meta. */
+export type Page<T, M = unknown> = {
+  items: T[];
+  meta: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  } & M;
+};

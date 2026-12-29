@@ -1,12 +1,12 @@
 'use client';
 
-import { organization } from 'better-auth/client';
 import {
   createContext,
   Fragment,
+  useCallback,
   useContext,
-  useEffect,
-  useState,
+  useMemo,
+  useSyncExternalStore,
 } from 'react';
 
 export type PersistentData = {
@@ -28,29 +28,55 @@ const DataContext = createContext<{
   update: (patch: Partial<PersistentData>) => void;
 } | null>(null);
 
+const STORAGE_KEY = 'persistent';
+const listeners = new Set<() => void>();
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+// sessionStorage is only readable in the browser; the server renders `null`.
+const readSaved = () => sessionStorage.getItem(STORAGE_KEY);
+const readServer = () => null;
+
+// Flips from false (server) to true (browser) so children remount once hydrated.
+const subscribeNever = () => () => {};
+
 export function PersistentProvider({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const [data, setData] = useState<PersistentData>(empty);
-  const [loaded, setLoaded] = useState(false);
+  const saved = useSyncExternalStore(subscribe, readSaved, readServer);
+  const loaded = useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  );
 
-  useEffect(() => {
-    const saved = sessionStorage.getItem('persistent');
-    if (saved) setData({ ...empty, ...JSON.parse(saved) });
-    setLoaded(true);
+  const data = useMemo<PersistentData>(
+    () => ({ ...empty, ...(saved ? JSON.parse(saved) : {}) }),
+    [saved],
+  );
+
+  const update = useCallback((patch: Partial<PersistentData>) => {
+    const current = sessionStorage.getItem(STORAGE_KEY);
+    const next = {
+      ...empty,
+      ...(current ? JSON.parse(current) : {}),
+      ...patch,
+    };
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    listeners.forEach((listener) => listener());
   }, []);
 
-  const update = (patch: Partial<PersistentData>) =>
-    setData((prev) => {
-      const next = { ...prev, ...patch };
-      sessionStorage.setItem('persistent', JSON.stringify(next));
-      return next;
-    });
+  const value = useMemo(() => ({ data, update }), [data, update]);
 
   return (
-    <DataContext.Provider value={{ data, update }}>
+    <DataContext.Provider value={value}>
       <Fragment key={loaded ? 'loaded' : 'loading'}>{children}</Fragment>
     </DataContext.Provider>
   );

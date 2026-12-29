@@ -1,15 +1,34 @@
+'use client';
+
 import Recording from '@/components/recording/Recording';
 import TimeLine from '@/components/timeline/Timeline';
 import { getCurrentTimeline } from '../utils/timelineCurrent';
-import './page.scss';
 import { Card } from '@/components/card/Card';
 import { CalendarDays, Clock, Target, TrendingUp } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { DAYS_OF_WEEK, ScheduleApi } from '@/lib/api/schedule';
+import { authClient } from '@/lib/auth-client';
+import './page.scss';
+
+const toDate = (time: string) => {
+  const [hours, minutes] = time.split(':').map(Number);
+  return new Date(new Date().setHours(hours, minutes, 0, 0));
+};
 
 export default function Home() {
-  const start_day = new Date(new Date().setHours(8, 30, 0, 0));
-  const lunch_day = new Date(new Date().setHours(12, 0, 0, 0));
-  const back_day = new Date(new Date().setHours(13, 0, 0, 0));
-  const end_day = new Date(new Date().setHours(17, 30, 0, 0));
+  const userId = authClient.useSession().data?.user.id;
+  const [schedule, setSchedule] = useState({
+    started: toDate('08:30'),
+    lunch: toDate('12:00'),
+    back: toDate('13:00'),
+    end: toDate('17:30'),
+  });
+  const {
+    started: start_day,
+    lunch: lunch_day,
+    back: back_day,
+    end: end_day,
+  } = schedule;
 
   const timelineDate = [
     {
@@ -37,6 +56,27 @@ export default function Home() {
       current: getCurrentTimeline(end_day, start_day),
     },
   ];
+
+  useEffect(() => {
+    if (!userId) return;
+    const fetch = async () => {
+      const index = (new Date().getDay() + 6) % 7;
+      const day = DAYS_OF_WEEK[index];
+      const { assignment } = await ScheduleApi.get(userId);
+      const today = assignment?.workSchedule.weeklySchedule[day][0];
+      if (!today) return;
+      setSchedule((previous) => ({
+        started: toDate(today.startTime),
+        lunch: today.lunchTime ? toDate(today.lunchTime) : previous.lunch,
+        back: today.backToWorkTime
+          ? toDate(today.backToWorkTime)
+          : previous.back,
+        end: toDate(today.endTime),
+      }));
+    };
+
+    fetch();
+  }, [userId]);
 
   return (
     <main className="app-dashboard">

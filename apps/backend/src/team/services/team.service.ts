@@ -3,6 +3,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma } from '../../generated/prisma/client';
 import { TeamAuthorizationService } from './team-authorization.service';
 import { TeamMembersService } from './team-members.service';
+import { TeamStatisticsService } from './team-statistics.service';
 import {
   PartialSetTeamDto,
   QuerySetTeamDto,
@@ -20,6 +21,7 @@ export class TeamService {
     private readonly prisma: PrismaService,
     private readonly authorization: TeamAuthorizationService,
     private readonly members: TeamMembersService,
+    private readonly statistics: TeamStatisticsService,
   ) {}
 
   /**
@@ -168,25 +170,49 @@ export class TeamService {
     return where;
   }
 
-  async findAll(filters: QuerySetTeamDto, actor: string) {
-    const scope = await this.authorization.getReadScope(actor);
-    const filtersWhere = this.buildWhereClause(filters);
-    const where = Object.keys(scope).length
-      ? { AND: [filtersWhere, scope] }
-      : filtersWhere;
-    return paginate(filters, (range) =>
-      this.prisma.$transaction(
-        [
-          this.prisma.team.findMany({
+  /**
+   * Return the readable teams matching the filters, with their attendance
+   * statistics. The global count covers every readable team, regardless of the
+   * filters and the requested page.
+   *
+   * @param filters
+   * @param actor
+   */
+  findAll(filters: QuerySetTeamDto, actor: string) {
+    return this.prisma.$transaction(
+      async (tx) => {
+        const now = new Date();
+        const scope = await this.authorization.getReadScope(actor, tx);
+        const filtersWhere = this.buildWhereClause(filters);
+        const where = Object.keys(scope).length
+          ? { AND: [filtersWhere, scope] }
+          : filtersWhere;
+        const page = await paginate(filters, async (range) => {
+          const teams = await tx.team.findMany({
             where,
             ...range,
             orderBy: [{ name: 'asc' }, { id: 'asc' }],
             include: relations,
-          }),
-          this.prisma.team.count({ where }),
-        ],
-        { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
-      ),
+          });
+          const total = await tx.team.count({ where });
+          const statistics = await this.statistics.getByTeam(
+            tx,
+            teams.map(({ id }) => id),
+            now,
+          );
+          const items = teams.map((team) => ({
+            ...team,
+            ...statistics.get(team.id),
+          }));
+          return [items, total];
+        });
+        const workingNowCount = await this.statistics.countWorkingNow(
+          tx,
+          scope,
+        );
+        return { ...page, statistics: { workingNowCount } };
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
     );
   }
 

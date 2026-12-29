@@ -1,4 +1,5 @@
 import { TeamAuthorizationService } from './services/team-authorization.service';
+import { TeamStatisticsService } from './services/team-statistics.service';
 import { TeamMembersService } from './services/team-members.service';
 import { TeamMembersController } from './controllers/team-members.controller';
 import { AuthModule } from '../auth/auth.module';
@@ -11,7 +12,12 @@ import { OrganizationModule } from '../organization/organization.module';
 @Module({
   imports: [PrismaModule, AuthModule, OrganizationModule],
   controllers: [TeamController, TeamMembersController],
-  providers: [TeamService, TeamAuthorizationService, TeamMembersService],
+  providers: [
+    TeamService,
+    TeamAuthorizationService,
+    TeamMembersService,
+    TeamStatisticsService,
+  ],
   exports: [TeamService],
 })
 export class TeamModule {}

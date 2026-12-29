@@ -1,28 +1,28 @@
-## Résumé de la mise en production
+## Release summary
 
-<!-- Indiquer les fonctionnalités et corrections incluses dans cette livraison. -->
+<!-- Summarize the features and fixes included in this release. -->
 
-## Pull requests incluses
+## Included pull requests
 
-- <!-- Numéro et titre de la PR -->
+- <!-- Pull request number and title -->
 
-## Impacts sur le déploiement
+## Deployment impact
 
-<!-- Préciser les migrations Prisma, variables d'environnement et changements du contrat API nécessitant une coordination avec le déploiement frontend. -->
+<!-- List Prisma migrations, environment variable changes, and API contract changes that require coordination with the frontend deployment. -->
 
-## Validation avant fusion
+## Pre-merge checks
 
-- [ ] La PR est ouverte de `dev` vers `main`.
-- [ ] Les contrôles de qualité, tests et builds de la CI ont réussi.
-- [ ] Les builds Docker de développement et de production ont réussi.
-- [ ] Les contrôles de sécurité ont réussi.
-- [ ] Les migrations et la configuration de production ont été vérifiées, si nécessaire.
+- [ ] This pull request goes from `dev` to `main`.
+- [ ] CI quality checks, tests, and builds passed.
+- [ ] Development and production Docker builds passed.
+- [ ] Security checks passed.
+- [ ] I verified the migrations and production configuration as needed.
 
-## Vérifications après fusion
+## Post-merge checks
 
-- [ ] Le déploiement frontend sur Vercel a réussi.
-- [ ] Les parcours concernés et la communication avec l'API ont été vérifiés en production.
+- [ ] The frontend deployment to Vercel succeeded.
+- [ ] I verified the affected user flows and API connectivity in production.
 
-## Retour arrière
+## Rollback
 
-<!-- Décrire la procédure de retour à la version précédente et les précautions éventuelles liées aux migrations. -->
+<!-- Describe how to restore the previous release, including any migration precautions. -->

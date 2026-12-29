@@ -73,10 +73,13 @@ export function buildWorkSession({
   workScheduleId,
   startedAt,
   endedAt = null,
+  globalInDay = startedAt,
 }: Pick<Prisma.WorkSessionCreateManyInput, 'userId' | 'workScheduleId'> & {
   id: string;
   startedAt: Date;
   endedAt?: Date | null;
+  /** Midnight of the day plus the time worked up to the end of this session. */
+  globalInDay?: Date;
 }) {
   return {
     id,
@@ -84,6 +87,7 @@ export function buildWorkSession({
     workScheduleId,
     startedAt,
     endedAt,
+    globalInDay,
     createdAt: startedAt,
     updatedAt: endedAt ?? startedAt,
   } satisfies Prisma.WorkSessionCreateManyInput;

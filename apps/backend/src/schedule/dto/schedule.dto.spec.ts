@@ -6,17 +6,26 @@ import {
 } from './schedule.dto';
 import { validationOptions } from '../../common/validation/validation.config';
 
+function validDay() {
+  return {
+    startTime: '09:00',
+    lunchTime: '12:30',
+    backToWorkTime: '13:30',
+    endTime: '17:00',
+  };
+}
+
 function validSchedule() {
   return {
     name: 'Matin',
     weeklySchedule: {
-      MONDAY: [{ startTime: '09:00', endTime: '17:00' }],
-      TUESDAY: [],
-      WEDNESDAY: [],
-      THURSDAY: [],
-      FRIDAY: [],
-      SATURDAY: [],
-      SUNDAY: [],
+      MONDAY: [validDay()] as Record<string, unknown>[],
+      TUESDAY: [] as Record<string, unknown>[],
+      WEDNESDAY: [] as Record<string, unknown>[],
+      THURSDAY: [] as Record<string, unknown>[],
+      FRIDAY: [] as Record<string, unknown>[],
+      SATURDAY: [] as Record<string, unknown>[],
+      SUNDAY: [] as Record<string, unknown>[],
     },
   };
 }
@@ -35,7 +44,8 @@ describe('Schedule DTO validation', () => {
     it('accepts a complete week and trims its name', async () => {
       const result = await create({ ...validSchedule(), name: '  Matin  ' });
       expect(result.name).toBe('Matin');
-      expect(result.weeklySchedule.MONDAY[0].startTime).toBe('09:00');
+      expect(result.weeklySchedule.MONDAY).toEqual([validDay()]);
+      expect(result.weeklySchedule.TUESDAY).toEqual([]);
     });
 
     it.each([undefined, null, '', '   ', 12, 'a'.repeat(256)])(
@@ -65,9 +75,9 @@ describe('Schedule DTO validation', () => {
     it('rejects the former numeric weekday keys', async () => {
       const body = validSchedule();
       const numericWeek = Object.fromEntries(
-        Object.values(body.weeklySchedule).map((slots, index) => [
+        Object.values(body.weeklySchedule).map((day, index) => [
           String(index + 1),
-          slots,
+          day,
         ]),
       );
       await expect(
@@ -84,7 +94,7 @@ describe('Schedule DTO validation', () => {
       'SATURDAY',
       'SUNDAY',
     ] as const)(
-      'requires weekday %s even when it has no slots',
+      'requires weekday %s even when it is a day off',
       async (day) => {
         const body = validSchedule();
         Reflect.deleteProperty(body.weeklySchedule, day);
@@ -92,47 +102,96 @@ describe('Schedule DTO validation', () => {
       },
     );
 
-    it.each([null, {}, '09:00'])(
-      'rejects a day that is not an array: %p',
-      async (slots) => {
+    it.each([null, {}, '09:00', 9, [validDay(), validDay()]])(
+      'rejects a day that is not a single-entry list: %p',
+      async (day) => {
         const body = validSchedule();
         await expect(
           create({
             ...body,
-            weeklySchedule: { ...body.weeklySchedule, MONDAY: slots },
+            weeklySchedule: { ...body.weeklySchedule, MONDAY: [day] },
           }),
         ).rejects.toBeInstanceOf(BadRequestException);
       },
     );
 
+    it('accepts a continuous day without a break', async () => {
+      const body = validSchedule();
+      body.weeklySchedule.MONDAY = [{ startTime: '09:00', endTime: '17:00' }];
+      body.weeklySchedule.TUESDAY = [
+        {
+          startTime: '09:00',
+          lunchTime: null,
+          backToWorkTime: null,
+          endTime: '17:00',
+        },
+      ];
+      await expect(create(body)).resolves.toBeDefined();
+    });
+
     it.each(['0:00', '9:00', '09:00', '23:59'])(
       'accepts a valid time: %s',
       async (time) => {
         const body = validSchedule();
-        body.weeklySchedule.MONDAY[0].startTime = time;
+        body.weeklySchedule.MONDAY = [{ startTime: time, endTime: '23:59' }];
         if (time === '23:59') {
-          body.weeklySchedule.MONDAY[0].startTime = '23:00';
-          body.weeklySchedule.MONDAY[0].endTime = time;
+          body.weeklySchedule.MONDAY = [{ startTime: '23:00', endTime: time }];
         }
         await expect(create(body)).resolves.toBeDefined();
       },
     );
 
-    it.each(['24:00', '09:60', '9:0', '09:00:00', '', null, 900, undefined])(
-      'rejects invalid nested slot times: %p',
+    it.each(['24:00', '09:60', '9:0', '09:00:00', '', 900])(
+      'rejects invalid times in every field: %p',
       async (time) => {
         const body = validSchedule();
-        for (const field of ['startTime', 'endTime']) {
-          const slot = { startTime: '09:00', endTime: '17:00', [field]: time };
+        for (const field of [
+          'startTime',
+          'lunchTime',
+          'backToWorkTime',
+          'endTime',
+        ]) {
+          const day = { ...validDay(), [field]: time };
           await expect(
             create({
               ...body,
-              weeklySchedule: { ...body.weeklySchedule, MONDAY: [slot] },
+              weeklySchedule: { ...body.weeklySchedule, MONDAY: [day] },
             }),
           ).rejects.toBeInstanceOf(BadRequestException);
         }
       },
     );
+
+    it.each([null, undefined])(
+      'requires startTime and endTime: %p',
+      async (time) => {
+        const body = validSchedule();
+        for (const field of ['startTime', 'endTime']) {
+          const day = { ...validDay(), [field]: time };
+          await expect(
+            create({
+              ...body,
+              weeklySchedule: { ...body.weeklySchedule, MONDAY: [day] },
+            }),
+          ).rejects.toBeInstanceOf(BadRequestException);
+        }
+      },
+    );
+
+    it('requires lunchTime and backToWorkTime together', async () => {
+      const body = validSchedule();
+      for (const day of [
+        { ...validDay(), backToWorkTime: null },
+        { ...validDay(), lunchTime: undefined },
+      ]) {
+        await expect(
+          create({
+            ...body,
+            weeklySchedule: { ...body.weeklySchedule, MONDAY: [day] },
+          }),
+        ).rejects.toBeInstanceOf(BadRequestException);
+      }
+    });
 
     it('rejects a creator supplied in the request body', async () => {
       await expect(
@@ -140,7 +199,7 @@ describe('Schedule DTO validation', () => {
       ).rejects.toBeInstanceOf(BadRequestException);
     });
 
-    it('rejects unexpected weekdays and nested slot properties', async () => {
+    it('rejects unexpected weekdays and day properties', async () => {
       const body = validSchedule();
       await expect(
         create({
@@ -153,7 +212,7 @@ describe('Schedule DTO validation', () => {
           ...body,
           weeklySchedule: {
             ...body.weeklySchedule,
-            MONDAY: [{ startTime: '09:00', endTime: '17:00', extra: true }],
+            MONDAY: [{ ...validDay(), extra: true }],
           },
         }),
       ).rejects.toBeInstanceOf(BadRequestException);
@@ -180,14 +239,14 @@ describe('Schedule DTO validation', () => {
         BadRequestException,
       );
       const week = validSchedule().weeklySchedule;
-      week.MONDAY[0].endTime = '25:00';
+      week.MONDAY = [{ ...validDay(), endTime: '25:00' }];
       await expect(update({ weeklySchedule: week })).rejects.toBeInstanceOf(
         BadRequestException,
       );
     });
   });
 
-  describe('timezone and slot semantics', () => {
+  describe('timezone and time semantics', () => {
     it.each(['Europe/Paris', 'UTC', 'America/New_York'])(
       'accepts explicit zone %s',
       async (timezone) => {
@@ -201,17 +260,17 @@ describe('Schedule DTO validation', () => {
         create({ ...validSchedule(), timezone: 'Paris/Invalid' }),
       ).rejects.toBeInstanceOf(BadRequestException);
     });
-    it('rejects overlapping slots through the HTTP validation pipe', async () => {
+    it('rejects a break outside the working day', async () => {
       const body = validSchedule();
-      body.weeklySchedule.MONDAY.push({ startTime: '10:00', endTime: '11:00' });
+      body.weeklySchedule.MONDAY = [{ ...validDay(), lunchTime: '18:00' }];
       await expect(create(body)).rejects.toBeInstanceOf(BadRequestException);
       await expect(
         update({ weeklySchedule: body.weeklySchedule }),
       ).rejects.toBeInstanceOf(BadRequestException);
     });
-    it('rejects an overnight slot and the removed endsNextDay option', async () => {
+    it('rejects an overnight day and the removed endsNextDay option', async () => {
       const body = validSchedule();
-      body.weeklySchedule.MONDAY[0] = { startTime: '22:00', endTime: '06:00' };
+      body.weeklySchedule.MONDAY = [{ startTime: '22:00', endTime: '06:00' }];
       await expect(create(body)).rejects.toBeInstanceOf(BadRequestException);
       Object.assign(body.weeklySchedule.MONDAY[0], { endsNextDay: true });
       await expect(create(body)).rejects.toBeInstanceOf(BadRequestException);
@@ -229,14 +288,14 @@ describe('Schedule DTO validation', () => {
       });
 
       const body = validSchedule();
-      body.weeklySchedule.MONDAY[0].endTime = '08:00';
+      body.weeklySchedule.MONDAY = [{ ...validDay(), endTime: '08:00' }];
       await expect(create(body)).rejects.toMatchObject({
         response: {
           message: 'validation_failed',
           data: {
             errors: {
               'weeklySchedule[MONDAY][0][endTime]': {
-                messages: ['schedule_end_time_must_follow_start_time'],
+                messages: ['schedule_time_out_of_order'],
               },
             },
           },
@@ -245,24 +304,31 @@ describe('Schedule DTO validation', () => {
     });
     it('rejects zero duration', async () => {
       const body = validSchedule();
-      body.weeklySchedule.MONDAY[0].endTime = '09:00';
+      body.weeklySchedule.MONDAY = [{ startTime: '09:00', endTime: '09:00' }];
       await expect(create(body)).rejects.toBeInstanceOf(BadRequestException);
     });
   });
 
-  it('reports exact slot fields for overlapping slots through the validation pipe', async () => {
+  it('reports every out-of-order time of a day through the validation pipe', async () => {
     const body = validSchedule();
-    body.weeklySchedule.MONDAY.push({ startTime: '10:00', endTime: '12:00' });
+    body.weeklySchedule.MONDAY = [
+      {
+        startTime: '09:00',
+        lunchTime: '08:00',
+        backToWorkTime: '07:00',
+        endTime: '17:00',
+      },
+    ];
     await expect(create(body)).rejects.toMatchObject({
       response: {
         message: 'validation_failed',
         data: {
           errors: {
-            'weeklySchedule[MONDAY][0][startTime]': {
-              messages: ['schedule_slots_overlap'],
+            'weeklySchedule[MONDAY][0][lunchTime]': {
+              messages: ['schedule_time_out_of_order'],
             },
-            'weeklySchedule[MONDAY][1][startTime]': {
-              messages: ['schedule_slots_overlap'],
+            'weeklySchedule[MONDAY][0][backToWorkTime]': {
+              messages: ['schedule_time_out_of_order'],
             },
           },
         },

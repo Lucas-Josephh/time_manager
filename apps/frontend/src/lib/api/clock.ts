@@ -5,6 +5,8 @@ export type ClockSession = {
   id: string;
   startedAt: string;
   endedAt: string | null;
+  /** Midnight of the day plus the time worked so far that day. */
+  globalInDay: string;
 };
 
 export type ClockState = { session: ClockSession | null };

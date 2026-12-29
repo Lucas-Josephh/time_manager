@@ -14,6 +14,10 @@ class ClockSessionDto {
   @Expose()
   @ApiProperty({ type: String, format: 'date-time', nullable: true })
   endedAt!: Date | null;
+
+  @Expose()
+  @ApiProperty({ type: String, format: 'date-time' })
+  globalInDay!: Date;
 }
 
 @Exclude()

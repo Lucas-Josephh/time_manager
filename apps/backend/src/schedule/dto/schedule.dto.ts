@@ -1,11 +1,11 @@
-import { createEmptyWeek } from '../schedule-week';
+import { createWeek, slotsToDay } from '../schedule-week';
 import {
   getScheduleWeekErrors,
   isValidTimezone,
   isValidWeek,
 } from '../schedule-validation';
 import {
-  IsArray,
+  Allow,
   ValidateBy,
   IsNotEmpty,
   IsString,
@@ -50,81 +50,91 @@ export class ScheduleTimeSlotDto {
   endTime!: string;
 }
 
-/** Weekly time slots indexed by the shared DayOfWeek enum. */
+/** A working day: start, lunch break, return from break and end of day. */
+export class ScheduleDayDto {
+  @ApiProperty({ example: '09:00', pattern: TIME_PATTERN.source })
+  startTime!: string;
+
+  @ApiPropertyOptional({
+    example: '12:30',
+    nullable: true,
+    pattern: TIME_PATTERN.source,
+    description: 'Début de la pause ; à fournir avec backToWorkTime.',
+  })
+  lunchTime?: string | null;
+
+  @ApiPropertyOptional({
+    example: '13:30',
+    nullable: true,
+    pattern: TIME_PATTERN.source,
+    description: 'Fin de la pause ; à fournir avec lunchTime.',
+  })
+  backToWorkTime?: string | null;
+
+  @ApiProperty({ example: '17:00', pattern: TIME_PATTERN.source })
+  endTime!: string;
+}
+
+/** Working days indexed by the shared DayOfWeek enum, from Monday to Sunday. */
 export class WeeklyScheduleDto {
-  @IsDefined()
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => ScheduleTimeSlotDto)
+  // Validated as a whole by isValidScheduleWeek.
+  @Allow()
   @ApiProperty({
-    type: [ScheduleTimeSlotDto],
-    description: 'Créneaux du lundi : tableau vide pour un jour non travaillé.',
+    type: [ScheduleDayDto],
+    description: 'Journée du lundi : tableau vide pour un jour non travaillé.',
   })
-  [DayOfWeek.MONDAY]!: ScheduleTimeSlotDto[];
+  [DayOfWeek.MONDAY]!: ScheduleDayDto[];
 
-  @IsDefined()
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => ScheduleTimeSlotDto)
+  // Validated as a whole by isValidScheduleWeek.
+  @Allow()
   @ApiProperty({
-    type: [ScheduleTimeSlotDto],
-    description: 'Créneaux du mardi : tableau vide pour un jour non travaillé.',
+    type: [ScheduleDayDto],
+    description: 'Journée du mardi : tableau vide pour un jour non travaillé.',
   })
-  [DayOfWeek.TUESDAY]!: ScheduleTimeSlotDto[];
+  [DayOfWeek.TUESDAY]!: ScheduleDayDto[];
 
-  @IsDefined()
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => ScheduleTimeSlotDto)
+  // Validated as a whole by isValidScheduleWeek.
+  @Allow()
   @ApiProperty({
-    type: [ScheduleTimeSlotDto],
+    type: [ScheduleDayDto],
     description:
-      'Créneaux du mercredi : tableau vide pour un jour non travaillé.',
+      'Journée du mercredi : tableau vide pour un jour non travaillé.',
   })
-  [DayOfWeek.WEDNESDAY]!: ScheduleTimeSlotDto[];
+  [DayOfWeek.WEDNESDAY]!: ScheduleDayDto[];
 
-  @IsDefined()
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => ScheduleTimeSlotDto)
+  // Validated as a whole by isValidScheduleWeek.
+  @Allow()
   @ApiProperty({
-    type: [ScheduleTimeSlotDto],
-    description: 'Créneaux du jeudi : tableau vide pour un jour non travaillé.',
+    type: [ScheduleDayDto],
+    description: 'Journée du jeudi : tableau vide pour un jour non travaillé.',
   })
-  [DayOfWeek.THURSDAY]!: ScheduleTimeSlotDto[];
+  [DayOfWeek.THURSDAY]!: ScheduleDayDto[];
 
-  @IsDefined()
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => ScheduleTimeSlotDto)
+  // Validated as a whole by isValidScheduleWeek.
+  @Allow()
   @ApiProperty({
-    type: [ScheduleTimeSlotDto],
+    type: [ScheduleDayDto],
     description:
-      'Créneaux du vendredi : tableau vide pour un jour non travaillé.',
+      'Journée du vendredi : tableau vide pour un jour non travaillé.',
   })
-  [DayOfWeek.FRIDAY]!: ScheduleTimeSlotDto[];
+  [DayOfWeek.FRIDAY]!: ScheduleDayDto[];
 
-  @IsDefined()
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => ScheduleTimeSlotDto)
+  // Validated as a whole by isValidScheduleWeek.
+  @Allow()
   @ApiProperty({
-    type: [ScheduleTimeSlotDto],
-    description:
-      'Créneaux du samedi : tableau vide pour un jour non travaillé.',
+    type: [ScheduleDayDto],
+    description: 'Journée du samedi : tableau vide pour un jour non travaillé.',
   })
-  [DayOfWeek.SATURDAY]!: ScheduleTimeSlotDto[];
+  [DayOfWeek.SATURDAY]!: ScheduleDayDto[];
 
-  @IsDefined()
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => ScheduleTimeSlotDto)
+  // Validated as a whole by isValidScheduleWeek.
+  @Allow()
   @ApiProperty({
-    type: [ScheduleTimeSlotDto],
+    type: [ScheduleDayDto],
     description:
-      'Créneaux du dimanche : tableau vide pour un jour non travaillé.',
+      'Journée du dimanche : tableau vide pour un jour non travaillé.',
   })
-  [DayOfWeek.SUNDAY]!: ScheduleTimeSlotDto[];
+  [DayOfWeek.SUNDAY]!: ScheduleDayDto[];
 }
 
 export class ScheduleDto {
@@ -161,7 +171,7 @@ export class ScheduleDto {
   @ApiProperty({
     type: WeeklyScheduleDto,
     description:
-      'Semaine complète : les sept jours sont obligatoires. Remplace toute la semaine lorsqu’elle est fournie.',
+      'Semaine complète : les sept jours sont obligatoires (tableau vide pour un jour non travaillé). Remplace toute la semaine lorsqu’elle est fournie.',
   })
   weeklySchedule!: WeeklyScheduleDto;
 }
@@ -232,13 +242,11 @@ export class ScheduleResponseDto {
   @ApiProperty({ type: WeeklyScheduleDto })
   @Transform(
     ({ obj }) => {
-      const week = createEmptyWeek<ScheduleTimeSlotDto>();
+      const week = createWeek<ScheduleDayDto[]>(() => []);
       for (const day of (obj.days ?? []) as ScheduleDayResponseDto[]) {
         if (day.dayOfWeek in week) {
-          week[day.dayOfWeek] = day.timeSlots.map(({ startTime, endTime }) => ({
-            startTime,
-            endTime,
-          }));
+          const workDay = slotsToDay(day.timeSlots);
+          week[day.dayOfWeek] = workDay ? [workDay] : [];
         }
       }
       return week;

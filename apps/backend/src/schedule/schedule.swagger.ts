@@ -11,11 +11,11 @@ import {
 } from '../common/swagger/api-response.decorator';
 
 const weeklyScheduleRules = `- Les clés \`MONDAY\` à \`SUNDAY\` sont toutes obligatoires : lundi à dimanche.
-- Chaque jour contient un tableau de créneaux ; un tableau vide représente un jour non travaillé.
-- Chaque créneau contient \`startTime\` et \`endTime\`, au format H:mm ou HH:mm : par exemple \`9:00\` ou \`09:00\`, entre 0:00 et 23:59.
-- Chaque créneau reste sur une seule journée : endTime doit être strictement après startTime.
-- Les créneaux passant minuit sont refusés (exemple 22:00 → 06:00).
-- Les chevauchements dans une journée sont refusés. Des créneaux adjacents sont acceptés.
+- Chaque jour est un tableau d’un seul objet ; un tableau vide représente un jour non travaillé.
+- Un jour contient \`startTime\`, \`lunchTime\`, \`backToWorkTime\` et \`endTime\`, au format H:mm ou HH:mm : par exemple \`9:00\` ou \`09:00\`, entre 0:00 et 23:59.
+- \`lunchTime\` et \`backToWorkTime\` vont ensemble : sans pause, omettez-les ou mettez \`null\` pour les deux.
+- Les heures doivent être strictement croissantes : startTime, lunchTime, backToWorkTime puis endTime.
+- Un jour reste sur une seule journée : les horaires passant minuit sont refusés (exemple 22:00 → 06:00).
 - Les horaires sont locaux au fuseau IANA timezone du planning (Europe/Paris par défaut).`;
 
 export function ApiScheduleController() {

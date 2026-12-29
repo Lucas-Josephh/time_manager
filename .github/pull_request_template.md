@@ -1,36 +1,36 @@
-<!-- Pour un modèle spécialisé, ajouter &template=feature.md, &template=bugfix.md ou &template=release.md à l'URL de création de la PR. -->
+<!-- Write the pull request title and description in English. To use a specialized template, add &template=feature.md, &template=bugfix.md, or &template=release.md to the pull request URL. -->
 
-## Résumé
+## Summary
 
-<!-- Décrire les changements, leur objectif et le besoin auquel ils répondent. -->
+<!-- Describe what changed and why. -->
 
-## Ticket associé
+## Related issue
 
-<!-- Indiquer le numéro de l'issue ou le lien vers la tâche. -->
+<!-- Add the issue number or a link to the task. -->
 
-## Type de modification
+## Type of change
 
-- [ ] Nouvelle fonctionnalité
-- [ ] Correction de bug
-- [ ] Refactorisation
+- [ ] New feature
+- [ ] Bug fix
+- [ ] Refactoring
 - [ ] Documentation
-- [ ] Maintenance ou infrastructure
+- [ ] Maintenance or infrastructure
 
-## Changements apportés
+## Changes
 
-- <!-- Modification principale -->
+- <!-- Main change -->
 
 ## Validation
 
-<!-- Indiquer les tests exécutés, leurs résultats et les vérifications manuelles. Ajouter des captures si l'interface évolue. -->
+<!-- List the tests and manual checks you ran and their results. Include screenshots for UI changes. -->
 
-## Points d'attention
+## Impact
 
-<!-- Préciser les impacts sur l'API, la base de données, les droits d'accès ou la configuration, le cas échéant. -->
+<!-- Note any impact on the API, database, permissions, or configuration. -->
 
 ## Checklist
 
-- [ ] La PR cible `dev`.
-- [ ] J'ai relu mes modifications.
-- [ ] Les vérifications locales pertinentes ont réussi.
-- [ ] Les tests, migrations et documents concernés sont à jour, si nécessaire.
+- [ ] This pull request targets `dev`.
+- [ ] I reviewed my changes.
+- [ ] Relevant local checks passed.
+- [ ] I updated the affected tests, migrations, and documentation as needed.

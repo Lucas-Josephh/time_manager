@@ -14,22 +14,22 @@ Pour les signatures, options, erreurs et méthodes disponibles, consulter le [cl
 
 ## À l’arrivée dans NestJS
 
-| Requête                        | Traitement dans Tempoo                                                                                                                                                                                                                          |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Une demande sous `/api/auth/*` | `configure-app.ts` délègue à Better Auth via `toNodeHandler`. Le client React utilise sa réponse native.                                                                                                                                        |
-| Une opération métier protégée  | La garde NestJS appelle `AuthService.getSession`, qui transmet les en-têtes de la requête à `auth.api.getSession` via `fromNodeHeaders`. Le contrôleur reçoit la session dans `request.session`. Le service applique ensuite les droits métier. |
+| Requête                        | Traitement dans Tempoo                                                                                                                                                                                                                                                           |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Une demande sous `/api/auth/*` | `configure-app.ts` délègue à Better Auth via `toNodeHandler`. Le client React utilise sa réponse native.                                                                                                                                                                         |
+| Une opération métier protégée  | Le guard d’authentification NestJS (`AuthGuard`) appelle `AuthService.getSession`, qui transmet les en-têtes de la requête à `auth.api.getSession` via `fromNodeHeaders`. Le contrôleur reçoit la session dans `request.session`. Le service applique ensuite les droits métier. |
 
-Une session absente ou expirée bloque l’accès. Si le profil exige un changement de mot de passe, la garde bloque les opérations métier jusqu’au changement. Les droits d’administration et de gestion sont vérifiés côté serveur, notamment selon le [périmètre organisationnel](specifications.md#delegation-hierarchique).
+Une session absente ou expirée bloque l’accès. Si le profil exige un changement de mot de passe, le guard bloque les opérations métier jusqu’au changement. Les droits d’administration et de gestion sont vérifiés côté serveur, notamment selon le [périmètre organisationnel](specifications.md#delegation-hierarchique).
 
 Better Auth utilise Prisma pour persister les sessions dans PostgreSQL. La configuration Tempoo est dans `apps/backend/src/lib/auth.ts`. Elle prévoit un cookie `HttpOnly` et `SameSite=Lax`, avec `Secure` quand l’URL d’authentification est en HTTPS. Les protections d’origine et contre les requêtes intersites de Better Auth sont actives dans ce circuit. [Intégration Express de Better Auth](https://better-auth.com/docs/integrations/express) · [Gestion des sessions](https://better-auth.com/docs/concepts/session-management) · [Cookies](https://better-auth.com/docs/concepts/cookies)
 
 ## Configurer une origine ou Microsoft
 
 - `FRONTEND_URL` est l’origine exacte de l’interface ouverte dans le navigateur. Tempoo l’utilise pour CORS et comme origine de confiance Better Auth.
-- `BETTER_AUTH_URL` est l’adresse publique utilisée par Better Auth pour construire ses URL, y compris le retour du fournisseur Microsoft. En Compose, les deux adresses utilisent normalement le point d’entrée Nginx.
+- `BETTER_AUTH_URL` est l’adresse publique utilisée par Better Auth pour construire ses URL, y compris l’URI de redirection utilisée pour la connexion Microsoft. En Compose, les deux adresses utilisent normalement le point d’entrée Nginx.
 - `BETTER_AUTH_SECRET` reste côté serveur. Les trois paramètres Microsoft sont `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` et `MICROSOFT_TENANT_ID`. Renseigner les trois pour activer le fournisseur et utiliser l’identifiant d’un annuaire précis.
 
-Pour configurer l’application Entra et son URI de retour, suivre le [guide Microsoft de Better Auth](https://better-auth.com/docs/authentication/microsoft). Dans Tempoo, préparer d’abord le profil local avec la même adresse professionnelle. La connexion Microsoft rapproche ce profil et le compte du fournisseur. Elle ne sert pas à inscrire de nouveaux utilisateurs.
+Pour configurer l’application Entra et son URI de redirection, suivre le [guide Microsoft de Better Auth](https://better-auth.com/docs/authentication/microsoft). Dans Tempoo, préparer d’abord le profil local avec la même adresse professionnelle. La connexion Microsoft rapproche ce profil et le compte du fournisseur. Elle ne sert pas à inscrire de nouveaux utilisateurs.
 
 ## Vérifier une modification
 

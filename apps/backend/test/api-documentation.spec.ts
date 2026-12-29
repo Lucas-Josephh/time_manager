@@ -20,7 +20,16 @@ import { OrganizationService } from '../src/organization/services/organization.s
 describe('Shared API documentation', () => {
   it('documents real envelopes, relations, filters and reusable errors', async () => {
     const module = await Test.createTestingModule({
-      controllers: [TeamController, OrganizationController, UserController, AppController, ScheduleController, ScheduleAssignmentController, ScheduleUsersController, ClockController],
+      controllers: [
+        TeamController,
+        OrganizationController,
+        UserController,
+        AppController,
+        ScheduleController,
+        ScheduleAssignmentController,
+        ScheduleUsersController,
+        ClockController,
+      ],
       providers: [
         { provide: ClockService, useValue: {} },
         { provide: ScheduleAssignmentService, useValue: {} },
@@ -49,10 +58,15 @@ describe('Shared API documentation', () => {
       expect(clockOut?.responses).toHaveProperty('200');
       expect(clockOut?.responses).toHaveProperty('404');
       expect(document.components?.schemas?.ClockSessionDto).toMatchObject({
-        required: ['id', 'startedAt', 'endedAt'],
+        required: ['id', 'startedAt', 'endedAt', 'globalInDay'],
       });
       const schedule = document.paths['/api/schedule/{id}'];
-      for (const operation of [schedules.get, schedules.post, schedule.get, schedule.patch]) {
+      for (const operation of [
+        schedules.get,
+        schedules.post,
+        schedule.get,
+        schedule.patch,
+      ]) {
         expect(operation?.tags).toContain('Schedule');
         expect(operation?.summary).toBeTruthy();
         expect(operation?.description).toBeTruthy();
@@ -61,74 +75,170 @@ describe('Shared API documentation', () => {
         }
       }
       expect(schedules.post?.requestBody).toMatchObject({
-        content: { 'application/json': { schema: { $ref: '#/components/schemas/CreateScheduleDto' } } },
+        content: {
+          'application/json': {
+            schema: { $ref: '#/components/schemas/CreateScheduleDto' },
+          },
+        },
       });
-      expect(schedules.get?.parameters).toEqual(expect.arrayContaining(
-        ['page', 'limit', 'name', 'createdBy'].map(name =>
-          expect.objectContaining({ name, in: 'query', required: false }),
+      expect(schedules.get?.parameters).toEqual(
+        expect.arrayContaining(
+          ['page', 'limit', 'name', 'createdBy'].map((name) =>
+            expect.objectContaining({ name, in: 'query', required: false }),
+          ),
         ),
-      ));
+      );
       expect(schedules.get?.responses['200']).toMatchObject({
-        content: { 'application/json': { schema: { properties: {
-          data: { $ref: '#/components/schemas/ScheduleListDto' },
-        } } } },
+        content: {
+          'application/json': {
+            schema: {
+              properties: {
+                data: { $ref: '#/components/schemas/ScheduleListDto' },
+              },
+            },
+          },
+        },
       });
       expect(schedule.get?.responses).not.toHaveProperty('404');
       expect(schedule.get?.responses['200']).toMatchObject({
-        content: { 'application/json': { schema: { properties: {
-          data: { oneOf: [
-            { $ref: '#/components/schemas/ScheduleResponseDto' },
-            { type: 'object', additionalProperties: false },
-          ] },
-        } } } },
+        content: {
+          'application/json': {
+            schema: {
+              properties: {
+                data: {
+                  oneOf: [
+                    { $ref: '#/components/schemas/ScheduleResponseDto' },
+                    { type: 'object', additionalProperties: false },
+                  ],
+                },
+              },
+            },
+          },
+        },
       });
       expect(schedule.patch?.responses).toHaveProperty('404');
       expect(schedule.patch?.responses['409']).toMatchObject({
-        content: { 'application/json': { schema: { properties: {
-          message: { enum: expect.arrayContaining(['concurrent_modification']) },
-        } } } },
+        content: {
+          'application/json': {
+            schema: {
+              properties: {
+                message: {
+                  enum: expect.arrayContaining(['concurrent_modification']),
+                },
+              },
+            },
+          },
+        },
       });
       const assign = document.paths['/api/schedule/{id}/assignments'].post;
       expect(assign?.requestBody).toMatchObject({
-        content: { 'application/json': { schema: { $ref: '#/components/schemas/AssignScheduleDto' } } },
+        content: {
+          'application/json': {
+            schema: { $ref: '#/components/schemas/AssignScheduleDto' },
+          },
+        },
       });
       for (const status of ['201', '400', '401', '403', '404', '409']) {
         expect(assign?.responses).toHaveProperty(status);
       }
       expect(document.components?.schemas?.AssignScheduleDto).toMatchObject({
         required: ['userIds'],
-        properties: { userIds: { minItems: 1, maxItems: 500 }, effectiveFrom: { format: 'date-time' } },
+        properties: {
+          userIds: { minItems: 1, maxItems: 500 },
+          effectiveFrom: { format: 'date-time' },
+        },
       });
-      expect(document.paths['/api/schedule/users/{userId}/assignments'].get?.parameters).toEqual(expect.arrayContaining(
-        ['page', 'limit'].map(name => expect.objectContaining({ name, in: 'query', required: false })),
-      ));
-      expect(document.paths['/api/schedule/users/{userId}'].get?.parameters).toEqual(expect.arrayContaining([
-        expect.objectContaining({ name: 'at', in: 'query', required: false }),
-      ]));
-      for (const path of ['/api/schedule/users/{userId}', '/api/schedule/users/{userId}/assignments']) {
-        expect(document.paths[path].get?.parameters).toEqual(expect.arrayContaining([
-          expect.objectContaining({ name: 'userId', in: 'path', required: true }),
-        ]));
+      expect(
+        document.paths['/api/schedule/users/{userId}/assignments'].get
+          ?.parameters,
+      ).toEqual(
+        expect.arrayContaining(
+          ['page', 'limit'].map((name) =>
+            expect.objectContaining({ name, in: 'query', required: false }),
+          ),
+        ),
+      );
+      expect(
+        document.paths['/api/schedule/users/{userId}'].get?.parameters,
+      ).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ name: 'at', in: 'query', required: false }),
+        ]),
+      );
+      for (const path of [
+        '/api/schedule/users/{userId}',
+        '/api/schedule/users/{userId}/assignments',
+      ]) {
+        expect(document.paths[path].get?.parameters).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              name: 'userId',
+              in: 'path',
+              required: true,
+            }),
+          ]),
+        );
       }
       expect(document.paths).not.toHaveProperty('/api/users/{id}/schedule');
-      expect(document.paths).not.toHaveProperty('/api/users/{id}/schedule-assignments');
-      expect(document.components?.schemas?.UserScheduleResponseDto).toMatchObject({
+      expect(document.paths).not.toHaveProperty(
+        '/api/users/{id}/schedule-assignments',
+      );
+      expect(
+        document.components?.schemas?.UserScheduleResponseDto,
+      ).toMatchObject({
         properties: { assignment: { nullable: true } },
       });
-      expect(assign?.responses['403']).toMatchObject({ content: { 'application/json': { schema: { properties: {
-        data: { properties: { errors: { type: 'object', additionalProperties: { properties: { messages: { type: 'array' } } } } } },
-      } } } } });
-      expect(document.paths['/api/team'].post?.responses['400']).toMatchObject({ content: { 'application/json': { schema: { properties: {
-        data: { properties: { errors: { type: 'object' } } },
-      } } } } });
+      expect(assign?.responses['403']).toMatchObject({
+        content: {
+          'application/json': {
+            schema: {
+              properties: {
+                data: {
+                  properties: {
+                    errors: {
+                      type: 'object',
+                      additionalProperties: {
+                        properties: { messages: { type: 'array' } },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      });
+      expect(document.paths['/api/team'].post?.responses['400']).toMatchObject({
+        content: {
+          'application/json': {
+            schema: {
+              properties: {
+                data: { properties: { errors: { type: 'object' } } },
+              },
+            },
+          },
+        },
+      });
       const weeklySchema = document.components?.schemas?.WeeklyScheduleDto;
-      expect(weeklySchema).toMatchObject({ required: expect.arrayContaining([
-        'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY',
-      ]) });
+      expect(weeklySchema).toMatchObject({
+        required: expect.arrayContaining([
+          'MONDAY',
+          'TUESDAY',
+          'WEDNESDAY',
+          'THURSDAY',
+          'FRIDAY',
+          'SATURDAY',
+          'SUNDAY',
+        ]),
+      });
       expect(weeklySchema).not.toHaveProperty('properties.1');
       const users = document.paths['/api/users'];
       expect(users.post?.requestBody).toMatchObject({
-        content: { 'application/json': { schema: { $ref: '#/components/schemas/CreateUserDto' } } },
+        content: {
+          'application/json': {
+            schema: { $ref: '#/components/schemas/CreateUserDto' },
+          },
+        },
       });
       for (const operation of [
         users.post,
@@ -141,7 +251,11 @@ describe('Shared API documentation', () => {
               schema: {
                 properties: {
                   message: {
-                    enum: ['already_exists', 'reference_conflict', 'concurrent_modification'],
+                    enum: [
+                      'already_exists',
+                      'reference_conflict',
+                      'concurrent_modification',
+                    ],
                   },
                 },
               },
@@ -149,28 +263,41 @@ describe('Shared API documentation', () => {
           },
         });
       }
-      expect(document.paths['/api/organizations'].get?.responses['401']).toMatchObject({
+      expect(
+        document.paths['/api/organizations'].get?.responses['401'],
+      ).toMatchObject({
         content: {
           'application/json': {
             schema: { properties: { message: { enum: ['unauthorized'] } } },
           },
         },
       });
-      expect(users.get?.parameters).toEqual(expect.arrayContaining(
-        ['page', 'limit', 'email', 'firstname', 'lastname'].map(name =>
-          expect.objectContaining({ name, in: 'query', required: false }),
+      expect(users.get?.parameters).toEqual(
+        expect.arrayContaining(
+          ['page', 'limit', 'email', 'firstname', 'lastname'].map((name) =>
+            expect.objectContaining({ name, in: 'query', required: false }),
+          ),
         ),
-      ));
+      );
       expect(document.components?.schemas?.CreateUserDto).toMatchObject({
-        required: expect.arrayContaining(['firstname', 'lastname', 'email', 'password']),
+        required: expect.arrayContaining([
+          'firstname',
+          'lastname',
+          'email',
+          'password',
+        ]),
         properties: {
           firstname: { maxLength: 255 },
           password: { writeOnly: true, minLength: 12, maxLength: 128 },
           teamId: { example: 'team-administration' },
         },
       });
-      expect(document.components?.schemas?.CreateUserDto).not.toHaveProperty('properties.name');
-      expect(document.components?.schemas?.UpdateUserDto).not.toHaveProperty('properties.teamId');
+      expect(document.components?.schemas?.CreateUserDto).not.toHaveProperty(
+        'properties.name',
+      );
+      expect(document.components?.schemas?.UpdateUserDto).not.toHaveProperty(
+        'properties.teamId',
+      );
       expect(document.components?.schemas?.UserDetailsDto).toMatchObject({
         properties: { name: { readOnly: true }, phone: { nullable: true } },
       });
@@ -183,7 +310,10 @@ describe('Shared API documentation', () => {
             schema: {
               properties: {
                 message: { enum: ['team_available_users_listed'] },
-                data: { type: 'array', items: { $ref: '#/components/schemas/UserSummaryDto' } },
+                data: {
+                  type: 'array',
+                  items: { $ref: '#/components/schemas/UserSummaryDto' },
+                },
               },
             },
           },
@@ -192,11 +322,15 @@ describe('Shared API documentation', () => {
       for (const status of ['400', '401', '403', '404', '500']) {
         expect(availableUsers?.responses).toHaveProperty(status);
       }
-      expect(availableUsers?.parameters).toEqual(expect.arrayContaining([
-        expect.objectContaining({ name: 'usage', required: true }),
-        expect.objectContaining({ name: 'teamId', required: false }),
-      ]));
-      expect(document.paths).not.toHaveProperty('/api/team/{id}/available-users');
+      expect(availableUsers?.parameters).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ name: 'usage', required: true }),
+          expect.objectContaining({ name: 'teamId', required: false }),
+        ]),
+      );
+      expect(document.paths).not.toHaveProperty(
+        '/api/team/{id}/available-users',
+      );
       expect(document.components?.schemas?.UserSummaryDto).toMatchObject({
         properties: { id: {}, firstname: {}, lastname: {} },
       });
@@ -239,7 +373,9 @@ describe('Shared API documentation', () => {
       for (const status of ['401', '403']) {
         expect(teams.post?.responses).toHaveProperty(status);
       }
-      expect(document.components?.schemas?.UserSummaryDto).not.toHaveProperty('properties.image');
+      expect(document.components?.schemas?.UserSummaryDto).not.toHaveProperty(
+        'properties.image',
+      );
       expect(teams.get?.parameters).toEqual(
         expect.arrayContaining(
           ['name', 'organizationId', 'managerId', 'memberId'].map((name) =>
@@ -280,7 +416,9 @@ describe('Shared API documentation', () => {
           'application/json': {
             schema: {
               properties: {
-                data: { $ref: '#/components/schemas/OrganizationDetailViewDto' },
+                data: {
+                  $ref: '#/components/schemas/OrganizationDetailViewDto',
+                },
               },
             },
           },
@@ -317,17 +455,29 @@ describe('Shared API documentation', () => {
           managerId: { nullable: true },
           createdAt: { format: 'date-time' },
           updatedAt: { format: 'date-time' },
-          manager: { nullable: true, allOf: [{ $ref: '#/components/schemas/UserSummaryDto' }] },
-          parent: { nullable: true, allOf: [{ $ref: '#/components/schemas/OrganizationSummaryDto' }] },
-          parents: { items: { $ref: '#/components/schemas/OrganizationSummaryDto' } },
-          children: { items: { $ref: '#/components/schemas/OrganizationSummaryDto' } },
+          manager: {
+            nullable: true,
+            allOf: [{ $ref: '#/components/schemas/UserSummaryDto' }],
+          },
+          parent: {
+            nullable: true,
+            allOf: [{ $ref: '#/components/schemas/OrganizationSummaryDto' }],
+          },
+          parents: {
+            items: { $ref: '#/components/schemas/OrganizationSummaryDto' },
+          },
+          children: {
+            items: { $ref: '#/components/schemas/OrganizationSummaryDto' },
+          },
           preview: { $ref: '#/components/schemas/OrganizationPreviewDto' },
           kpis: { $ref: '#/components/schemas/OrganizationListKpisDto' },
         },
       });
       expect(schemas?.OrganizationListDto).toMatchObject({
         properties: {
-          items: { items: { $ref: '#/components/schemas/OrganizationListItemDto' } },
+          items: {
+            items: { $ref: '#/components/schemas/OrganizationListItemDto' },
+          },
           meta: { $ref: '#/components/schemas/OrganizationListMetaDto' },
         },
       });
@@ -354,7 +504,9 @@ describe('Shared API documentation', () => {
             nullable: true,
             allOf: [{ $ref: '#/components/schemas/OrganizationSummaryDto' }],
           },
-          children: { items: { $ref: '#/components/schemas/OrganizationSummaryDto' } },
+          children: {
+            items: { $ref: '#/components/schemas/OrganizationSummaryDto' },
+          },
           preview: { $ref: '#/components/schemas/OrganizationPreviewDto' },
         },
       });
@@ -372,15 +524,27 @@ describe('Shared API documentation', () => {
       });
       expect(schemas?.OrganizationSummaryDto).toMatchObject({
         properties: {
-          id: {}, name: {}, type: {}, parentId: { nullable: true },
+          id: {},
+          name: {},
+          type: {},
+          parentId: { nullable: true },
         },
       });
       for (const field of ['managerId', 'createdAt', 'updatedAt']) {
-        expect(schemas?.OrganizationSummaryDto).not.toHaveProperty(`properties.${field}`);
-        expect(schemas?.OrganizationDetailsDto).toHaveProperty(`properties.${field}`);
+        expect(schemas?.OrganizationSummaryDto).not.toHaveProperty(
+          `properties.${field}`,
+        );
+        expect(schemas?.OrganizationDetailsDto).toHaveProperty(
+          `properties.${field}`,
+        );
       }
       expect(schemas?.OrganizationDetailsDto).toMatchObject({
-        properties: { id: {}, name: {}, type: {}, parentId: { nullable: true } },
+        properties: {
+          id: {},
+          name: {},
+          type: {},
+          parentId: { nullable: true },
+        },
       });
       expect(schemas?.UserSummaryDto).not.toHaveProperty('properties.email');
       expect(schemas?.TeamWithRelationsDto).toMatchObject({

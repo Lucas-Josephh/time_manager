@@ -1,6 +1,6 @@
 'use client';
 
-import { Card } from '@/components/card/card';
+import { Card } from '@/components/card/Card';
 import { Clock, Target, TrendingUp } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 

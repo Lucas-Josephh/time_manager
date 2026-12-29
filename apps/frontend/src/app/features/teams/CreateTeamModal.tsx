@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Plus, UserRoundGroup, X } from 'lucide-react';
 import ActionModal from '@/components/modal/ActionModal';
 import Button from '@/components/button/Button';
-import { Card } from '@/components/card/card';
+import { Card } from '@/components/card/Card';
 import Input from '@/components/input/Input';
 import UserSummary from '@/components/userSummary/UserSummary';
 import { Person } from './TeamsView';
@@ -43,7 +43,7 @@ export default function CreateTeamModal({
   const [selectedManager, setSelectedManager] = useState<Person>();
   const [selectedEmployees, setSelectedEmployees] = useState<Person[]>([]);
   // const [managerId, setManagerId] = useState<string | null>(null);
-  const [organisationId, setOrganisationId] = useState<string>('');
+  const [organizationId, setOrganizationId] = useState<string>('');
 
   const [formData, setFormData] = useState({
     name: '',
@@ -129,7 +129,7 @@ export default function CreateTeamModal({
         body: JSON.stringify({
           name: formData.name.trim(),
           managerId: selectedManager?.id ?? null,
-          organisationId: organisationId,
+          organizationId: organizationId,
           memberIds: selectedEmployees.map((employee) => employee.id),
         }),
       });
@@ -196,8 +196,8 @@ export default function CreateTeamModal({
         setEmployeesWithoutTeam(
           result.data.map((employee) => ({
             id: employee.id,
-            firstName: employee.firstname,
-            lastName: employee.lastname,
+            firstname: employee.firstname,
+            lastname: employee.lastname,
             image: null,
           })),
         );
@@ -249,7 +249,7 @@ export default function CreateTeamModal({
         {selectedManager ? (
           <Card className="teams-form_employee-card">
             <UserSummary
-              userName={`${selectedManager.firstName} ${selectedManager.lastName}`}
+              userName={`${selectedManager.firstname} ${selectedManager.lastname}`}
             />
             <Button
               icon={X}
@@ -264,7 +264,7 @@ export default function CreateTeamModal({
             label={t('managerLabel')}
             placeholder={t('selectManager')}
             options={availableManagers.map((employee) => ({
-              label: `${employee.firstName} ${employee.lastName}`,
+              label: `${employee.firstname} ${employee.lastname}`,
               value: employee.id,
             }))}
             onChange={handleSelectManager}
@@ -287,7 +287,7 @@ export default function CreateTeamModal({
             id="employee"
             placeholder={t('selectEmployee')}
             options={availableEmployees.map((employee) => ({
-              label: `${employee.firstName} ${employee.lastName}`,
+              label: `${employee.firstname} ${employee.lastname}`,
               value: employee.id,
             }))}
             onChange={handleAddEmployee}
@@ -303,14 +303,14 @@ export default function CreateTeamModal({
         {selectedEmployees.map((employee) => (
           <Card key={employee.id} className="teams-form_employee-card">
             <UserSummary
-              userName={`${employee.firstName} ${employee.lastName}`}
+              userName={`${employee.firstname} ${employee.lastname}`}
             />
             <Button
               icon={X}
               className="teams-form_employee-card-close"
               aria-label={t('removeEmployee', {
-                firstName: employee.firstName,
-                lastName: employee.lastName,
+                firstName: employee.firstname,
+                lastName: employee.lastname,
               })}
               onClick={() => handleRemoveEmployee(employee.id)}
             />

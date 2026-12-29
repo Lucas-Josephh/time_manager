@@ -1,0 +1,97 @@
+// Extends the field styles of Input.scss, so a select looks like an input.
+.input--select {
+  display: flex;
+  align-items: center;
+  padding-right: 40px;
+  color: inherit;
+  text-align: left;
+  // Same font metrics as an <input>, so both fields have the same height.
+  line-height: normal;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible,
+  &.input--open {
+    outline: none;
+    border-color: var(--color-primary);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--color-danger);
+  }
+}
+
+.input--placeholder {
+  color: var(--color-ink-soft);
+}
+
+.select-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.select-chevron {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  color: var(--color-ink-soft);
+  font-size: 12px;
+  pointer-events: none;
+  transition: transform 0.15s ease;
+}
+
+.input--open ~ .select-chevron {
+  transform: translateY(-50%) rotate(180deg);
+}
+
+// The options panel, slightly rounded like the fields.
+.select-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  margin: 0;
+  padding: 4px;
+  max-height: 240px;
+  overflow-y: auto;
+  list-style: none;
+  background-color: var(--color-card-background);
+  border: 1.5px solid var(--color-border);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px #1632501f;
+}
+
+.select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+
+  &--active {
+    background-color: var(--color-background);
+  }
+
+  // The chosen option stays highlighted in the panel.
+  &--selected {
+    background-color: var(--color-selected);
+    color: var(--color-primary-text);
+    font-weight: 600;
+  }
+
+  &--disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}

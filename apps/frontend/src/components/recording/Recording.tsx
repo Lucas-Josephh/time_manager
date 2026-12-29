@@ -5,6 +5,8 @@ import Button from '../button/Button';
 import { useEffect, useState } from 'react';
 import './Recording.scss';
 import { ApiError, clockApi, type ClockSession } from '@/lib/api';
+import { recordDailyEntry } from '@/lib/daily-entry';
+import { authClient } from '@/lib/auth-client';
 import useAppNotification from '@/hooks/useAppNotification';
 
 const formatTime = (date: string) =>
@@ -24,6 +26,7 @@ const totalOfToday = (globalInDay?: string) => {
 };
 
 export default function Recording() {
+  const userId = authClient.useSession().data?.user.id;
   const { notify } = useAppNotification();
   const [session, setSession] = useState<ClockSession | null>(null);
   const [now, setNow] = useState(0);
@@ -65,6 +68,7 @@ export default function Recording() {
       setNow(Date.now());
       setSession(result.session);
       setGlobalInDay(totalOfToday(result.session?.globalInDay));
+      if (userId) await recordDailyEntry(userId, 'in');
     } catch (error) {
       showError(error);
     } finally {
@@ -81,8 +85,8 @@ export default function Recording() {
     try {
       const { session: ended } = await clockApi.stop(session.id);
       setSession(ended);
-      // The server added this session's hours, minutes and seconds to the total.
       setGlobalInDay(totalOfToday(ended?.globalInDay));
+      if (userId) await recordDailyEntry(userId, 'out');
     } catch (error) {
       showError(error);
     } finally {

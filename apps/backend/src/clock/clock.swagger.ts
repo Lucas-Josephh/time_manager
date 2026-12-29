@@ -6,6 +6,7 @@ import {
   ApiNotFoundError,
   ApiServerError,
   ApiUnauthorizedError,
+  ApiValidationError,
 } from '../common/swagger/api-response.decorator';
 
 export function ApiClockController() {
@@ -27,6 +28,17 @@ export function ApiClockCurrent() {
     description:
       'Renvoie la session ouverte, la dernière session terminée ou une session nulle si aucun pointage n’a été enregistré.',
   });
+}
+
+export function ApiClockSessions() {
+  return applyDecorators(
+    ApiOperation({
+      summary: 'Lister ses sessions de pointage',
+      description:
+        'Renvoie les sessions du compte connecté commencées entre `from` (inclus) et `to` (exclu), de la plus ancienne à la plus récente, avec le total du jour `globalInDay`.',
+    }),
+    ApiValidationError(),
+  );
 }
 
 export function ApiClockStart() {

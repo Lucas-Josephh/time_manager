@@ -1,3 +1,5 @@
+import TimeSheetFeature from '@/app/features/timesheet/Timesheet';
+
 export default function TimeSheet() {
-  return <div>TimeSheet content</div>;
+  return <TimeSheetFeature />;
 }

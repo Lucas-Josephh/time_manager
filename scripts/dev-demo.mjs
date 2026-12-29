@@ -32,14 +32,11 @@ function main() {
   ];
 
   for (const args of commands) {
-    // On Windows pnpm is a .cmd file, which only cmd.exe can run.
-    const [command, commandArgs] =
-      process.platform === 'win32'
-        ? ['cmd.exe', ['/d', '/c', 'pnpm', ...args]]
-        : ['pnpm', args];
-    const { error, status, signal } = spawnSync(command, commandArgs, {
+    // On Windows pnpm is a .cmd file, which Node only runs through a shell.
+    const { error, status, signal } = spawnSync('pnpm', args, {
       env,
       stdio: 'inherit',
+      shell: process.platform === 'win32',
     });
     if (error) throw error;
     if (signal) return 128 + constants.signals[signal];

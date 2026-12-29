@@ -15,6 +15,7 @@ import { TeamModule } from './team/team.module';
 import { UserModule } from './user/user.module';
 import { ScheduleModule } from './schedule/schedule.module';
 import { ClockModule } from './clock/clock.module';
+import { DailyEntriesModule } from './daily-entries/daily-entries.module';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { ClockModule } from './clock/clock.module';
     UserModule,
     ScheduleModule,
     ClockModule,
+    DailyEntriesModule,
   ],
   controllers: [AppController],
   providers: [

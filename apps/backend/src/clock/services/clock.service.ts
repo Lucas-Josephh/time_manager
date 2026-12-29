@@ -35,6 +35,17 @@ export class ClockService {
     return { session };
   }
 
+  /** The user's sessions that started in [from, to), oldest first. */
+  async sessions(userId: string, from: Date, to: Date) {
+    const sessions = await this.prisma.workSession.findMany({
+      where: { userId, startedAt: { gte: from, lt: to } },
+      orderBy: [{ startedAt: 'asc' }, { id: 'asc' }],
+      take: 1000,
+      select: sessionFields,
+    });
+    return { sessions };
+  }
+
   async start(userId: string) {
     const startedAt = new Date();
     const { assignment } = await this.assignmentService.current(

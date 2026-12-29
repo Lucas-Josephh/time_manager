@@ -11,8 +11,16 @@ export type ClockSession = {
 
 export type ClockState = { session: ClockSession | null };
 
+/** Sessions started in [from, to), oldest first. */
+export type ClockSessions = { sessions: ClockSession[] };
+
 export const clockApi = {
   current: () => request<ClockState>({ url: '/clock' }),
+  sessions: (from: Date, to: Date) =>
+    request<ClockSessions>({
+      url: '/clock/sessions',
+      params: { from: from.toISOString(), to: to.toISOString() },
+    }),
   start: () => request<ClockState>({ method: 'post', url: '/clock/sessions' }),
   stop: (sessionId: string) =>
     request<ClockState>({

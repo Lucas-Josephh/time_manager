@@ -52,6 +52,14 @@ export function formatDay(isoDate: string, locale: string) {
   };
 }
 
+/** Day of an instant: "lundi 28 décembre". */
+export const formatLongDay = (time: string, locale: string) =>
+  new Date(time).toLocaleDateString(locale, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
+
 export const formatTime = (time: string | Date, locale: string) =>
   new Date(time).toLocaleTimeString(locale, {
     hour: '2-digit',

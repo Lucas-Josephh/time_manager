@@ -18,7 +18,7 @@ type Assignment = {
   };
 };
 
-export type ClockDayStatus = 'completed' | 'missing';
+export type ClockDayStatus = 'completed' | 'missing' | 'review';
 
 export type ClockDay = {
   date: string;
@@ -52,13 +52,15 @@ function findLunch(sessions: Session[], planned: Period): Period | null {
 /**
  * Summary of one calendar day. Sessions and assignments are given oldest first.
  * The schedule is the one in force at the end of the day, and a session belongs
- * to the day it started on in the time zone of that schedule.
+ * to the day it started on in the time zone of that schedule. A day worked for
+ * more than `maxDailyMs` has to be reviewed.
  */
 export function summarizeDay(
   date: string,
   sessions: Session[],
   assignments: Assignment[],
   now: Date,
+  maxDailyMs: number,
 ): ClockDay {
   const endOfDay = (timezone: string) =>
     toInstant(addDays(date, 1), '00:00', timezone);
@@ -96,6 +98,14 @@ export function summarizeDay(
 
   // Nothing is expected before the day ends, nor on a day off left unworked.
   const isExpected = end <= now && (planned !== null || ofDay.length > 0);
+  // A session left without an end is still open, or its clock-out was forgotten.
+  const isComplete =
+    ofDay.length > 0 && ofDay.every(({ endedAt }) => endedAt !== null);
+
+  let status: ClockDayStatus | null = null;
+  if (isExpected && !isComplete) status = 'missing';
+  else if (workedMs > maxDailyMs) status = 'review';
+  else if (isExpected) status = 'completed';
 
   return {
     date,
@@ -104,6 +114,6 @@ export function summarizeDay(
     lunchEnd: lunch?.end ?? null,
     clockOut,
     workedMinutes: Math.floor(workedMs / 60_000),
-    status: isExpected ? (clockOut ? 'completed' : 'missing') : null,
+    status,
   };
 }

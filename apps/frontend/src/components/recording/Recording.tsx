@@ -2,7 +2,8 @@
 
 import { MapPin } from 'lucide-react';
 import Button from '../button/Button';
-import { useEffect, useState } from 'react';
+import MessageCard from '../message-card/MessageCard';
+import { useCallback, useEffect, useState } from 'react';
 import './Recording.scss';
 import { useLocale, useTranslations } from 'next-intl';
 import {
@@ -11,7 +12,12 @@ import {
   type ClockDay,
   type ClockSession,
 } from '@/lib/api';
-import { formatTime, splitMinutes, toIsoDate } from '@/lib/timesheet';
+import {
+  formatLongDay,
+  formatTime,
+  splitMinutes,
+  toIsoDate,
+} from '@/lib/timesheet';
 import useAppNotification from '@/hooks/useAppNotification';
 
 /** Today's summary, or null when it cannot be loaded. */
@@ -35,6 +41,7 @@ export default function Recording() {
   const [now, setNow] = useState(0);
   const [isPending, setIsPending] = useState(true);
   const [today, setToday] = useState<ClockDay | null>(null);
+  const [cancelled, setCancelled] = useState<ClockSession | null>(null);
 
   const clockInStart = session !== null && session.endedAt === null;
   const startedAt = clockInStart ? session.startedAt : null;
@@ -67,12 +74,28 @@ export default function Recording() {
     });
   };
 
+  const loadClock = useCallback(
+    () =>
+      clockApi
+        .current()
+        .then((result) => {
+          setNow(Date.now());
+          setSession(result.session);
+          setCancelled(result.cancelledSession);
+        })
+        .catch((error) =>
+          console.warn('Unable to load the clock state', error),
+        ),
+    [],
+  );
+
   const handleClockIn = async () => {
     setIsPending(true);
     try {
       const result = await clockApi.start();
       setNow(Date.now());
       setSession(result.session);
+      setCancelled(null);
     } catch (error) {
       showError(error);
     } finally {
@@ -92,22 +115,17 @@ export default function Recording() {
       setToday(await loadToday());
     } catch (error) {
       showError(error);
+      // The session may have been cancelled meanwhile.
+      await loadClock();
     } finally {
       setIsPending(false);
     }
   };
 
   useEffect(() => {
-    clockApi
-      .current()
-      .then((result) => {
-        setNow(Date.now());
-        setSession(result.session);
-      })
-      .catch((error) => console.warn('Unable to load the clock state', error))
-      .finally(() => setIsPending(false));
+    loadClock().finally(() => setIsPending(false));
     loadToday().then(setToday);
-  }, []);
+  }, [loadClock]);
 
   useEffect(() => {
     if (!startedAt) return;
@@ -166,6 +184,16 @@ export default function Recording() {
             </div>
           </div>
         </div>
+        {cancelled && (
+          <MessageCard
+            type="warning"
+            title={t('forgotten.title')}
+            message={t('forgotten.message', {
+              day: formatLongDay(cancelled.startedAt, locale),
+              time: formatTime(cancelled.startedAt, locale),
+            })}
+          />
+        )}
       </div>
       <div className="extranet-recording-container-footer">
         {!clockInStart ? (

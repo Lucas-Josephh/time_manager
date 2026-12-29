@@ -34,11 +34,18 @@ describe('Team HTTP API: list', () => {
       .get('/api/team')
       .query(query)
       .expect(200)
-      .expect(envelope('team_listed', { items: [listItem], meta: { total: 1, page: 1, limit: 10, totalPages: 1 }, statistics }));
+      .expect(
+        envelope('team_listed', {
+          items: [listItem],
+          meta: { total: 1, page: 1, limit: 10, totalPages: 1 },
+          statistics,
+        }),
+      );
     expect(prisma.team.findMany).toHaveBeenCalledWith({
       where,
       orderBy: [{ name: 'asc' }, { id: 'asc' }],
-      skip: 0, take: 10,
+      skip: 0,
+      take: 10,
       include: relations,
     });
   });
@@ -49,7 +56,13 @@ describe('Team HTTP API: list', () => {
     await request(context.app.getHttpServer())
       .get('/api/team')
       .expect(200)
-      .expect(envelope('team_listed', { items: [], meta: { total: 0, page: 1, limit: 10, totalPages: 0 }, statistics }));
+      .expect(
+        envelope('team_listed', {
+          items: [],
+          meta: { total: 0, page: 1, limit: 10, totalPages: 0 },
+          statistics,
+        }),
+      );
     expect(prisma.workSession.findMany).not.toHaveBeenCalled();
   });
 
@@ -81,7 +94,11 @@ describe('Team HTTP API: list', () => {
         .query(query)
         .expect(200);
       expect(prisma.workSession.count).toHaveBeenCalledWith({
-        where: { endedAt: null, user: { teamId: { not: null }, team: {} } },
+        where: {
+          endedAt: null,
+          cancelledAt: null,
+          user: { teamId: { not: null }, team: {} },
+        },
       });
     },
   );

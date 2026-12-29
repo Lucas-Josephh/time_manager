@@ -5,6 +5,7 @@ import { toInstant } from './local-time';
 const timezone = 'Europe/Paris';
 const tuesday = '2026-12-29';
 const nextDay = new Date('2026-12-30T12:00:00Z');
+const maxDailyMs = 10 * 3_600_000;
 
 const at = (time: string, date = tuesday) => toInstant(date, time, timezone);
 const session = (start: string, end: string | null, date = tuesday) => ({
@@ -31,7 +32,7 @@ const summarize = (
   sessions: ReturnType<typeof session>[],
   assignments = [withBreak],
   now = nextDay,
-) => summarizeDay(tuesday, sessions, assignments, now);
+) => summarizeDay(tuesday, sessions, assignments, now, maxDailyMs);
 
 describe('summarizeDay', () => {
   it('summarizes a day, ignoring the gaps outside the planned break', () => {
@@ -87,6 +88,25 @@ describe('summarizeDay', () => {
     });
   });
 
+  it('is missing when any clock-out was forgotten, even if a later one was not', () => {
+    expect(
+      summarize([session('07:00', null), session('21:00', '22:00')]),
+    ).toMatchObject({ workedMinutes: 60, status: 'missing' });
+  });
+
+  it('asks to review a day above the limit, even before it ends', () => {
+    const long = [session('08:00', '13:00'), session('14:00', '19:01')];
+
+    expect(summarize(long)).toMatchObject({
+      workedMinutes: 601,
+      status: 'review',
+    });
+    expect(summarize(long, [withBreak], at('19:30')).status).toBe('review');
+    expect(
+      summarize([session('08:00', '13:00'), session('14:00', '19:00')]).status,
+    ).toBe('completed');
+  });
+
   it('expects a clocking on past working days only', () => {
     expect(summarize([]).status).toBe('missing');
     expect(summarize([], [assignment([])]).status).toBeNull();
@@ -108,7 +128,8 @@ describe('summarizeDay', () => {
 
     expect(summarize([night]).workedMinutes).toBe(60);
     expect(
-      summarizeDay('2026-12-28', [night], [withBreak], nextDay).workedMinutes,
+      summarizeDay('2026-12-28', [night], [withBreak], nextDay, maxDailyMs)
+        .workedMinutes,
     ).toBe(0);
   });
 });

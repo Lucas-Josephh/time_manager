@@ -16,6 +16,7 @@ import type { AuthRequest } from '../../auth/auth.types';
 import { ApiResult } from '../../common/decorator/api-result.decorator';
 import {
   ClockResponseDto,
+  ClockStateResponseDto,
   ClockSummaryResponseDto,
   QueryClockSummaryDto,
 } from '../dto/clock-response.dto';
@@ -37,7 +38,7 @@ export class ClockController {
   @Get()
   @Header('Cache-Control', 'private, no-store')
   @ApiClockCurrent()
-  @ApiResult({ type: ClockResponseDto, status: HttpStatus.OK })
+  @ApiResult({ type: ClockStateResponseDto, status: HttpStatus.OK })
   current(@Req() request: AuthRequest) {
     return this.clockService.current(request.session!.user.id);
   }

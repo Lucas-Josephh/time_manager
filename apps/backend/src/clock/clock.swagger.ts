@@ -26,7 +26,7 @@ export function ApiClockCurrent() {
   return ApiOperation({
     summary: 'Consulter son pointage',
     description:
-      'Renvoie la session ouverte, la dernière session terminée ou une session nulle si aucun pointage n’a été enregistré.',
+      'Renvoie la session ouverte, la dernière session terminée ou une session nulle si aucun pointage n’a été enregistré. Une session restée ouverte trop longtemps après la première arrivée du jour (`CLOCK_MAX_DAY_SPAN_HOURS`) est annulée : elle est conservée mais n’est plus comptée.',
   });
 }
 
@@ -65,5 +65,9 @@ export function ApiClockStop() {
     ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } }),
     ApiErrorResponse(HttpStatus.BAD_REQUEST, 'bad_request', 'UUID invalide.'),
     ApiNotFoundError('work_session_not_found'),
+    ApiConflictError(
+      ['work_session_cancelled'],
+      'Le départ a été oublié : la session est annulée.',
+    ),
   );
 }

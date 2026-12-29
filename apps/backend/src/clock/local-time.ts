@@ -27,6 +27,10 @@ export function toInstant(date: string, time: string, timeZone: string): Date {
   return new Date(local - offsetAt(guess, timeZone));
 }
 
+/** The calendar date (YYYY-MM-DD) of an instant in a time zone. */
+export const toLocalDate = (instant: Date, timeZone: string) =>
+  instant.toLocaleDateString('sv-SE', { timeZone });
+
 /** The calendar date `days` days after a YYYY-MM-DD date. */
 export function addDays(date: string, days: number): string {
   const result = new Date(`${date}T00:00:00Z`);

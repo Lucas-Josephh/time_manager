@@ -115,7 +115,12 @@
     "failed": "Clocking failed",
     "errors": {
       "work_schedule_required": "No work schedule is assigned to you. Contact your manager.",
-      "work_session_already_open": "You are already clocked in. Reload the page."
+      "work_session_already_open": "You are already clocked in. Reload the page.",
+      "work_session_cancelled": "This session was cancelled because its clock-out was forgotten."
+    },
+    "forgotten": {
+      "title": "Forgotten clock-out",
+      "message": "You did not clock out on {day}. The session started at {time} is not counted."
     }
   },
   "TimesheetPage": {
@@ -138,7 +143,8 @@
     },
     "status": {
       "completed": "Completed",
-      "missing": "Missing entry"
+      "missing": "Missing entry",
+      "review": "To review"
     }
   },
   "DashboardPage": {

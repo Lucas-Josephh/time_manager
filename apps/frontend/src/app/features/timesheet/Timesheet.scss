@@ -65,7 +65,8 @@
     border-color: #f6c9c9;
   }
 
-  &--pending {
+  &--pending,
+  &--review {
     color: var(--color-warning-text);
     background: #fff1e2;
     border-color: #fbd9b3;

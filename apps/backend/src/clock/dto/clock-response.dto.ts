@@ -27,6 +27,19 @@ export class ClockResponseDto {
 }
 
 @Exclude()
+export class ClockStateResponseDto extends ClockResponseDto {
+  @Expose()
+  @Type(() => ClockSessionDto)
+  @ApiProperty({
+    type: ClockSessionDto,
+    nullable: true,
+    description:
+      'Dernière session si elle a été annulée parce que le départ n’a pas été pointé.',
+  })
+  cancelledSession!: ClockSessionDto | null;
+}
+
+@Exclude()
 class ClockDayDto {
   @Expose()
   @ApiProperty({ format: 'date', example: '2026-12-29' })
@@ -58,10 +71,10 @@ class ClockDayDto {
   @Expose()
   @ApiProperty({
     type: String,
-    enum: ['completed', 'missing'],
+    enum: ['completed', 'missing', 'review'],
     nullable: true,
     description:
-      'Null tant que la journée n’est pas finie, ou pour un jour de repos sans pointage.',
+      '`review` au-delà de la durée quotidienne maximale. Null tant que la journée n’est pas finie, ou pour un jour de repos sans pointage.',
   })
   status!: ClockDayStatus | null;
 }

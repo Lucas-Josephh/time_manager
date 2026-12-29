@@ -115,7 +115,12 @@
     "failed": "Échec du pointage",
     "errors": {
       "work_schedule_required": "Aucun planning ne vous est affecté. Contactez votre responsable.",
-      "work_session_already_open": "Vous avez déjà pointé votre arrivée. Rechargez la page."
+      "work_session_already_open": "Vous avez déjà pointé votre arrivée. Rechargez la page.",
+      "work_session_cancelled": "Cette session a été annulée, car le départ n'a pas été pointé à temps."
+    },
+    "forgotten": {
+      "title": "Départ oublié",
+      "message": "Vous n'avez pas pointé votre départ le {day}. La session commencée à {time} n'est pas comptée."
     }
   },
   "TimesheetPage": {
@@ -138,7 +143,8 @@
     },
     "status": {
       "completed": "Complet",
-      "missing": "Pointage manquant"
+      "missing": "Pointage manquant",
+      "review": "À vérifier"
     }
   },
   "DashboardPage": {

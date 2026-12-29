@@ -4,11 +4,13 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ValidationException } from '../../common/validation/validation.exception';
+import { ConfigService } from '@nestjs/config';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ScheduleAssignmentService } from '../../schedule/services/assignment/schedule-assignment.service';
+import { readClockLimits, type ClockLimits } from '../clock-limits';
 import { summarizeDay } from '../clock-summary';
-import { addDays } from '../local-time';
+import { addDays, toInstant, toLocalDate } from '../local-time';
 
 const sessionFields = {
   id: true,
@@ -21,14 +23,27 @@ const MAX_SUMMARY_DAYS = 31;
 
 @Injectable()
 export class ClockService {
+  private readonly limits: ClockLimits;
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly assignmentService: ScheduleAssignmentService,
-  ) {}
+    config: ConfigService,
+  ) {
+    this.limits = readClockLimits(config);
+  }
 
+  /** The open or last ended session, and the last one when it was cancelled. */
   async current(userId: string) {
-    const session = await this.prisma.workSession.findFirst({
+    await this.cancelForgotten(userId, new Date());
+
+    const latest = await this.prisma.workSession.findFirst({
       where: { userId },
+      orderBy: [{ startedAt: 'desc' }, { id: 'desc' }],
+      select: { ...sessionFields, cancelledAt: true },
+    });
+    const session = await this.prisma.workSession.findFirst({
+      where: { userId, cancelledAt: null },
       orderBy: [
         { endedAt: { sort: 'desc', nulls: 'first' } },
         { startedAt: 'desc' },
@@ -36,7 +51,7 @@ export class ClockService {
       ],
       select: sessionFields,
     });
-    return { session };
+    return { session, cancelledSession: latest?.cancelledAt ? latest : null };
   }
 
   /** One summary per calendar day, `from` and `to` (YYYY-MM-DD) included. */
@@ -80,7 +95,9 @@ export class ClockService {
     const now = new Date();
     const days = [];
     for (let date = from; date <= to; date = addDays(date, 1)) {
-      days.push(summarizeDay(date, sessions, assignments, now));
+      days.push(
+        summarizeDay(date, sessions, assignments, now, this.limits.maxDailyMs),
+      );
     }
     return { days };
   }
@@ -96,6 +113,8 @@ export class ClockService {
     if (!assignment) {
       throw new ConflictException('work_schedule_required');
     }
+
+    await this.cancelForgotten(userId, startedAt);
 
     try {
       const session = await this.prisma.workSession.create({
@@ -115,20 +134,62 @@ export class ClockService {
   }
 
   async stop(userId: string, id: string) {
+    const endedAt = new Date();
+    await this.cancelForgotten(userId, endedAt);
     await this.prisma.workSession.updateMany({
-      where: { id, userId, endedAt: null },
-      data: { endedAt: new Date() },
+      where: { id, userId, endedAt: null, cancelledAt: null },
+      data: { endedAt },
     });
 
     const session = await this.prisma.workSession.findUnique({
       where: { id, userId },
-      select: sessionFields,
+      select: { ...sessionFields, cancelledAt: true },
     });
 
     if (!session) {
       throw new NotFoundException('work_session_not_found');
     }
+    if (session.cancelledAt) {
+      throw new ConflictException('work_session_cancelled');
+    }
 
     return { session };
+  }
+
+  /**
+   * Cancel the open session of a user whose clock-out was forgotten: it is still
+   * open long after the first arrival of the day it started on.
+   */
+  private async cancelForgotten(userId: string, now: Date) {
+    const open = await this.prisma.workSession.findFirst({
+      where: { userId, endedAt: null, cancelledAt: null },
+      select: {
+        id: true,
+        startedAt: true,
+        workSchedule: { select: { timezone: true } },
+      },
+    });
+    if (!open) return;
+
+    const { timezone } = open.workSchedule;
+    const day = toLocalDate(open.startedAt, timezone);
+    const first = await this.prisma.workSession.findFirst({
+      where: {
+        userId,
+        startedAt: {
+          gte: toInstant(day, '00:00', timezone),
+          lte: open.startedAt,
+        },
+      },
+      orderBy: { startedAt: 'asc' },
+      select: { startedAt: true },
+    });
+    const arrival = first?.startedAt ?? open.startedAt;
+    if (now.getTime() - arrival.getTime() <= this.limits.maxDaySpanMs) return;
+
+    await this.prisma.workSession.updateMany({
+      where: { id: open.id, endedAt: null, cancelledAt: null },
+      data: { cancelledAt: now },
+    });
   }
 }

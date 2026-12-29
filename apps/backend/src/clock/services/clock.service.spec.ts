@@ -25,6 +25,7 @@ describe('ClockService', () => {
     workSession: {
       create: jest.fn(),
       findFirst: jest.fn(),
+      findMany: jest.fn(),
       findUnique: jest.fn(),
       updateMany: jest.fn(),
     },
@@ -194,6 +195,21 @@ describe('ClockService', () => {
     expect(prisma.workSession.findUnique).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { id: 'session', userId: 'other' },
+      }),
+    );
+  });
+
+  it('lists the sessions of the user that started in the period', async () => {
+    const from = new Date('2026-11-22T00:00:00Z');
+    const to = new Date('2026-11-23T00:00:00Z');
+    prisma.workSession.findMany.mockResolvedValue([closedSession]);
+
+    await expect(service.sessions('employee', from, to)).resolves.toEqual({
+      sessions: [closedSession],
+    });
+    expect(prisma.workSession.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { userId: 'employee', startedAt: { gte: from, lt: to } },
       }),
     );
   });

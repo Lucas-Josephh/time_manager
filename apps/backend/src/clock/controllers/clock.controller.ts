@@ -7,16 +7,22 @@ import {
   ParseUUIDPipe,
   Post,
   Put,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
 import { AuthGuard } from '../../auth/guards/auth.guard';
 import type { AuthRequest } from '../../auth/auth.types';
 import { ApiResult } from '../../common/decorator/api-result.decorator';
-import { ClockResponseDto } from '../dto/clock-response.dto';
+import {
+  ClockResponseDto,
+  ClockSessionsResponseDto,
+  QueryClockSessionsDto,
+} from '../dto/clock-response.dto';
 import {
   ApiClockController,
   ApiClockCurrent,
+  ApiClockSessions,
   ApiClockStart,
   ApiClockStop,
 } from '../clock.swagger';
@@ -34,6 +40,17 @@ export class ClockController {
   @ApiResult({ type: ClockResponseDto, status: HttpStatus.OK })
   current(@Req() request: AuthRequest) {
     return this.clockService.current(request.session!.user.id);
+  }
+
+  @Get('sessions')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiClockSessions()
+  @ApiResult({ type: ClockSessionsResponseDto, status: HttpStatus.OK })
+  sessions(
+    @Query() { from, to }: QueryClockSessionsDto,
+    @Req() request: AuthRequest,
+  ) {
+    return this.clockService.sessions(request.session!.user.id, from, to);
   }
 
   @Post('sessions')

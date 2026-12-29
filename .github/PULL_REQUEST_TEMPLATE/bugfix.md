@@ -1,30 +1,30 @@
-## Problème rencontré
+## Problem
 
-<!-- Décrire le bug, son impact et les utilisateurs concernés. -->
+<!-- Describe the bug, its impact, and who is affected. -->
 
-## Ticket associé
+## Related issue
 
-<!-- Indiquer le numéro de l'issue ou le lien vers la tâche. -->
+<!-- Add the issue number or a link to the task. -->
 
-## Étapes de reproduction
+## Steps to reproduce
 
-1. <!-- Première étape de reproduction -->
+1. <!-- First step to reproduce the bug -->
 
-## Comportement attendu
+## Expected behavior
 
-<!-- Décrire le résultat attendu. -->
+<!-- Describe the expected result. -->
 
-## Correction apportée
+## Fix
 
-<!-- Expliquer la cause du problème et la modification proposée. -->
+<!-- Explain what caused the bug and how this change fixes it. -->
 
 ## Validation
 
-<!-- Indiquer les tests de régression, les vérifications manuelles et leurs résultats. -->
+<!-- List the regression tests and manual checks you ran and their results. -->
 
 ## Checklist
 
-- [ ] La PR cible `dev`.
-- [ ] Le scénario de reproduction a été vérifié après correction.
-- [ ] Les tests pertinents ont réussi.
-- [ ] Un test de régression a été ajouté ou adapté, si nécessaire.
+- [ ] This pull request targets `dev`.
+- [ ] I reran the reproduction steps after applying the fix.
+- [ ] Relevant tests passed.
+- [ ] I added or updated a regression test as needed.

@@ -1,6 +1,6 @@
 # Modifier et vérifier le projet
 
-Pour modifier une règle, partir du cas d’usage concerné, suivre le service qui l’applique, puis rejouer les critères d’acceptation. Le parcours de pointage ci-dessous donne un exemple complet.
+Pour modifier une règle, partir du use case concerné, suivre le service qui l’applique, puis rejouer les critères d’acceptation. Le parcours de pointage ci-dessous donne un exemple complet.
 
 ## Ouvrir une pull request
 
@@ -24,7 +24,7 @@ Renseigner les résultats réellement observés et signaler les vérifications n
 2. Repérer l’opération dans Swagger sur l’API démarrée. Le contrôleur dans `apps/backend/src/clock/controllers/` reçoit la requête. Le service dans `apps/backend/src/clock/services/` applique la règle.
 3. Déterminer ce qui relève du service et ce qui doit rester garanti par PostgreSQL. Pour l’ouverture, la règle de choix de l’horaire relève du service et l’unicité d’une session ouverte relève de l’index en base. [Schéma de données](donnees.md)
 4. Rejouer les tests ciblés. Vérifier également l’accès avec un compte de démonstration et le refus attendu. Si le contrat HTTP change, mettre à jour les décorateurs Swagger du contrôleur et les tests associés.
-5. Mettre à jour le cas d’usage si le comportement attendu évolue.
+5. Mettre à jour le use case si le comportement attendu évolue.
 
 ## Où intervenir
 
@@ -65,7 +65,7 @@ La couverture indique quelles instructions, lignes ou branches ont été exercé
 
 ## Vérifier l’interface
 
-Sur un parcours modifié, vérifier le résultat visible et la console du navigateur. Sur la connexion, les champs sont associés à leurs libellés et les boutons partagés définissent un style de sélection clavier. Vérifier ces deux points dans le navigateur : cliquer sur un libellé pour atteindre son champ, puis parcourir tout le formulaire avec Tab et Maj+Tab en contrôlant l’indicateur de sélection. Consigner ce qui a été réellement observé.
+Sur un parcours modifié, vérifier le résultat visible et la console du navigateur. Sur la connexion, les champs sont associés à leurs libellés et les boutons partagés définissent un style de focus au clavier. Vérifier ces deux points dans le navigateur : cliquer sur un libellé pour atteindre son champ, puis parcourir tout le formulaire avec Tab et Maj+Tab en contrôlant l’indicateur de focus. Consigner ce qui a été réellement observé.
 
 ## Modifier la documentation
 

@@ -20,7 +20,8 @@
     "signOut": "Sign out",
     "unexpectedError": "An error occurred.",
     "or": "Or",
-    "duration": "{hours}h {minutes}m"
+    "duration": "{hours}h {minutes}m",
+    "comingSoon": "This page is coming soon."
   },
   "Navigation": {
     "menu": "Menu",
@@ -32,7 +33,12 @@
     "employees": "Employees",
     "requests": "Requests",
     "reports": "Reports",
-    "settings": "Settings"
+    "settings": "Settings",
+    "open": "Open navigation",
+    "profile": "My profile",
+    "tagline": "Workforce",
+    "workspace": "Workspace",
+    "role": "Frontend Developer"
   },
   "HomePage": {
     "header": "Header",
@@ -133,6 +139,35 @@
     "status": {
       "completed": "Completed",
       "missing": "Missing entry"
+    }
+  },
+  "DashboardPage": {
+    "greeting": "Hello, {firstName}",
+    "createUser": "Create user",
+    "schedule": {
+      "title": "Today's schedule",
+      "clockIn": "Clock in",
+      "lunch": "Lunch break",
+      "backToWork": "Back to work",
+      "clockOut": "Expected clock out",
+      "team": "Engineering Team · Office",
+      "lunchDuration": "{minutes} minutes",
+      "target": "{duration} target"
+    },
+    "cards": {
+      "hoursWorked": "Hours worked this week",
+      "vsLastWeek": "{change} vs last week",
+      "stillToLog": "{duration} still to log",
+      "days": "{count, plural, one {# day} other {# days}}",
+      "daysUsed": "{count, plural, one {# day used} other {# days used}} this year"
+    },
+    "weeklyActivity": {
+      "title": "Weekly activity",
+      "subtitle": "Expected vs. worked hours"
+    },
+    "recentActivity": {
+      "title": "Recent activity",
+      "subtitle": "Latest clock events"
     }
   }
 }

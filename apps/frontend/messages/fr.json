@@ -20,7 +20,8 @@
     "signOut": "Se déconnecter",
     "unexpectedError": "Une erreur est survenue.",
     "or": "Ou",
-    "duration": "{hours} h {minutes}"
+    "duration": "{hours} h {minutes}",
+    "comingSoon": "Cette page arrive bientôt."
   },
   "Navigation": {
     "menu": "Menu",
@@ -32,7 +33,12 @@
     "employees": "Employés",
     "requests": "Demandes",
     "reports": "Rapports",
-    "settings": "Paramètres"
+    "settings": "Paramètres",
+    "open": "Ouvrir le menu",
+    "profile": "Mon profil",
+    "tagline": "Gestion du temps",
+    "workspace": "Espace de travail",
+    "role": "Développement frontend"
   },
   "HomePage": {
     "header": "En-tête",
@@ -133,6 +139,35 @@
     "status": {
       "completed": "Complet",
       "missing": "Pointage manquant"
+    }
+  },
+  "DashboardPage": {
+    "greeting": "Bonjour {firstName}",
+    "createUser": "Créer un utilisateur",
+    "schedule": {
+      "title": "Planning du jour",
+      "clockIn": "Arrivée",
+      "lunch": "Pause déjeuner",
+      "backToWork": "Reprise du travail",
+      "clockOut": "Départ prévu",
+      "team": "Équipe technique · Bureau",
+      "lunchDuration": "{minutes} minutes",
+      "target": "Objectif : {duration}"
+    },
+    "cards": {
+      "hoursWorked": "Heures travaillées cette semaine",
+      "vsLastWeek": "{change} par rapport à la semaine dernière",
+      "stillToLog": "{duration} restant à pointer",
+      "days": "{count, plural, one {# jour} other {# jours}}",
+      "daysUsed": "{count, plural, one {# jour utilisé} other {# jours utilisés}} cette année"
+    },
+    "weeklyActivity": {
+      "title": "Activité de la semaine",
+      "subtitle": "Heures prévues et travaillées"
+    },
+    "recentActivity": {
+      "title": "Activité récente",
+      "subtitle": "Derniers pointages"
     }
   }
 }

@@ -1,3 +1,6 @@
+import { useTranslations } from 'next-intl';
+
 export default function Employees() {
-  return <div>Employees content</div>;
+  const t = useTranslations('Common');
+  return <div>{t('comingSoon')}</div>;
 }

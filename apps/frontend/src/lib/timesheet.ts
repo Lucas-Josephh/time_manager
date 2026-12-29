@@ -58,6 +58,12 @@ export const formatTime = (time: string | Date, locale: string) =>
     minute: '2-digit',
   });
 
+/** Full date, capitalised: "Mardi 29 décembre 2026". */
+export function formatFullDate(day: Date, locale: string) {
+  const label = day.toLocaleDateString(locale, { dateStyle: 'full' });
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
 /** Hours and two-digit minutes of a duration. */
 export const splitMinutes = (total: number) => ({
   hours: String(Math.floor(total / 60)),

@@ -17,12 +17,12 @@ export default function DashboardHeader() {
   const tabItems = Object.values(tabs);
   const menuItems: MenuProps['items'] = [
     {
-      label: 'My profile',
+      label: navigation('profile'),
       key: '0',
       icon: <User />,
     },
     {
-      label: 'Settings',
+      label: navigation('settings'),
       key: '1',
       icon: <Settings />,
     },
@@ -30,7 +30,7 @@ export default function DashboardHeader() {
       type: 'divider',
     },
     {
-      label: 'Sign out',
+      label: common('signOut'),
       key: '2',
       icon: <LogOut />,
       danger: true,
@@ -52,7 +52,7 @@ export default function DashboardHeader() {
           variant="secondary"
           icon={Menu}
           onClick={() => setMenuOpen(true)}
-          aria-label="Open navigation"
+          aria-label={navigation('open')}
           aria-expanded={menuOpen}
         ></Button>
         <div className="dashboard-header-nav">
@@ -71,7 +71,7 @@ export default function DashboardHeader() {
             <div className="dashboard-header-actions-info">
               <p>Yarelly Berger</p>
               <p className="dashboard-header-actions-info__role">
-                Frontend Developer
+                {navigation('role')}
               </p>
             </div>
 

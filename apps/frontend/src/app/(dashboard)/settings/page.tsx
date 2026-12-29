@@ -1,3 +1,6 @@
+import { useTranslations } from 'next-intl';
+
 export default function Settings() {
-  return <div>Settings content</div>;
+  const t = useTranslations('Common');
+  return <div>{t('comingSoon')}</div>;
 }

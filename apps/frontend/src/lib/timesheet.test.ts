@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   formatDay,
+  formatFullDate,
   formatWeek,
   shiftWeeks,
   splitMinutes,
@@ -45,6 +46,11 @@ describe('labels', () => {
       weekday: 'Tue',
       date: 'Dec 29',
     });
+  });
+
+  it('capitalise the full date', () => {
+    expect(formatFullDate(today, 'fr')).toBe('Jeudi 31 décembre 2026');
+    expect(formatFullDate(today, 'en')).toBe('Thursday, December 31, 2026');
   });
 
   it('split a duration into hours and minutes', () => {

@@ -19,7 +19,9 @@
     "signIn": "Se connecter",
     "signOut": "Se déconnecter",
     "unexpectedError": "Une erreur est survenue.",
-    "or": "Ou"
+    "or": "Ou",
+    "duration": "{hours} h {minutes}",
+    "comingSoon": "Cette page arrive bientôt."
   },
   "Navigation": {
     "menu": "Menu",
@@ -31,7 +33,12 @@
     "employees": "Employés",
     "requests": "Demandes",
     "reports": "Rapports",
-    "settings": "Paramètres"
+    "settings": "Paramètres",
+    "open": "Ouvrir le menu",
+    "profile": "Mon profil",
+    "tagline": "Gestion du temps",
+    "workspace": "Espace de travail",
+    "role": "Développement frontend"
   },
   "HomePage": {
     "header": "En-tête",
@@ -93,5 +100,80 @@
     },
     "signInWithMicrosoft": "Continuer avec Microsoft 365",
     "sessionCheckFailed": "Impossible de vérifier la session."
+  },
+  "ClockCard": {
+    "clockedIn": "Vous êtes actuellement en service",
+    "clockedOut": "Vous n'êtes pas en service",
+    "office": "Bureau",
+    "currentSession": "Session en cours",
+    "lastSession": "Dernière session",
+    "clockedOutAt": "Départ pointé à",
+    "totalToday": "Total du jour",
+    "clockIn": "Pointer l'arrivée",
+    "clockOut": "Pointer le départ",
+    "viewTimesheet": "Voir ma feuille de temps",
+    "failed": "Échec du pointage",
+    "errors": {
+      "work_schedule_required": "Aucun planning ne vous est affecté. Contactez votre responsable.",
+      "work_session_already_open": "Vous avez déjà pointé votre arrivée. Rechargez la page.",
+      "work_session_cancelled": "Cette session a été annulée, car le départ n'a pas été pointé à temps."
+    },
+    "forgotten": {
+      "title": "Départ oublié",
+      "message": "Vous n'avez pas pointé votre départ le {day}. La session commencée à {time} n'est pas comptée."
+    }
+  },
+  "TimesheetPage": {
+    "title": "Ma feuille de temps",
+    "workingWeek": "semaine de travail",
+    "previousWeek": "Semaine précédente",
+    "nextWeek": "Semaine suivante",
+    "entries": {
+      "title": "Journées",
+      "subtitle": "Cliquez sur un jour pour voir le détail ou demander une correction."
+    },
+    "columns": {
+      "date": "Date",
+      "clockIn": "Arrivée",
+      "lunchStart": "Début de pause",
+      "lunchEnd": "Fin de pause",
+      "clockOut": "Départ",
+      "worked": "Temps travaillé",
+      "status": "Statut"
+    },
+    "status": {
+      "completed": "Complet",
+      "missing": "Pointage manquant",
+      "review": "À vérifier"
+    }
+  },
+  "DashboardPage": {
+    "greeting": "Bonjour {firstName}",
+    "createUser": "Créer un utilisateur",
+    "schedule": {
+      "title": "Planning du jour",
+      "clockIn": "Arrivée",
+      "lunch": "Pause déjeuner",
+      "backToWork": "Reprise du travail",
+      "clockOut": "Départ prévu",
+      "team": "Équipe technique · Bureau",
+      "lunchDuration": "{minutes} minutes",
+      "target": "Objectif : {duration}"
+    },
+    "cards": {
+      "hoursWorked": "Heures travaillées cette semaine",
+      "vsLastWeek": "{change} par rapport à la semaine dernière",
+      "stillToLog": "{duration} restant à pointer",
+      "days": "{count, plural, one {# jour} other {# jours}}",
+      "daysUsed": "{count, plural, one {# jour utilisé} other {# jours utilisés}} cette année"
+    },
+    "weeklyActivity": {
+      "title": "Activité de la semaine",
+      "subtitle": "Heures prévues et travaillées"
+    },
+    "recentActivity": {
+      "title": "Activité récente",
+      "subtitle": "Derniers pointages"
+    }
   }
 }

@@ -1,3 +1,6 @@
-export default function Reports() {
-  return <div>Reports content</div>;
+import { useTranslations } from 'next-intl';
+
+export default function Teams() {
+  const t = useTranslations('Common');
+  return <div>{t('comingSoon')}</div>;
 }

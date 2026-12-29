@@ -1,5 +1,4 @@
 import { createHash } from 'node:crypto';
-import { startOfDay } from '../../src/clock/work-day';
 import { SCHEDULE_DAYS } from '../../src/schedule/schedule-week';
 import { buildDemoCompany } from './company';
 import {
@@ -179,19 +178,6 @@ export function buildDemoScenario(now: Date) {
       startedAt: new Date(now.getTime() - 45 * 60_000),
     }),
   );
-
-  // Sessions were created in chronological order for each person and day.
-  const workedToday = new Map<string, number>();
-  for (const session of sessions) {
-    const day = `${session.userId}|${parisCalendar.format(session.startedAt)}`;
-    const end = session.endedAt ?? session.startedAt;
-    const worked =
-      (workedToday.get(day) ?? 0) + end.getTime() - session.startedAt.getTime();
-    workedToday.set(day, worked);
-    session.globalInDay = new Date(
-      startOfDay(session.startedAt, timezone).getTime() + worked,
-    );
-  }
 
   return {
     company,

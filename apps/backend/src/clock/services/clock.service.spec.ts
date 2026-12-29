@@ -1,3 +1,4 @@
+import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -7,18 +8,7 @@ import { ClockService } from './clock.service';
 describe('ClockService', () => {
   const startedAt = new Date('2026-11-22T08:00:00Z');
   const endedAt = new Date('2026-11-22T12:00:00Z');
-  // Midnight of 2026-11-22 in Paris.
-  const dayStart = new Date('2026-11-21T23:00:00Z');
-  const assignment = {
-    workScheduleId: 'schedule',
-    workSchedule: { timezone: 'Europe/Paris' },
-  };
-  const openSession = {
-    id: 'session',
-    startedAt,
-    endedAt: null,
-    globalInDay: dayStart,
-  };
+  const openSession = { id: 'session', startedAt, endedAt: null };
   const closedSession = { ...openSession, endedAt };
   const assignmentService = { current: jest.fn() };
   const prisma = {
@@ -29,6 +19,7 @@ describe('ClockService', () => {
       findUnique: jest.fn(),
       updateMany: jest.fn(),
     },
+    userWorkScheduleAssignment: { findMany: jest.fn() },
   };
   let service: ClockService;
 
@@ -39,6 +30,7 @@ describe('ClockService', () => {
         ClockService,
         { provide: PrismaService, useValue: prisma },
         { provide: ScheduleAssignmentService, useValue: assignmentService },
+        { provide: ConfigService, useValue: { get: () => undefined } },
       ],
     }).compile();
     service = module.get(ClockService);
@@ -47,8 +39,20 @@ describe('ClockService', () => {
 
   afterEach(() => jest.useRealTimers());
 
+  /** What the search for a forgotten clock-out finds: the open session, then the first of its day. */
+  const mockOpenSession = (start: Date, firstOfDay = start) =>
+    prisma.workSession.findFirst
+      .mockResolvedValueOnce({
+        id: 'open',
+        startedAt: start,
+        workSchedule: { timezone: 'Europe/Paris' },
+      })
+      .mockResolvedValueOnce({ startedAt: firstOfDay });
+
   it('opens a session against the latest assignment effective at the server time', async () => {
-    assignmentService.current.mockResolvedValue({ assignment });
+    assignmentService.current.mockResolvedValue({
+      assignment: { workScheduleId: 'schedule' },
+    });
     prisma.workSession.create.mockResolvedValue(openSession);
 
     await expect(service.start('employee')).resolves.toEqual({
@@ -61,43 +65,7 @@ describe('ClockService', () => {
     );
     expect(prisma.workSession.create).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: {
-          userId: 'employee',
-          workScheduleId: 'schedule',
-          startedAt,
-          globalInDay: dayStart,
-        },
-      }),
-    );
-  });
-
-  it('continues the day total of an earlier session of the same day', async () => {
-    const total = new Date('2026-11-22T02:30:00Z');
-    assignmentService.current.mockResolvedValue({ assignment });
-    prisma.workSession.findFirst.mockResolvedValue({ globalInDay: total });
-    prisma.workSession.create.mockResolvedValue(openSession);
-
-    await service.start('employee');
-
-    expect(prisma.workSession.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({ globalInDay: total }),
-      }),
-    );
-  });
-
-  it('restarts the day total at midnight when the last session is from another day', async () => {
-    assignmentService.current.mockResolvedValue({ assignment });
-    prisma.workSession.findFirst.mockResolvedValue({
-      globalInDay: new Date('2026-11-20T23:00:00Z'),
-    });
-    prisma.workSession.create.mockResolvedValue(openSession);
-
-    await service.start('employee');
-
-    expect(prisma.workSession.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({ globalInDay: dayStart }),
+        data: { userId: 'employee', workScheduleId: 'schedule', startedAt },
       }),
     );
   });
@@ -112,7 +80,9 @@ describe('ClockService', () => {
   });
 
   it('reports a concurrent clock-in rejected by the unique index as a conflict', async () => {
-    assignmentService.current.mockResolvedValue({ assignment });
+    assignmentService.current.mockResolvedValue({
+      assignment: { workScheduleId: 'schedule' },
+    });
     prisma.workSession.create.mockRejectedValue(
       new Prisma.PrismaClientKnownRequestError('Duplicate', {
         clientVersion: 'test',
@@ -126,14 +96,16 @@ describe('ClockService', () => {
   });
 
   it('scopes the lookup to the employee and prioritizes an open session', async () => {
+    mockOpenSession(startedAt);
     prisma.workSession.findFirst.mockResolvedValue(openSession);
 
     await expect(service.current('employee')).resolves.toEqual({
       session: openSession,
+      cancelledSession: null,
     });
     expect(prisma.workSession.findFirst).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { userId: 'employee' },
+        where: { userId: 'employee', cancelledAt: null },
         orderBy: expect.arrayContaining([
           { endedAt: { sort: 'desc', nulls: 'first' } },
         ]),
@@ -141,13 +113,10 @@ describe('ClockService', () => {
     );
   });
 
-  it('closes a session using the current server time and adds its duration to the day total', async () => {
-    const lateDeparture = new Date('2026-11-23T01:00:00Z');
+  it('closes a session using the current server time', async () => {
+    const lateDeparture = new Date('2026-11-22T21:00:00Z');
+    mockOpenSession(startedAt);
     jest.setSystemTime(lateDeparture);
-    prisma.workSession.findFirst.mockResolvedValue({
-      startedAt,
-      globalInDay: dayStart,
-    });
     prisma.workSession.updateMany.mockResolvedValue({ count: 1 });
     prisma.workSession.findUnique.mockResolvedValue({
       ...openSession,
@@ -157,41 +126,53 @@ describe('ClockService', () => {
     await expect(service.stop('employee', 'session')).resolves.toEqual({
       session: { ...openSession, endedAt: lateDeparture },
     });
-    // 17 hours worked since the clock-in at 08:00 UTC.
     expect(prisma.workSession.updateMany).toHaveBeenCalledWith({
-      where: { id: 'session', userId: 'employee', endedAt: null },
-      data: {
-        endedAt: lateDeparture,
-        globalInDay: new Date(dayStart.getTime() + 17 * 3_600_000),
+      where: {
+        id: 'session',
+        userId: 'employee',
+        endedAt: null,
+        cancelledAt: null,
       },
+      data: { endedAt: lateDeparture },
     });
   });
 
   it('preserves the original end time on a retried departure', async () => {
     jest.setSystemTime(new Date('2026-11-23T08:00:00Z'));
-    prisma.workSession.findFirst.mockResolvedValue(null);
+    prisma.workSession.updateMany.mockResolvedValue({ count: 0 });
     prisma.workSession.findUnique.mockResolvedValue(closedSession);
 
     await expect(service.stop('employee', 'session')).resolves.toEqual({
       session: closedSession,
     });
-    // The session is already closed: neither the end time nor the total change.
-    expect(prisma.workSession.updateMany).not.toHaveBeenCalled();
+    expect(prisma.workSession.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: 'session',
+        userId: 'employee',
+        endedAt: null,
+        cancelledAt: null,
+      },
+      data: { endedAt: new Date('2026-11-23T08:00:00Z') },
+    });
   });
 
   it('cannot close or read another employee’s session', async () => {
-    prisma.workSession.findFirst.mockResolvedValue(null);
+    prisma.workSession.updateMany.mockResolvedValue({ count: 0 });
     prisma.workSession.findUnique.mockResolvedValue(null);
 
     await expect(service.stop('other', 'session')).rejects.toThrow(
       'work_session_not_found',
     );
-    expect(prisma.workSession.findFirst).toHaveBeenCalledWith(
+    expect(prisma.workSession.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { id: 'session', userId: 'other', endedAt: null },
+        where: {
+          id: 'session',
+          userId: 'other',
+          endedAt: null,
+          cancelledAt: null,
+        },
       }),
     );
-    expect(prisma.workSession.updateMany).not.toHaveBeenCalled();
     expect(prisma.workSession.findUnique).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { id: 'session', userId: 'other' },
@@ -199,18 +180,108 @@ describe('ClockService', () => {
     );
   });
 
-  it('lists the sessions of the user that started in the period', async () => {
-    const from = new Date('2026-11-22T00:00:00Z');
-    const to = new Date('2026-11-23T00:00:00Z');
-    prisma.workSession.findMany.mockResolvedValue([closedSession]);
+  describe('when the clock-out was forgotten', () => {
+    const cancelled = { ...openSession, cancelledAt: new Date() };
+    const expectCancelled = (at: Date) =>
+      expect(prisma.workSession.updateMany).toHaveBeenCalledWith({
+        where: { id: 'open', endedAt: null, cancelledAt: null },
+        data: { cancelledAt: at },
+      });
 
-    await expect(service.sessions('employee', from, to)).resolves.toEqual({
-      sessions: [closedSession],
+    it('counts 13 hours from the first arrival of the day', async () => {
+      // The session itself has only been open for 8 hours.
+      const firstOfDay = new Date('2026-11-22T03:00:00Z');
+      const limit = new Date('2026-11-22T16:00:00Z');
+
+      jest.setSystemTime(limit);
+      mockOpenSession(startedAt, firstOfDay);
+      await service.current('employee');
+      expect(prisma.workSession.updateMany).not.toHaveBeenCalled();
+
+      const after = new Date(limit.getTime() + 1);
+      jest.setSystemTime(after);
+      mockOpenSession(startedAt, firstOfDay);
+      await service.current('employee');
+      expectCancelled(after);
     });
-    expect(prisma.workSession.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: { userId: 'employee', startedAt: { gte: from, lt: to } },
-      }),
+
+    it('reports the cancelled session until the next clock-in', async () => {
+      prisma.workSession.findFirst
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce(cancelled)
+        .mockResolvedValueOnce(closedSession);
+
+      await expect(service.current('employee')).resolves.toEqual({
+        session: closedSession,
+        cancelledSession: cancelled,
+      });
+    });
+
+    it('cancels it before opening a new session', async () => {
+      const nextMorning = new Date('2026-11-23T08:00:00Z');
+      jest.setSystemTime(nextMorning);
+      assignmentService.current.mockResolvedValue({
+        assignment: { workScheduleId: 'schedule' },
+      });
+      mockOpenSession(startedAt);
+      prisma.workSession.create.mockResolvedValue(openSession);
+
+      await service.start('employee');
+
+      expectCancelled(nextMorning);
+      expect(
+        prisma.workSession.updateMany.mock.invocationCallOrder[0],
+      ).toBeLessThan(prisma.workSession.create.mock.invocationCallOrder[0]);
+    });
+
+    it('refuses a late departure', async () => {
+      prisma.workSession.findUnique.mockResolvedValue(cancelled);
+
+      await expect(service.stop('employee', 'session')).rejects.toThrow(
+        'work_session_cancelled',
+      );
+    });
+  });
+
+  it('summarizes every day of the period from the sessions of the user', async () => {
+    prisma.workSession.findMany.mockResolvedValue([closedSession]);
+    prisma.userWorkScheduleAssignment.findMany.mockResolvedValue([]);
+
+    const { days } = await service.summary(
+      'employee',
+      '2026-11-21',
+      '2026-11-23',
     );
+
+    expect(days.map(({ date }) => date)).toEqual([
+      '2026-11-21',
+      '2026-11-22',
+      '2026-11-23',
+    ]);
+    expect(days[1]).toMatchObject({
+      clockIn: startedAt,
+      clockOut: endedAt,
+      workedMinutes: 240,
+    });
+    for (const { findMany } of [
+      prisma.workSession,
+      prisma.userWorkScheduleAssignment,
+    ]) {
+      expect(findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({ userId: 'employee' }),
+        }),
+      );
+    }
+  });
+
+  it.each([
+    ['ends before it starts', '2026-11-22', '2026-11-21'],
+    ['exceeds 31 days', '2026-11-01', '2026-12-02'],
+  ])('rejects a period that %s', async (_case, from, to) => {
+    await expect(service.summary('employee', from, to)).rejects.toThrow(
+      'validation_failed',
+    );
+    expect(prisma.workSession.findMany).not.toHaveBeenCalled();
   });
 });

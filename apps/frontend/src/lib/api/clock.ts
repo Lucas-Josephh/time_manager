@@ -5,22 +5,37 @@ export type ClockSession = {
   id: string;
   startedAt: string;
   endedAt: string | null;
-  /** Midnight of the day plus the time worked so far that day. */
-  globalInDay: string;
 };
 
 export type ClockState = { session: ClockSession | null };
 
-/** Sessions started in [from, to), oldest first. */
-export type ClockSessions = { sessions: ClockSession[] };
+/** `cancelledSession` is the last session when its clock-out was forgotten. */
+export type CurrentClockState = ClockState & {
+  cancelledSession: ClockSession | null;
+};
+
+/** A calendar day (YYYY-MM-DD), computed by the server from its sessions. */
+export type ClockDay = {
+  date: string;
+  clockIn: string | null;
+  lunchStart: string | null;
+  lunchEnd: string | null;
+  clockOut: string | null;
+  workedMinutes: number;
+  /**
+   * "review" above the daily limit. Null until the day ends, and for a day off
+   * left unworked.
+   */
+  status: 'completed' | 'missing' | 'review' | null;
+};
+
+export type ClockSummary = { days: ClockDay[] };
 
 export const clockApi = {
-  current: () => request<ClockState>({ url: '/clock' }),
-  sessions: (from: Date, to: Date) =>
-    request<ClockSessions>({
-      url: '/clock/sessions',
-      params: { from: from.toISOString(), to: to.toISOString() },
-    }),
+  current: () => request<CurrentClockState>({ url: '/clock' }),
+  /** One entry per day, both dates (YYYY-MM-DD) included. */
+  summary: (from: string, to: string) =>
+    request<ClockSummary>({ url: '/clock/summary', params: { from, to } }),
   start: () => request<ClockState>({ method: 'post', url: '/clock/sessions' }),
   stop: (sessionId: string) =>
     request<ClockState>({

@@ -72,7 +72,7 @@ export default function Navbar() {
 
       if (error) {
         notify('error', {
-          title: login('errors.signOutfailed'),
+          title: login('errors.signOutFailed'),
           description: error.message ?? login('errors.signOutFailed'),
         });
         return;
@@ -82,7 +82,7 @@ export default function Navbar() {
       router.refresh();
     } catch {
       notify('error', {
-        title: login('errors.signOutfailed'),
+        title: login('errors.signOutFailed'),
         description: login('errors.serverUnavailable'),
       });
     } finally {
@@ -102,12 +102,12 @@ export default function Navbar() {
           />
           <div>
             <h3>{common('appName')}</h3>
-            <p className="text-uppercase">Workforce</p>
+            <p className="text-uppercase">{navigation('tagline')}</p>
           </div>
         </Link>
         <div className="extranet-navbar-container">
           <div className="extranet-navbar-container__upper text-uppercase">
-            Workspace
+            {navigation('workspace')}
           </div>
           <ul>
             {navItems.map((value, index) => {
@@ -181,7 +181,7 @@ export default function Navbar() {
                   Yarelly Berger
                 </p>
                 <p className="extranet-navbar-footer-logout-container__role">
-                  Frontend Developer
+                  {navigation('role')}
                 </p>
               </div>
               <Button

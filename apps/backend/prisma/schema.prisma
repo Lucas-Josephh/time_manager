@@ -171,9 +171,6 @@ model User {
   // A user can be assigned to a multiple work schedules
   workScheduleAssignments UserWorkScheduleAssignment[]
 
-  // A user can have multiple daily entries (one per day)
-  dailyEntries DailyEntries[]
-
   @@unique([email])
   @@index([organizationId])
   @@index([teamId])
@@ -185,7 +182,8 @@ model WorkSession {
   userId      String
   startedAt   DateTime
   endedAt     DateTime?
-  globalInDay DateTime  @default(now())
+  // Set when the clock-out was forgotten: the session is kept but not counted
+  cancelledAt DateTime?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
@@ -194,7 +192,7 @@ model WorkSession {
 
   user User @relation(fields: [userId], references: [id], onDelete: Restrict)
 
-  @@unique([userId], map: "work_session_one_open_per_user_idx", where: { endedAt: null })
+  @@unique([userId], map: "work_session_one_open_per_user_idx", where: { endedAt: null, cancelledAt: null })
   @@index([userId, startedAt])
   @@map("work_session")
 }
@@ -245,20 +243,4 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
-}
-
-model DailyEntries {
-  id          String    @id @default(uuid())
-  userId      String
-  start_first DateTime?
-  lunch_first DateTime?
-  back_first  DateTime?
-  end_first   DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-  @@map("daily_entries")
 }

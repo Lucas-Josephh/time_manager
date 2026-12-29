@@ -3,28 +3,47 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { ValidationException } from '../../common/validation/validation.exception';
+import { ConfigService } from '@nestjs/config';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ScheduleAssignmentService } from '../../schedule/services/assignment/schedule-assignment.service';
-import { isSameDay, startOfDay } from '../work-day';
+import { readClockLimits, type ClockLimits } from '../clock-limits';
+import { summarizeDay } from '../clock-summary';
+import { addDays, toInstant, toLocalDate } from '../local-time';
 
 const sessionFields = {
   id: true,
   startedAt: true,
   endedAt: true,
-  globalInDay: true,
 } satisfies Prisma.WorkSessionSelect;
+
+/** Longest period, in days, that a single summary can cover. */
+const MAX_SUMMARY_DAYS = 31;
 
 @Injectable()
 export class ClockService {
+  private readonly limits: ClockLimits;
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly assignmentService: ScheduleAssignmentService,
-  ) {}
+    config: ConfigService,
+  ) {
+    this.limits = readClockLimits(config);
+  }
 
+  /** The open or last ended session, and the last one when it was cancelled. */
   async current(userId: string) {
-    const session = await this.prisma.workSession.findFirst({
+    await this.cancelForgotten(userId, new Date());
+
+    const latest = await this.prisma.workSession.findFirst({
       where: { userId },
+      orderBy: [{ startedAt: 'desc' }, { id: 'desc' }],
+      select: { ...sessionFields, cancelledAt: true },
+    });
+    const session = await this.prisma.workSession.findFirst({
+      where: { userId, cancelledAt: null },
       orderBy: [
         { endedAt: { sort: 'desc', nulls: 'first' } },
         { startedAt: 'desc' },
@@ -32,18 +51,55 @@ export class ClockService {
       ],
       select: sessionFields,
     });
-    return { session };
+    return { session, cancelledSession: latest?.cancelledAt ? latest : null };
   }
 
-  /** The user's sessions that started in [from, to), oldest first. */
-  async sessions(userId: string, from: Date, to: Date) {
-    const sessions = await this.prisma.workSession.findMany({
-      where: { userId, startedAt: { gte: from, lt: to } },
-      orderBy: [{ startedAt: 'asc' }, { id: 'asc' }],
-      take: 1000,
-      select: sessionFields,
-    });
-    return { sessions };
+  /** One summary per calendar day, `from` and `to` (YYYY-MM-DD) included. */
+  async summary(userId: string, from: string, to: string) {
+    if (to < from) {
+      throw ValidationException.forField('to', 'period_end_before_start');
+    }
+    if (to >= addDays(from, MAX_SUMMARY_DAYS)) {
+      throw ValidationException.forField('to', 'period_too_long');
+    }
+
+    // Wide enough for the period in any time zone; each day keeps its own part.
+    const lowest = new Date(addDays(from, -1));
+    const highest = new Date(addDays(to, 2));
+    const [sessions, assignments] = await Promise.all([
+      this.prisma.workSession.findMany({
+        where: { userId, startedAt: { gte: lowest, lt: highest } },
+        orderBy: [{ startedAt: 'asc' }, { id: 'asc' }],
+        select: { startedAt: true, endedAt: true },
+      }),
+      this.prisma.userWorkScheduleAssignment.findMany({
+        where: { userId, effectiveFrom: { lt: highest } },
+        orderBy: { effectiveFrom: 'asc' },
+        select: {
+          effectiveFrom: true,
+          workSchedule: {
+            select: {
+              timezone: true,
+              days: {
+                select: {
+                  dayOfWeek: true,
+                  timeSlots: { select: { startTime: true, endTime: true } },
+                },
+              },
+            },
+          },
+        },
+      }),
+    ]);
+
+    const now = new Date();
+    const days = [];
+    for (let date = from; date <= to; date = addDays(date, 1)) {
+      days.push(
+        summarizeDay(date, sessions, assignments, now, this.limits.maxDailyMs),
+      );
+    }
+    return { days };
   }
 
   async start(userId: string) {
@@ -58,26 +114,11 @@ export class ClockService {
       throw new ConflictException('work_schedule_required');
     }
 
-    // The day's running total continues from the last session of the same day.
-    const { timezone } = assignment.workSchedule;
-    const previous = await this.prisma.workSession.findFirst({
-      where: { userId },
-      orderBy: { startedAt: 'desc' },
-      select: { globalInDay: true },
-    });
-    const globalInDay =
-      previous && isSameDay(previous.globalInDay, startedAt, timezone)
-        ? previous.globalInDay
-        : startOfDay(startedAt, timezone);
+    await this.cancelForgotten(userId, startedAt);
 
     try {
       const session = await this.prisma.workSession.create({
-        data: {
-          userId,
-          startedAt,
-          globalInDay,
-          workScheduleId: assignment.workScheduleId,
-        },
+        data: { userId, startedAt, workScheduleId: assignment.workScheduleId },
         select: sessionFields,
       });
       return { session };
@@ -93,32 +134,62 @@ export class ClockService {
   }
 
   async stop(userId: string, id: string) {
-    const open = await this.prisma.workSession.findFirst({
-      where: { id, userId, endedAt: null },
-      select: { startedAt: true, globalInDay: true },
+    const endedAt = new Date();
+    await this.cancelForgotten(userId, endedAt);
+    await this.prisma.workSession.updateMany({
+      where: { id, userId, endedAt: null, cancelledAt: null },
+      data: { endedAt },
     });
-    if (open) {
-      const endedAt = new Date();
-      // Add the hours, minutes and seconds of this session to the day's total.
-      const worked = Math.max(0, endedAt.getTime() - open.startedAt.getTime());
-      await this.prisma.workSession.updateMany({
-        where: { id, userId, endedAt: null },
-        data: {
-          endedAt,
-          globalInDay: new Date(open.globalInDay.getTime() + worked),
-        },
-      });
-    }
 
     const session = await this.prisma.workSession.findUnique({
       where: { id, userId },
-      select: sessionFields,
+      select: { ...sessionFields, cancelledAt: true },
     });
 
     if (!session) {
       throw new NotFoundException('work_session_not_found');
     }
+    if (session.cancelledAt) {
+      throw new ConflictException('work_session_cancelled');
+    }
 
     return { session };
+  }
+
+  /**
+   * Cancel the open session of a user whose clock-out was forgotten: it is still
+   * open long after the first arrival of the day it started on.
+   */
+  private async cancelForgotten(userId: string, now: Date) {
+    const open = await this.prisma.workSession.findFirst({
+      where: { userId, endedAt: null, cancelledAt: null },
+      select: {
+        id: true,
+        startedAt: true,
+        workSchedule: { select: { timezone: true } },
+      },
+    });
+    if (!open) return;
+
+    const { timezone } = open.workSchedule;
+    const day = toLocalDate(open.startedAt, timezone);
+    const first = await this.prisma.workSession.findFirst({
+      where: {
+        userId,
+        startedAt: {
+          gte: toInstant(day, '00:00', timezone),
+          lte: open.startedAt,
+        },
+      },
+      orderBy: { startedAt: 'asc' },
+      select: { startedAt: true },
+    });
+    const arrival = first?.startedAt ?? open.startedAt;
+    if (now.getTime() - arrival.getTime() <= this.limits.maxDaySpanMs) return;
+
+    await this.prisma.workSession.updateMany({
+      where: { id: open.id, endedAt: null, cancelledAt: null },
+      data: { cancelledAt: now },
+    });
   }
 }

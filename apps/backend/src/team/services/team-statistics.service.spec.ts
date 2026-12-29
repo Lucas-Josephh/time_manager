@@ -46,12 +46,13 @@ describe('TeamStatisticsService', () => {
     expect(result.get('a')?.workedMinutesThisWeek).toBe(1);
   });
 
-  it('only reads open sessions and those ended this week', async () => {
+  it('only reads open sessions and those ended this week, not the cancelled ones', async () => {
     workSession.findMany.mockResolvedValue([]);
     await service.getByTeam(tx, ['a'], now);
     expect(workSession.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: {
+          cancelledAt: null,
           user: { teamId: { in: ['a'] } },
           OR: [
             { endedAt: null },

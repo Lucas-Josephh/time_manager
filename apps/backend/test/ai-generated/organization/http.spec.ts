@@ -64,6 +64,23 @@ describe('Organization HTTP API', () => {
     }));
   });
 
+  it('returns every organization on one page with all=true', async () => {
+    prisma.organization.findMany.mockResolvedValue([]);
+    prisma.organization.count.mockResolvedValue(0);
+    await request(app.getHttpServer())
+      .get('/api/organizations?all=true&page=3&limit=5')
+      .expect(200);
+    const [query] = prisma.organization.findMany.mock.calls[0];
+    expect(query).toEqual(expect.objectContaining({ skip: 0 }));
+    expect(query.take).toBeUndefined();
+  });
+
+  it('rejects a non-boolean all flag', async () => {
+    await request(app.getHttpServer())
+      .get('/api/organizations?all=maybe')
+      .expect(400);
+  });
+
   it('returns an empty list', async () => {
     prisma.organization.findMany.mockResolvedValue([]);
     await request(app.getHttpServer())

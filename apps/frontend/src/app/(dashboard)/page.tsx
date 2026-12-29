@@ -4,6 +4,7 @@ import { getCurrentTimeline } from '../utils/timelineCurrent';
 import './page.scss';
 import { Card } from '@/components/card/Card';
 import { CalendarDays, Clock, Target, TrendingUp } from 'lucide-react';
+import Link from 'next/link';
 
 export default function Home() {
   const start_day = new Date(new Date().setHours(8, 30, 0, 0));
@@ -96,6 +97,10 @@ export default function Home() {
           subtitle="Expected vs. worked hours"
         ></Card>
         <Card title="Recent activity" subtitle="Latest clock events"></Card>
+      </div>
+
+      <div>
+        <Link href="/register">Create User</Link>
       </div>
     </main>
   );

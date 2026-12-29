@@ -6,6 +6,7 @@
     "firstName": "Prénom",
     "lastName": "Nom",
     "phone": "Téléphone",
+    "organization": "Organisation",
     "email": "Adresse e-mail",
     "password": "Mot de passe",
     "temporaryPassword": "Mot de passe temporaire",
@@ -105,6 +106,7 @@
       "firstName": "Jean",
       "lastName": "Dupont",
       "phone": "Ex. : 06 12 34 56 78",
+      "organization": "Choisir une organisation",
       "email": "vous@exemple.com"
     },
     "validation": {
@@ -114,7 +116,7 @@
       "lastNameRequired": "Veuillez saisir un nom.",
       "lastNameLettersOnly": "Le nom doit contenir uniquement des lettres.",
       "phoneRequired": "Veuillez saisir un numéro de téléphone.",
-      "phoneDigitsOnly": "Le numéro de téléphone doit contenir uniquement des chiffres.",
+      "phoneInvalid": "Saisissez un numéro de téléphone français valide (ex. 06 12 34 56 78).",
       "emailRequired": "Veuillez saisir une adresse e-mail.",
       "emailInvalid": "Adresse e-mail invalide."
     },
@@ -122,7 +124,9 @@
       "passwordCopiedTitle": "Mot de passe copié",
       "passwordCopiedDescription": "Le mot de passe a été copié dans le presse-papiers.",
       "passwordCopyFailedTitle": "Impossible de copier le mot de passe",
-      "passwordCopyFailedDescription": "Affichez le mot de passe et copiez-le manuellement."
+      "passwordCopyFailedDescription": "Affichez le mot de passe et copiez-le manuellement.",
+      "createFailedTitle": "Impossible de créer le compte",
+      "createFailedDescription": "Le serveur a refusé la demande ({code})."
     },
     "temporaryPasswordHelp": "Un mot de passe temporaire a été généré automatiquement. L'employé devra le modifier lors de sa première connexion.",
     "success": {

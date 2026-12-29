@@ -37,3 +37,35 @@ export async function request<T>(config: AxiosRequestConfig): Promise<T> {
   const response = await apiClient.request<ApiResponse<T>>(config);
   return response.data.data;
 }
+
+/** Outcome of a call that returns no data. `message` is the backend code, when there is one. */
+export type ApiResult = { success: boolean; message?: string };
+
+/** Like `request`, but never throws an `ApiError`: failures come back as `success: false`. */
+export async function requestResult(
+  config: AxiosRequestConfig,
+): Promise<ApiResult> {
+  try {
+    const { data } = await apiClient.request<ApiResponse<unknown>>(config);
+    return { success: data.success, message: data.message };
+  } catch (error) {
+    if (error instanceof ApiError) {
+      return { success: false, message: error.message };
+    }
+    throw error;
+  }
+}
+
+/** Query accepted by every paginated list route. */
+export type PaginationQuery = { page?: number; limit?: number };
+
+/** Shape of `data` for a paginated list route; `M` adds route-specific meta. */
+export type Page<T, M = unknown> = {
+  items: T[];
+  meta: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  } & M;
+};

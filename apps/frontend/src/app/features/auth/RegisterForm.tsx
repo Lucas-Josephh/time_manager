@@ -8,28 +8,66 @@ import {
   PhoneOutlined,
   UserOutlined,
 } from '@ant-design/icons';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import useAppNotification from '@/hooks/useAppNotification';
 import Button from '@/components/button/Button';
 import InputMessage from '@/components/input/InputMessage';
 import ActionModal from '@/components/modal/ActionModal';
 import MessageCard from '@/components/message-card/MessageCard';
+import { organizationApi, userApi, type OrganizationList } from '@/lib/api';
+import Select from '@/components/input/Select';
 
 const PASSWORD_LENGTH = 12;
 
-function generatePassword(): string {
-  const characters =
-    'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%';
+const PASSWORD_GROUPS = [
+  'ABCDEFGHJKLMNPQRSTUVWXYZ',
+  'abcdefghijkmnopqrstuvwxyz',
+  '23456789',
+  '!@#$%',
+];
 
-  const randomValues = new Uint32Array(PASSWORD_LENGTH);
+// The backend requires an uppercase letter, a lowercase letter, a digit and a
+// symbol, so one character of each group is guaranteed before shuffling.
+function generatePassword(): string {
+  const characters = PASSWORD_GROUPS.join('');
+  const randomValues = new Uint32Array(PASSWORD_LENGTH * 2);
 
   crypto.getRandomValues(randomValues);
 
-  return Array.from(
-    randomValues,
-    (value) => characters[value % characters.length],
-  ).join('');
+  const password = [
+    ...PASSWORD_GROUPS.map(
+      (group, index) => group[randomValues[index] % group.length],
+    ),
+    ...Array.from(
+      randomValues.slice(PASSWORD_GROUPS.length, PASSWORD_LENGTH),
+      (value) => characters[value % characters.length],
+    ),
+  ];
+
+  for (let index = password.length - 1; index > 0; index--) {
+    const swapIndex = randomValues[PASSWORD_LENGTH + index] % (index + 1);
+    [password[index], password[swapIndex]] = [
+      password[swapIndex],
+      password[index],
+    ];
+  }
+
+  return password.join('');
+}
+
+// French numbers only: 06 12 34 56 78, +33 6 12 34 56 78 or 0033 6 12 34 56 78.
+const FRENCH_PHONE_PATTERN = /^(?:0|\+33|0033)([1-9]\d{8})$/;
+
+function normalizePhone(phone: string): string {
+  return phone.replace(/[\s.-]/g, '');
+}
+
+// The backend expects the international format (+33612345678).
+function toInternationalPhone(phone: string): string {
+  const match = FRENCH_PHONE_PATTERN.exec(normalizePhone(phone));
+
+  return match ? `+33${match[1]}` : phone;
 }
 
 export default function RegisterForm() {
@@ -39,6 +77,12 @@ export default function RegisterForm() {
 
   const [errors, setErrors] = useState<FormErrors>({});
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const [organizations, setOrganizations] = useState<OrganizationList['items']>(
+    [],
+  );
+  const [organizationId, setOrganizationId] = useState('');
 
   const [formData, setFormData] = useState({
     firstName: '',
@@ -62,11 +106,10 @@ export default function RegisterForm() {
     const nextErrors: FormErrors = {};
 
     const lettersOnly = /^\p{L}+$/u;
-    const digitsOnly = /^[0-9]+$/;
 
     const firstName = formData.firstName.trim();
     const lastName = formData.lastName.trim();
-    const phone = formData.phone.trim();
+    const phone = normalizePhone(formData.phone);
     const email = formData.email.trim();
 
     if (!lastName && !firstName) {
@@ -93,8 +136,8 @@ export default function RegisterForm() {
     if (!phone) {
       nextErrors.phone = t('validation.phoneRequired');
       isValid = false;
-    } else if (!digitsOnly.test(phone)) {
-      nextErrors.phone = t('validation.phoneDigitsOnly');
+    } else if (!FRENCH_PHONE_PATTERN.test(phone)) {
+      nextErrors.phone = t('validation.phoneInvalid');
       isValid = false;
     }
 
@@ -126,7 +169,6 @@ export default function RegisterForm() {
 
     try {
       await navigator.clipboard.writeText(formData.password);
-      // setHasCopiedPassword(true);
       notify('success', {
         title: t('notifications.passwordCopiedTitle'),
         description: t('notifications.passwordCopiedDescription'),
@@ -151,6 +193,7 @@ export default function RegisterForm() {
       email: '',
       password: '',
     });
+    setOrganizationId('');
     setErrors({});
     setIsModalOpen(false);
   };
@@ -163,17 +206,56 @@ export default function RegisterForm() {
     setIsModalOpen(false);
   };
 
-  const handleSubmit: React.SubmitEventHandler<HTMLFormElement> = (event) => {
+  const handleSubmit: React.SubmitEventHandler<HTMLFormElement> = async (
+    event,
+  ) => {
     event.preventDefault();
 
-    if (!validateForm()) {
+    if (isSubmitting || !validateForm()) {
       return;
     }
 
-    // POST USER BLABLABLI.
+    setIsSubmitting(true);
 
-    showModal();
+    try {
+      const { success, message } = await userApi.create({
+        firstname: formData.firstName.trim(),
+        lastname: formData.lastName.trim(),
+        phone: toInternationalPhone(formData.phone),
+        email: formData.email.trim(),
+        password: formData.password,
+      });
+
+      if (!success) {
+        notify('error', {
+          title: t('notifications.createFailedTitle'),
+          description: t('notifications.createFailedDescription', {
+            code: message ?? 'unknown_error',
+          }),
+        });
+        return;
+      }
+
+      showModal();
+    } finally {
+      setIsSubmitting(false);
+    }
   };
+
+  useEffect(() => {
+    let isCancelled = false;
+
+    organizationApi
+      .getAll()
+      .then(({ items }) => {
+        if (!isCancelled) setOrganizations(items);
+      })
+      .catch(() => {});
+
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
 
   return (
     <form
@@ -232,6 +314,18 @@ export default function RegisterForm() {
         </div>
         <InputMessage type="error" message={errors.names} id="names-error" />
       </div>
+      <Select
+        id="organization"
+        name="organization"
+        label={common('organization')}
+        placeholder={t('placeholders.organization')}
+        value={organizationId}
+        onChange={setOrganizationId}
+        options={organizations.map((organization) => ({
+          value: organization.id,
+          label: organization.name,
+        }))}
+      />
       <Input
         id="phone"
         name="phone"
@@ -267,7 +361,7 @@ export default function RegisterForm() {
         onCopy={handleCopyPassword}
         message={formData.password ? t('temporaryPasswordHelp') : undefined}
       />
-      <Button type="submit" className="full-width">
+      <Button type="submit" className="full-width" disabled={isSubmitting}>
         {t('createAccount')}
       </Button>
       <ActionModal

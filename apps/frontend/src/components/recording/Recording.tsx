@@ -57,6 +57,8 @@ export default function Recording() {
   };
 
   const handleClockOut = async () => {
+    console.log(session);
+
     if (!session) return;
 
     setIsPending(true);

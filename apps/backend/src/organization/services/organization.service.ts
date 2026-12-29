@@ -66,7 +66,8 @@ export class OrganizationService {
   }
 
   /**
-   * Return a paginated list of organizations based on the provided filters.
+   * Return a paginated list of organizations based on the provided filters,
+   * or all of them on one page when `filters.all` is set.
    * The results are ordered by name and id in ascending order.
    *
    * @param filters
@@ -118,6 +119,7 @@ export class OrganizationService {
             }));
             return [items, total];
           },
+          { all: filters.all },
         );
         const kpis = page.meta.total
           ? await this.getListingKpis(tx, where, teamWhere)

@@ -40,7 +40,7 @@ export default function Home() {
   ];
 
   return (
-    <main className="app-dashboard">
+    <div className="app-dashboard">
       <div className="global-head">
         <h1 className="global-head__title">Good afternoon, Yarelly</h1>
         <p className="global-head__subtitle">Monday 26 October 2026</p>
@@ -102,6 +102,6 @@ export default function Home() {
       <div>
         <Link href="/register">Create User</Link>
       </div>
-    </main>
+    </div>
   );
 }

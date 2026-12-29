@@ -22,3 +22,5 @@ Thumbs.db
 *.log
 .pnpm-store/
 .vscode
+AGENTS.md
+/apps/frontend/next-env.d.ts

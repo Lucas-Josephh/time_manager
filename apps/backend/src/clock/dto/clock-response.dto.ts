@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Exclude, Expose, Type } from 'class-transformer';
-import { IsDate } from 'class-validator';
+import { IsISO8601, Matches } from 'class-validator';
+import type { ClockDayStatus } from '../clock-summary';
 
 @Exclude()
 class ClockSessionDto {
@@ -15,10 +16,6 @@ class ClockSessionDto {
   @Expose()
   @ApiProperty({ type: String, format: 'date-time', nullable: true })
   endedAt!: Date | null;
-
-  @Expose()
-  @ApiProperty({ type: String, format: 'date-time' })
-  globalInDay!: Date;
 }
 
 @Exclude()
@@ -30,22 +27,64 @@ export class ClockResponseDto {
 }
 
 @Exclude()
-export class ClockSessionsResponseDto {
+class ClockDayDto {
   @Expose()
-  @Type(() => ClockSessionDto)
-  @ApiProperty({ type: [ClockSessionDto] })
-  sessions!: ClockSessionDto[];
+  @ApiProperty({ format: 'date', example: '2026-12-29' })
+  date!: string;
+
+  @Expose()
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  clockIn!: Date | null;
+
+  @Expose()
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  lunchStart!: Date | null;
+
+  @Expose()
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  lunchEnd!: Date | null;
+
+  @Expose()
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  clockOut!: Date | null;
+
+  @Expose()
+  @ApiProperty({
+    description: 'Minutes travaillées, sessions terminées uniquement.',
+    example: 420,
+  })
+  workedMinutes!: number;
+
+  @Expose()
+  @ApiProperty({
+    type: String,
+    enum: ['completed', 'missing'],
+    nullable: true,
+    description:
+      'Null tant que la journée n’est pas finie, ou pour un jour de repos sans pointage.',
+  })
+  status!: ClockDayStatus | null;
 }
 
-/** The period to read, `from` included and `to` excluded. */
-export class QueryClockSessionsDto {
-  @ApiProperty({ type: String, format: 'date-time' })
-  @Type(() => Date)
-  @IsDate()
-  from!: Date;
+@Exclude()
+export class ClockSummaryResponseDto {
+  @Expose()
+  @Type(() => ClockDayDto)
+  @ApiProperty({ type: [ClockDayDto] })
+  days!: ClockDayDto[];
+}
 
-  @ApiProperty({ type: String, format: 'date-time' })
-  @Type(() => Date)
-  @IsDate()
-  to!: Date;
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+/** The calendar days to summarize, both included. */
+export class QueryClockSummaryDto {
+  @ApiProperty({ format: 'date', example: '2026-12-28' })
+  @Matches(DATE_PATTERN)
+  @IsISO8601({ strict: true })
+  from!: string;
+
+  @ApiProperty({ format: 'date', example: '2027-01-01' })
+  @Matches(DATE_PATTERN)
+  @IsISO8601({ strict: true })
+  to!: string;
 }

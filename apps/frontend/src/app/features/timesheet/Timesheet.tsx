@@ -3,92 +3,92 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Card } from '@/components/card/Card';
 import { useEffect, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { clockApi, userApi, type ClockDay } from '@/lib/api';
 import {
-  clockApi,
-  DailyEntriesApi,
-  userApi,
-  type ClockSession,
-  type DailyEntry,
-} from '@/lib/api';
-import {
-  buildWeek,
+  formatDay,
+  formatTime,
   formatWeek,
   shiftWeeks,
-  weekRange,
-  type TimesheetRow,
+  splitMinutes,
+  toIsoDate,
+  workingWeek,
 } from '@/lib/timesheet';
 import { authClient } from '@/lib/auth-client';
 import './Timesheet.scss';
 
-type Status = NonNullable<TimesheetRow['status']>;
-
-const STATUS_LABELS: Record<Status, string> = {
-  completed: 'Completed',
-  approved: 'Approved',
-  missing: 'Missing entry',
-  pending: 'Pending correction',
-};
-
 const COLUMNS = [
-  'Date',
-  'Clock in',
-  'Lunch start',
-  'Lunch end',
-  'Clock out',
-  'Worked',
-  'Status',
-];
+  'date',
+  'clockIn',
+  'lunchStart',
+  'lunchEnd',
+  'clockOut',
+  'worked',
+  'status',
+] as const;
 
-function DailyEntries({ rows }: { rows: TimesheetRow[] }) {
+function DailyEntries({ days }: { days: ClockDay[] }) {
+  const t = useTranslations('TimesheetPage');
+  const common = useTranslations('Common');
+  const locale = useLocale();
+  const today = toIsoDate(new Date());
+  const time = (iso: string | null) => (iso ? formatTime(iso, locale) : '—');
+
   return (
     <Card
       className="timesheet-entries"
-      title="Daily entries"
-      subtitle="Click a day to review the full breakdown or request a correction."
+      title={t('entries.title')}
+      subtitle={t('entries.subtitle')}
       type="table"
     >
       <table className="timesheet-table">
         <thead>
           <tr>
             {COLUMNS.map((column) => (
-              <th key={column}>{column}</th>
+              <th key={column}>{t(`columns.${column}`)}</th>
             ))}
             <th aria-hidden="true" />
           </tr>
         </thead>
         <tbody>
-          {rows.map((entry) => (
-            <tr
-              key={entry.date}
-              className={
-                entry.isToday ? 'timesheet-table__row--today' : undefined
-              }
-            >
-              <td>
-                <div className="timesheet-table__weekday">{entry.weekday}</div>
-                <div className="timesheet-table__date">{entry.date}</div>
-              </td>
-              <td className="timesheet-table__strong">
-                {entry.clockIn ?? '—'}
-              </td>
-              <td>{entry.lunchStart ?? '—'}</td>
-              <td>{entry.lunchEnd ?? '—'}</td>
-              <td>{entry.clockOut ?? '—'}</td>
-              <td className="timesheet-table__strong">{entry.worked ?? '—'}</td>
-              <td>
-                {entry.status && (
-                  <span
-                    className={`timesheet-status timesheet-status--${entry.status}`}
-                  >
-                    {STATUS_LABELS[entry.status]}
-                  </span>
-                )}
-              </td>
-              <td className="timesheet-table__chevron">
-                <ChevronRight size={16} />
-              </td>
-            </tr>
-          ))}
+          {days.map((day) => {
+            const { weekday, date } = formatDay(day.date, locale);
+
+            return (
+              <tr
+                key={day.date}
+                className={
+                  day.date === today ? 'timesheet-table__row--today' : undefined
+                }
+              >
+                <td>
+                  <div className="timesheet-table__weekday">{weekday}</div>
+                  <div className="timesheet-table__date">{date}</div>
+                </td>
+                <td className="timesheet-table__strong">{time(day.clockIn)}</td>
+                <td>{time(day.lunchStart)}</td>
+                <td>{time(day.lunchEnd)}</td>
+                <td>{time(day.clockOut)}</td>
+                <td className="timesheet-table__strong">
+                  {day.workedMinutes > 0
+                    ? common('duration', splitMinutes(day.workedMinutes))
+                    : '—'}
+                </td>
+                <td>
+                  {day.status && (
+                    <span
+                      className={`timesheet-status timesheet-status--${day.status}`}
+                    >
+                      {t(`status.${day.status}`)}
+                    </span>
+                  )}
+                </td>
+                <td className="timesheet-table__chevron">
+                  <ChevronRight size={16} />
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </Card>
@@ -106,12 +106,14 @@ function WeekNavigator({
   onPrevious: () => void;
   onNext: () => void;
 }) {
+  const t = useTranslations('TimesheetPage');
+
   return (
     <div className="timesheet-week">
       <button
         type="button"
         className="timesheet-week__button"
-        aria-label="Previous week"
+        aria-label={t('previousWeek')}
         onClick={onPrevious}
       >
         <ChevronLeft size={16} />
@@ -120,7 +122,7 @@ function WeekNavigator({
       <button
         type="button"
         className="timesheet-week__button"
-        aria-label="Next week"
+        aria-label={t('nextWeek')}
         disabled={!canGoNext}
         onClick={onNext}
       >
@@ -131,9 +133,13 @@ function WeekNavigator({
 }
 
 export default function TimeSheetFeature() {
+  const t = useTranslations('TimesheetPage');
+  const locale = useLocale();
   const userId = authClient.useSession().data?.user.id;
-  const [entries, setEntries] = useState<DailyEntry[]>([]);
-  const [sessions, setSessions] = useState<ClockSession[]>([]);
+  const [loaded, setLoaded] = useState<{
+    weekOffset: number;
+    days: ClockDay[];
+  }>();
   // 0 is the current week, -1 the previous one, and so on.
   const [weekOffset, setWeekOffset] = useState(0);
 
@@ -149,41 +155,44 @@ export default function TimeSheetFeature() {
         job: result.job ?? '—',
       }),
     );
-    DailyEntriesApi.findAll({ limit: 100 })
-      .then((result) => setEntries(result.items))
-      .catch((error) =>
-        console.warn('Unable to load the daily entries', error),
-      );
   }, [userId]);
 
   useEffect(() => {
-    const { from, to } = weekRange(shiftWeeks(weekOffset));
+    let isCancelled = false;
+    const { from, to } = workingWeek(shiftWeeks(weekOffset));
 
     clockApi
-      .sessions(from, to)
-      .then((result) => setSessions(result.sessions))
-      .catch((error) => console.warn('Unable to load the sessions', error));
+      .summary(from, to)
+      .then(({ days }) => {
+        if (!isCancelled) setLoaded({ weekOffset, days });
+      })
+      .catch((error) => console.warn('Unable to load the summary', error));
+
+    return () => {
+      isCancelled = true;
+    };
   }, [weekOffset]);
 
-  const weekOf = shiftWeeks(weekOffset);
+  // Never show the days of another week while this one is loading.
+  const days = loaded?.weekOffset === weekOffset ? loaded.days : [];
 
   return (
     <main className="app-dashboard">
       <div className="global-head">
-        <h1 className="global-head__title">My Timesheet</h1>
+        <h1 className="global-head__title">{t('title')}</h1>
         <div className="timesheet-head">
           <p className="global-head__subtitle">
-            {user.firstName} {user.lastName} · {user.job} · working week
+            {user.firstName} {user.lastName} · {user.job} · {t('workingWeek')}
           </p>
           <WeekNavigator
-            label={formatWeek(weekOf)}
+            label={formatWeek(shiftWeeks(weekOffset), locale)}
             canGoNext={weekOffset < 0}
             onPrevious={() => setWeekOffset((offset) => offset - 1)}
             onNext={() => setWeekOffset((offset) => Math.min(0, offset + 1))}
           />
         </div>
       </div>
-      <DailyEntries rows={buildWeek(entries, sessions, weekOf, new Date())} />
+      <DailyEntries days={days} />
     </main>
   );
 }

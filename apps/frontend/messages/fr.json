@@ -19,7 +19,8 @@
     "signIn": "Se connecter",
     "signOut": "Se déconnecter",
     "unexpectedError": "Une erreur est survenue.",
-    "or": "Ou"
+    "or": "Ou",
+    "duration": "{hours} h {minutes}"
   },
   "Navigation": {
     "menu": "Menu",
@@ -93,5 +94,45 @@
     },
     "signInWithMicrosoft": "Continuer avec Microsoft 365",
     "sessionCheckFailed": "Impossible de vérifier la session."
+  },
+  "ClockCard": {
+    "clockedIn": "Vous êtes actuellement en service",
+    "clockedOut": "Vous n'êtes pas en service",
+    "office": "Bureau",
+    "currentSession": "Session en cours",
+    "lastSession": "Dernière session",
+    "clockedOutAt": "Départ pointé à",
+    "totalToday": "Total du jour",
+    "clockIn": "Pointer l'arrivée",
+    "clockOut": "Pointer le départ",
+    "viewTimesheet": "Voir ma feuille de temps",
+    "failed": "Échec du pointage",
+    "errors": {
+      "work_schedule_required": "Aucun planning ne vous est affecté. Contactez votre responsable.",
+      "work_session_already_open": "Vous avez déjà pointé votre arrivée. Rechargez la page."
+    }
+  },
+  "TimesheetPage": {
+    "title": "Ma feuille de temps",
+    "workingWeek": "semaine de travail",
+    "previousWeek": "Semaine précédente",
+    "nextWeek": "Semaine suivante",
+    "entries": {
+      "title": "Journées",
+      "subtitle": "Cliquez sur un jour pour voir le détail ou demander une correction."
+    },
+    "columns": {
+      "date": "Date",
+      "clockIn": "Arrivée",
+      "lunchStart": "Début de pause",
+      "lunchEnd": "Fin de pause",
+      "clockOut": "Départ",
+      "worked": "Temps travaillé",
+      "status": "Statut"
+    },
+    "status": {
+      "completed": "Complet",
+      "missing": "Pointage manquant"
+    }
   }
 }

@@ -19,7 +19,8 @@
     "signIn": "Sign in",
     "signOut": "Sign out",
     "unexpectedError": "An error occurred.",
-    "or": "Or"
+    "or": "Or",
+    "duration": "{hours}h {minutes}m"
   },
   "Navigation": {
     "menu": "Menu",
@@ -93,5 +94,45 @@
     },
     "signInWithMicrosoft": "Continue with Microsoft 365",
     "sessionCheckFailed": "Unable to verify the session."
+  },
+  "ClockCard": {
+    "clockedIn": "You are currently clocked in",
+    "clockedOut": "You are currently clocked out",
+    "office": "Office",
+    "currentSession": "Current session",
+    "lastSession": "Last session",
+    "clockedOutAt": "Clocked out at",
+    "totalToday": "Total today",
+    "clockIn": "Clock in",
+    "clockOut": "Clock out",
+    "viewTimesheet": "View timesheet",
+    "failed": "Clocking failed",
+    "errors": {
+      "work_schedule_required": "No work schedule is assigned to you. Contact your manager.",
+      "work_session_already_open": "You are already clocked in. Reload the page."
+    }
+  },
+  "TimesheetPage": {
+    "title": "My Timesheet",
+    "workingWeek": "working week",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "entries": {
+      "title": "Daily entries",
+      "subtitle": "Click a day to review the full breakdown or request a correction."
+    },
+    "columns": {
+      "date": "Date",
+      "clockIn": "Clock in",
+      "lunchStart": "Lunch start",
+      "lunchEnd": "Lunch end",
+      "clockOut": "Clock out",
+      "worked": "Worked",
+      "status": "Status"
+    },
+    "status": {
+      "completed": "Completed",
+      "missing": "Missing entry"
+    }
   }
 }

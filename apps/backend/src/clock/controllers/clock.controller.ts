@@ -16,15 +16,15 @@ import type { AuthRequest } from '../../auth/auth.types';
 import { ApiResult } from '../../common/decorator/api-result.decorator';
 import {
   ClockResponseDto,
-  ClockSessionsResponseDto,
-  QueryClockSessionsDto,
+  ClockSummaryResponseDto,
+  QueryClockSummaryDto,
 } from '../dto/clock-response.dto';
 import {
   ApiClockController,
   ApiClockCurrent,
-  ApiClockSessions,
   ApiClockStart,
   ApiClockStop,
+  ApiClockSummary,
 } from '../clock.swagger';
 import { ClockService } from '../services/clock.service';
 
@@ -42,15 +42,15 @@ export class ClockController {
     return this.clockService.current(request.session!.user.id);
   }
 
-  @Get('sessions')
+  @Get('summary')
   @Header('Cache-Control', 'private, no-store')
-  @ApiClockSessions()
-  @ApiResult({ type: ClockSessionsResponseDto, status: HttpStatus.OK })
-  sessions(
-    @Query() { from, to }: QueryClockSessionsDto,
+  @ApiClockSummary()
+  @ApiResult({ type: ClockSummaryResponseDto, status: HttpStatus.OK })
+  summary(
+    @Query() { from, to }: QueryClockSummaryDto,
     @Req() request: AuthRequest,
   ) {
-    return this.clockService.sessions(request.session!.user.id, from, to);
+    return this.clockService.summary(request.session!.user.id, from, to);
   }
 
   @Post('sessions')

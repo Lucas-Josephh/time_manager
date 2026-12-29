@@ -30,12 +30,12 @@ export function ApiClockCurrent() {
   });
 }
 
-export function ApiClockSessions() {
+export function ApiClockSummary() {
   return applyDecorators(
     ApiOperation({
-      summary: 'Lister ses sessions de pointage',
+      summary: 'Consulter le résumé de ses journées',
       description:
-        'Renvoie les sessions du compte connecté commencées entre `from` (inclus) et `to` (exclu), de la plus ancienne à la plus récente, avec le total du jour `globalInDay`.',
+        'Renvoie un résumé par jour du compte connecté, de `from` à `to` inclus (31 jours maximum), calculé à partir des sessions. La pause est l’intervalle entre deux sessions qui recouvre le plus la pause prévue au planning ; elle reste nulle si aucun ne la recouvre.',
     }),
     ApiValidationError(),
   );

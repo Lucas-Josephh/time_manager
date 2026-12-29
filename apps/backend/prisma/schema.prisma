@@ -20,11 +20,12 @@ enum DayOfWeek {
 }
 
 model WorkSchedule {
-  timezone  String   @default("Europe/Paris")
-  id        String   @id @default(uuid())
-  name      String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  timezone   String    @default("Europe/Paris")
+  id         String    @id @default(uuid())
+  name       String
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  archivedAt DateTime? @db.Timestamptz(3)
 
   createdByUserId String
   createdBy       User   @relation(fields: [createdByUserId], references: [id], onDelete: Restrict)
@@ -45,7 +46,7 @@ model ScheduleDay {
   workScheduleId String
   dayOfWeek      DayOfWeek
 
-  workSchedule WorkSchedule @relation(fields: [workScheduleId], references: [id], onDelete: Restrict)
+  workSchedule WorkSchedule @relation(fields: [workScheduleId], references: [id], onDelete: Cascade)
 
   timeSlots TimeSlot[]
 
@@ -77,7 +78,7 @@ model TimeSlot {
   startTime     String
   endTime       String
 
-  scheduleDay ScheduleDay @relation(fields: [scheduleDayId], references: [id], onDelete: Restrict)
+  scheduleDay ScheduleDay @relation(fields: [scheduleDayId], references: [id], onDelete: Cascade)
 
   @@index([scheduleDayId])
   @@map("time_slot")

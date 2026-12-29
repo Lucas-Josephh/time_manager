@@ -1,3 +1,4 @@
+import { deletionConflict } from '../schedule.include';
 import { createWeek, slotsToDay } from '../schedule-week';
 import {
   getScheduleWeekErrors,
@@ -14,6 +15,7 @@ import {
   ValidateNested,
   MaxLength,
   IsOptional,
+  IsIn,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 import { Trim } from '../../common/decorator/transform/trim.decorator';
@@ -239,6 +241,20 @@ export class ScheduleResponseDto {
   updatedAt!: Date;
 
   @Expose()
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  archivedAt!: Date | null;
+
+  @Expose()
+  @ApiProperty({
+    description:
+      'Vrai si le planning n’a jamais servi : ni affectation, ni pointage, ni version dérivée.',
+  })
+  @Transform(({ obj }) => deletionConflict(obj._count) === null, {
+    toClassOnly: true,
+  })
+  canDelete!: boolean;
+
+  @Expose()
   @ApiProperty({ type: WeeklyScheduleDto })
   @Transform(
     ({ obj }) => {
@@ -282,5 +298,10 @@ export class QueryScheduleDto extends PaginationQueryDto {
   @IsNotEmpty()
   @ApiPropertyOptional({ description: 'Filtre par identifiant de créateur.' })
   createdBy?: string;
+
+  @IsOptional()
+  @IsIn(['active', 'archived'])
+  @ApiPropertyOptional({ enum: ['active', 'archived'], default: 'active' })
+  status?: 'active' | 'archived';
 }
 export class ScheduleListDto extends PaginatedDto(ScheduleResponseDto) {}

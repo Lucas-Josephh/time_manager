@@ -66,6 +66,7 @@ Session requise. Tous les plannings sont accessibles, sans restriction au créat
 ### Filtres
 - \`name\` : recherche partielle, sans distinction de casse ; espaces aux extrémités supprimés.
 - \`createdBy\` : identifiant exact du créateur ; espaces aux extrémités supprimés.
+- \`status\` : \`active\` par défaut, ou \`archived\` pour consulter les archives.
 - Les filtres se cumulent et s’appliquent également au total. Les chaînes vides sont refusées.
 
 ### Pagination et résultat
@@ -131,6 +132,51 @@ export function ApiScheduleTree() {
       description:
         'Retourne les racines et tous leurs descendants dans children, sans pagination.',
     }),
+  );
+}
+
+const scheduleLifecycleAccess =
+  'Réservé aux administrateurs et aux responsables qui ont créé le planning.';
+
+export function ApiScheduleArchive() {
+  return applyDecorators(
+    ApiOperation({
+      summary: 'Archiver un planning de travail',
+      description: `${scheduleLifecycleAccess} Le planning sort de la liste des plannings actifs. Les affectations enregistrées et les pointages sont conservés. Les nouvelles affectations sont bloquées.`,
+    }),
+    ApiResourceId('aea08ebd-ada9-4e1a-a7fb-2ca836160882'),
+    ApiWriteErrors(['concurrent_modification']),
+    ApiNotFoundError('not_found'),
+  );
+}
+
+export function ApiScheduleRestore() {
+  return applyDecorators(
+    ApiOperation({
+      summary: 'Restaurer un planning archivé',
+      description: `${scheduleLifecycleAccess} Le planning revient dans la liste des plannings actifs et peut de nouveau être affecté.`,
+    }),
+    ApiResourceId('aea08ebd-ada9-4e1a-a7fb-2ca836160882'),
+    ApiWriteErrors(['concurrent_modification']),
+    ApiNotFoundError('not_found'),
+  );
+}
+
+export function ApiScheduleDelete() {
+  return applyDecorators(
+    ApiOperation({
+      summary: 'Supprimer définitivement un planning de travail',
+      description: `${scheduleLifecycleAccess} Une affectation, un pointage ou une version dérivée bloque la suppression.`,
+    }),
+    ApiResourceId('aea08ebd-ada9-4e1a-a7fb-2ca836160882'),
+    ApiWriteErrors([
+      'schedule_has_assignments',
+      'schedule_has_work_sessions',
+      'schedule_has_derived_versions',
+      'reference_conflict',
+      'concurrent_modification',
+    ]),
+    ApiNotFoundError('not_found'),
   );
 }
 

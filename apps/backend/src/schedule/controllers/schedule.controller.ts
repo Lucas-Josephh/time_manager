@@ -3,6 +3,7 @@ import {
   HttpStatus,
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Query,
@@ -29,14 +30,27 @@ import {
   ApiScheduleUpdate,
   ApiScheduleTree,
   ApiScheduleSubtree,
+  ApiScheduleArchive,
+  ApiScheduleRestore,
+  ApiScheduleDelete,
 } from '../schedule.swagger';
+import { ApiOperation } from '@nestjs/swagger';
+import { ApiValidationError } from '../../common/swagger/api-response.decorator';
+import {
+  AssignableUsersQueryDto,
+  ScheduleAssignedUsersListDto,
+} from '../dto/schedule-assignment.dto';
+import { ScheduleAssignmentService } from '../services/assignment/schedule-assignment.service';
 import { AuthRequest } from '../../auth/auth.types';
 
 @ApiScheduleController()
 @UseGuards(AuthGuard)
 @Controller('schedule')
 export class ScheduleController {
-  constructor(private readonly scheduleService: ScheduleService) {}
+  constructor(
+    private readonly scheduleService: ScheduleService,
+    private readonly assignmentService: ScheduleAssignmentService,
+  ) {}
 
   @Post()
   @ApiScheduleCreate()
@@ -46,6 +60,24 @@ export class ScheduleController {
   })
   create(@Body() dto: CreateScheduleDto, @Req() request: AuthRequest) {
     return this.scheduleService.create(dto, request.session!.user.id);
+  }
+
+  @Get('users')
+  @ApiOperation({
+    summary: 'Rechercher les utilisateurs à qui affecter un planning',
+    description:
+      'Limités au périmètre de gestion ; tous pour un administrateur. Tri par nom, prénom puis identifiant.',
+  })
+  @ApiValidationError()
+  @ApiResult({ type: ScheduleAssignedUsersListDto, status: HttpStatus.OK })
+  assignableUsers(
+    @Query() query: AssignableUsersQueryDto,
+    @Req() request: AuthRequest,
+  ) {
+    return this.assignmentService.assignableUsers(
+      query,
+      request.session!.user.id,
+    );
   }
 
   @Get('tree')
@@ -81,6 +113,31 @@ export class ScheduleController {
   })
   findAll(@Query() filters: QueryScheduleDto) {
     return this.scheduleService.findAll(filters);
+  }
+
+  @Patch(':id/archive')
+  @ApiScheduleArchive()
+  @ApiResult({ type: ScheduleResponseDto })
+  archive(@Param('id') id: string, @Req() request: AuthRequest) {
+    return this.scheduleService.setArchived(id, true, request.session!.user.id);
+  }
+
+  @Patch(':id/restore')
+  @ApiScheduleRestore()
+  @ApiResult({ type: ScheduleResponseDto })
+  restore(@Param('id') id: string, @Req() request: AuthRequest) {
+    return this.scheduleService.setArchived(
+      id,
+      false,
+      request.session!.user.id,
+    );
+  }
+
+  @Delete(':id')
+  @ApiScheduleDelete()
+  @ApiResult({ message: 'schedule_deleted' })
+  delete(@Param('id') id: string, @Req() request: AuthRequest) {
+    return this.scheduleService.delete(id, request.session!.user.id);
   }
 
   @Patch(':id')

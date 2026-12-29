@@ -6,7 +6,15 @@ import { Prisma } from '../../generated/prisma/client';
 export class ScheduleAuthorizationService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async assertCanCreate(actor: string, tx: Prisma.TransactionClient = this.prisma) {
+  assertCanCreate(actor: string, tx: Prisma.TransactionClient = this.prisma) {
+    return this.assertCanManage(actor, actor, tx);
+  }
+
+  async assertCanManage(
+    actor: string,
+    createdByUserId: string,
+    tx: Prisma.TransactionClient = this.prisma,
+  ) {
     const user = await tx.user.findUnique({
       where: { id: actor },
       select: {
@@ -18,8 +26,9 @@ export class ScheduleAuthorizationService {
     if (
       user &&
       (user.isAdmin ||
-        user.managedTeams.length > 0 ||
-        user.managedOrganizations.length > 0)
+        (actor === createdByUserId &&
+          (user.managedTeams.length > 0 ||
+            user.managedOrganizations.length > 0)))
     ) {
       return;
     }

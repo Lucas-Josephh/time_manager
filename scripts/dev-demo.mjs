@@ -32,7 +32,12 @@ function main() {
   ];
 
   for (const args of commands) {
-    const { error, status, signal } = spawnSync('pnpm', args, {
+    // On Windows pnpm is a .cmd file, which only cmd.exe can run.
+    const [command, commandArgs] =
+      process.platform === 'win32'
+        ? ['cmd.exe', ['/d', '/c', 'pnpm', ...args]]
+        : ['pnpm', args];
+    const { error, status, signal } = spawnSync(command, commandArgs, {
       env,
       stdio: 'inherit',
     });

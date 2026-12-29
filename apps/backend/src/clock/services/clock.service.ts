@@ -6,11 +6,13 @@ import {
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ScheduleAssignmentService } from '../../schedule/services/assignment/schedule-assignment.service';
+import { isSameDay, startOfDay } from '../work-day';
 
 const sessionFields = {
   id: true,
   startedAt: true,
   endedAt: true,
+  globalInDay: true,
 } satisfies Prisma.WorkSessionSelect;
 
 @Injectable()
@@ -45,9 +47,26 @@ export class ClockService {
       throw new ConflictException('work_schedule_required');
     }
 
+    // The day's running total continues from the last session of the same day.
+    const { timezone } = assignment.workSchedule;
+    const previous = await this.prisma.workSession.findFirst({
+      where: { userId },
+      orderBy: { startedAt: 'desc' },
+      select: { globalInDay: true },
+    });
+    const globalInDay =
+      previous && isSameDay(previous.globalInDay, startedAt, timezone)
+        ? previous.globalInDay
+        : startOfDay(startedAt, timezone);
+
     try {
       const session = await this.prisma.workSession.create({
-        data: { userId, startedAt, workScheduleId: assignment.workScheduleId },
+        data: {
+          userId,
+          startedAt,
+          globalInDay,
+          workScheduleId: assignment.workScheduleId,
+        },
         select: sessionFields,
       });
       return { session };
@@ -63,10 +82,22 @@ export class ClockService {
   }
 
   async stop(userId: string, id: string) {
-    await this.prisma.workSession.updateMany({
+    const open = await this.prisma.workSession.findFirst({
       where: { id, userId, endedAt: null },
-      data: { endedAt: new Date() },
+      select: { startedAt: true, globalInDay: true },
     });
+    if (open) {
+      const endedAt = new Date();
+      // Add the hours, minutes and seconds of this session to the day's total.
+      const worked = Math.max(0, endedAt.getTime() - open.startedAt.getTime());
+      await this.prisma.workSession.updateMany({
+        where: { id, userId, endedAt: null },
+        data: {
+          endedAt,
+          globalInDay: new Date(open.globalInDay.getTime() + worked),
+        },
+      });
+    }
 
     const session = await this.prisma.workSession.findUnique({
       where: { id, userId },

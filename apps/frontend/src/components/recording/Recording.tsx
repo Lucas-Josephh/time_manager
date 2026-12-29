@@ -13,12 +13,23 @@ const formatTime = (date: string) =>
     minute: '2-digit',
   });
 
+const startOfToday = () => new Date(new Date().setHours(0, 0, 0, 0));
+
+/** The day's running total, or midnight today when it comes from another day. */
+const totalOfToday = (globalInDay?: string) => {
+  const total = globalInDay ? new Date(globalInDay) : null;
+  return total && total.toDateString() === new Date().toDateString()
+    ? total
+    : startOfToday();
+};
+
 export default function Recording() {
   const { notify } = useAppNotification();
   const [session, setSession] = useState<ClockSession | null>(null);
   const [now, setNow] = useState(0);
   const [isPending, setIsPending] = useState(true);
-  const [totalSeconds, setTotalSeconds] = useState(0);
+  // Midnight today plus the time worked today; it is saved by the server.
+  const [globalInDay, setGlobalInDay] = useState(startOfToday);
 
   const clockInStart = session !== null && session.endedAt === null;
   const startedAt = clockInStart ? session.startedAt : null;
@@ -32,6 +43,10 @@ export default function Recording() {
   const second = elapsed % 60;
 
   const clockOutAt = session?.endedAt ? formatTime(session.endedAt) : '00:00';
+  const totalSeconds = Math.max(
+    0,
+    Math.floor((globalInDay.getTime() - startOfToday().getTime()) / 1000),
+  );
   const clockedTotal = [totalSeconds / 3600, (totalSeconds / 60) % 60]
     .map((value) => String(Math.floor(value)).padStart(2, '0'))
     .join(':');
@@ -49,6 +64,7 @@ export default function Recording() {
       const result = await clockApi.start();
       setNow(Date.now());
       setSession(result.session);
+      setGlobalInDay(totalOfToday(result.session?.globalInDay));
     } catch (error) {
       showError(error);
     } finally {
@@ -65,11 +81,8 @@ export default function Recording() {
     try {
       const { session: ended } = await clockApi.stop(session.id);
       setSession(ended);
-      if (ended?.endedAt) {
-        const duration =
-          Date.parse(ended.endedAt) - Date.parse(ended.startedAt);
-        setTotalSeconds((total) => total + Math.floor(duration / 1000));
-      }
+      // The server added this session's hours, minutes and seconds to the total.
+      setGlobalInDay(totalOfToday(ended?.globalInDay));
     } catch (error) {
       showError(error);
     } finally {
@@ -83,6 +96,7 @@ export default function Recording() {
       .then((result) => {
         setNow(Date.now());
         setSession(result.session);
+        setGlobalInDay(totalOfToday(result.session?.globalInDay));
       })
       .catch((error) => console.warn('Unable to load the clock state', error))
       .finally(() => setIsPending(false));

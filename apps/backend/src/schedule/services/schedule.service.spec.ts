@@ -24,8 +24,12 @@ function makeSchedule(id = 'schedule-1') {
 function makeWeek(): WeeklyScheduleDto {
   return {
     MONDAY: [
-      { startTime: '09:00', endTime: '12:00' },
-      { startTime: '13:00', endTime: '17:00' },
+      {
+        startTime: '09:00',
+        lunchTime: '12:00',
+        backToWorkTime: '13:00',
+        endTime: '17:00',
+      },
     ],
     TUESDAY: [{ startTime: '10:00', endTime: '16:00' }],
     WEDNESDAY: [],

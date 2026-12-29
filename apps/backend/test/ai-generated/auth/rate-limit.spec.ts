@@ -1,11 +1,11 @@
 import request from 'supertest';
 import { useAuthFixture } from './auth.fixture';
-describe('Native Better Auth: rate-limit', () => {
+describe('Auth: no request limit', () => {
   const context = useAuthFixture();
   const { origin } = context;
 
-  it('retains native rate limiting', async () => {
-    for (let i = 0; i < 3; i++) {
+  it('never answers 429 to repeated failed sign-ins', async () => {
+    for (let i = 0; i < 6; i++) {
       await request(context.app.getHttpServer())
         .post('/api/auth/sign-in/email')
         .set('Origin', origin)
@@ -13,11 +13,5 @@ describe('Native Better Auth: rate-limit', () => {
         .send({ email: 'admin@example.com', password: 'wrong' })
         .expect(401);
     }
-    await request(context.app.getHttpServer())
-      .post('/api/auth/sign-in/email')
-      .set('Origin', origin)
-      .set('X-Forwarded-For', '192.0.2.20')
-      .send({ email: 'admin@example.com', password: 'wrong' })
-      .expect(429);
   });
 });

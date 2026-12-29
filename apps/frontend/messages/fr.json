@@ -6,6 +6,7 @@
     "firstName": "Prénom",
     "lastName": "Nom",
     "phone": "Téléphone",
+    "organization": "Organisation",
     "email": "Adresse e-mail",
     "password": "Mot de passe",
     "temporaryPassword": "Mot de passe temporaire",
@@ -45,6 +46,7 @@
       "firstName": "Jean",
       "lastName": "Dupont",
       "phone": "Ex. : 06 12 34 56 78",
+      "organization": "Choisir une organisation",
       "email": "vous@exemple.com"
     },
     "validation": {

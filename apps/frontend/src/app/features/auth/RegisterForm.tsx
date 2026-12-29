@@ -8,14 +8,15 @@ import {
   PhoneOutlined,
   UserOutlined,
 } from '@ant-design/icons';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import useAppNotification from '@/hooks/useAppNotification';
 import Button from '@/components/button/Button';
 import InputMessage from '@/components/input/InputMessage';
 import ActionModal from '@/components/modal/ActionModal';
 import MessageCard from '@/components/message-card/MessageCard';
-import { userApi } from '@/lib/api';
+import { organizationApi, userApi, type OrganizationList } from '@/lib/api';
+import Select from '@/components/input/Select';
 
 const PASSWORD_LENGTH = 12;
 
@@ -77,6 +78,11 @@ export default function RegisterForm() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const [organizations, setOrganizations] = useState<OrganizationList['items']>(
+    [],
+  );
+  const [organizationId, setOrganizationId] = useState('');
 
   const [formData, setFormData] = useState({
     firstName: '',
@@ -187,6 +193,7 @@ export default function RegisterForm() {
       email: '',
       password: '',
     });
+    setOrganizationId('');
     setErrors({});
     setIsModalOpen(false);
   };
@@ -234,6 +241,21 @@ export default function RegisterForm() {
       setIsSubmitting(false);
     }
   };
+
+  useEffect(() => {
+    let isCancelled = false;
+
+    organizationApi
+      .getAll()
+      .then(({ items }) => {
+        if (!isCancelled) setOrganizations(items);
+      })
+      .catch(() => {});
+
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
 
   return (
     <form
@@ -291,6 +313,18 @@ export default function RegisterForm() {
         </div>
         <InputMessage type="error" message={errors.names} id="names-error" />
       </div>
+      <Select
+        id="organization"
+        name="organization"
+        label={common('organization')}
+        placeholder={t('placeholders.organization')}
+        value={organizationId}
+        onChange={setOrganizationId}
+        options={organizations.map((organization) => ({
+          value: organization.id,
+          label: organization.name,
+        }))}
+      />
       <Input
         id="phone"
         name="phone"

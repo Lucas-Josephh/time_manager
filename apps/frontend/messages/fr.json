@@ -158,14 +158,18 @@
       "clockOut": "Départ prévu",
       "team": "Équipe technique · Bureau",
       "lunchDuration": "{minutes} minutes",
-      "target": "Objectif : {duration}"
+      "target": "Objectif : {duration}",
+      "empty": "Aucun horaire prévu aujourd'hui."
     },
     "cards": {
       "hoursWorked": "Heures travaillées cette semaine",
       "vsLastWeek": "{change} par rapport à la semaine dernière",
+      "nothingToCompare": "Pas de comparaison avec la semaine dernière",
+      "hoursExpected": "Heures prévues cette semaine",
       "stillToLog": "{duration} restant à pointer",
-      "days": "{count, plural, one {# jour} other {# jours}}",
-      "daysUsed": "{count, plural, one {# jour utilisé} other {# jours utilisés}} cette année"
+      "targetReached": "Objectif atteint",
+      "noSchedule": "Aucun horaire prévu cette semaine",
+      "overtime": "Heures supplémentaires cette semaine"
     },
     "weeklyActivity": {
       "title": "Activité de la semaine",

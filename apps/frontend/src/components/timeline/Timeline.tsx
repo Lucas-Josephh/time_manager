@@ -7,6 +7,7 @@ export default function TimeLine({
   title,
   subtitle,
   element,
+  emptyText,
 }: {
   title: string;
   subtitle: string;
@@ -16,6 +17,8 @@ export default function TimeLine({
     description: string;
     current: boolean;
   }[];
+  /** Shown when there is nothing to list. */
+  emptyText?: string;
 }) {
   const t = useTranslations('ClockCard');
   const locale = useLocale();
@@ -30,6 +33,11 @@ export default function TimeLine({
       type="table"
     >
       <div className="extranet-timeline-container">
+        {element.length === 0 && emptyText && (
+          <p className="extranet-timeline-container-content__description">
+            {emptyText}
+          </p>
+        )}
         {element.map((item, index) => (
           <div
             className={`extranet-timeline-container-content ${item.current ? 'extranet-timeline-container-content__selected' : ''}`}

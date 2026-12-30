@@ -50,6 +50,7 @@ describe('summarizeDay', () => {
       lunchEnd: at('13:01'),
       clockOut: at('22:02'),
       workedMinutes: 419,
+      plannedMinutes: 420,
       status: 'completed',
     });
   });
@@ -114,6 +115,16 @@ describe('summarizeDay', () => {
     expect(
       summarize([session('09:00', '12:00')], [withBreak], at('12:30')).status,
     ).toBeNull();
+  });
+
+  it('gives the planned time without the break, and none on a day off', () => {
+    const planned = (assignments: ReturnType<typeof assignment>[]) =>
+      summarize([], assignments).plannedMinutes;
+
+    expect(planned([withBreak])).toBe(420);
+    expect(planned([withoutBreak])).toBe(240);
+    expect(planned([assignment([])])).toBe(0);
+    expect(planned([])).toBe(0);
   });
 
   it('uses the schedule in force on the day', () => {

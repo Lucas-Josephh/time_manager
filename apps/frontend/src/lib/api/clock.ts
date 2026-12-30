@@ -22,6 +22,8 @@ export type ClockDay = {
   lunchEnd: string | null;
   clockOut: string | null;
   workedMinutes: number;
+  /** From the schedule, without the break; 0 on a day off. */
+  plannedMinutes: number;
   /**
    * "review" above the daily limit. Null until the day ends, and for a day off
    * left unworked.

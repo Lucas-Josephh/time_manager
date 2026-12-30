@@ -158,14 +158,18 @@
       "clockOut": "Expected clock out",
       "team": "Engineering Team · Office",
       "lunchDuration": "{minutes} minutes",
-      "target": "{duration} target"
+      "target": "{duration} target",
+      "empty": "No hours planned today."
     },
     "cards": {
       "hoursWorked": "Hours worked this week",
       "vsLastWeek": "{change} vs last week",
+      "nothingToCompare": "No comparison with last week",
+      "hoursExpected": "Hours expected this week",
       "stillToLog": "{duration} still to log",
-      "days": "{count, plural, one {# day} other {# days}}",
-      "daysUsed": "{count, plural, one {# day used} other {# days used}} this year"
+      "targetReached": "Target reached",
+      "noSchedule": "No hours planned this week",
+      "overtime": "Overtime this week"
     },
     "weeklyActivity": {
       "title": "Weekly activity",

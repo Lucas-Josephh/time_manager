@@ -29,6 +29,15 @@ export function workingWeek(weekOf: Date) {
   };
 }
 
+/** Monday of last week and Sunday of this week, as API dates. */
+export function lastTwoWeeks(today: Date) {
+  const monday = mondayOf(today);
+  return {
+    from: toIsoDate(addDays(monday, -7)),
+    to: toIsoDate(addDays(monday, 6)),
+  };
+}
+
 /** Monday to Sunday of the week of `weekOf`: "28 déc. – 3 janv. 2027". */
 export function formatWeek(weekOf: Date, locale: string) {
   const monday = mondayOf(weekOf);

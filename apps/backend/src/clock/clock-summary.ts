@@ -27,8 +27,15 @@ export type ClockDay = {
   lunchEnd: Date | null;
   clockOut: Date | null;
   workedMinutes: number;
+  plannedMinutes: number;
   status: ClockDayStatus | null;
 };
+
+/** Minutes since midnight of a schedule time (H:mm or HH:mm). */
+function toMinutes(time: string): number {
+  const [hours, minutes] = time.split(':').map(Number);
+  return hours * 60 + minutes;
+}
 
 /** The gap between two sessions that covers most of the planned break. */
 function findLunch(sessions: Session[], planned: Period): Period | null {
@@ -74,10 +81,10 @@ export function summarizeDay(
 
   const weekday =
     SCHEDULE_DAYS[(new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7];
-  const planned = slotsToDay(
+  const slots =
     schedule?.days.find(({ dayOfWeek }) => dayOfWeek === weekday)?.timeSlots ??
-      [],
-  );
+    [];
+  const planned = slotsToDay(slots);
 
   const ofDay = sessions.filter(
     ({ startedAt }) => startedAt >= start && startedAt < end,
@@ -114,6 +121,11 @@ export function summarizeDay(
     lunchEnd: lunch?.end ?? null,
     clockOut,
     workedMinutes: Math.floor(workedMs / 60_000),
+    plannedMinutes: slots.reduce(
+      (total, { startTime, endTime }) =>
+        total + toMinutes(endTime) - toMinutes(startTime),
+      0,
+    ),
     status,
   };
 }

@@ -3,6 +3,7 @@ import {
   formatDay,
   formatFullDate,
   formatWeek,
+  lastTwoWeeks,
   shiftWeeks,
   splitMinutes,
   toIsoDate,
@@ -22,6 +23,13 @@ describe('week navigation', () => {
       from: '2026-12-21',
       to: '2026-12-25',
     });
+  });
+
+  it('requests last week and this one for the dashboard', () => {
+    const expected = { from: '2026-12-21', to: '2027-01-03' };
+
+    expect(lastTwoWeeks(today)).toEqual(expected);
+    expect(lastTwoWeeks(new Date(2027, 0, 3))).toEqual(expected);
   });
 
   it('keeps a Sunday in the week that ends on it', () => {

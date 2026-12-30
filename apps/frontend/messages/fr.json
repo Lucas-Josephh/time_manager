@@ -77,6 +77,7 @@
     },
     "createTeam": {
       "title": "Créer une équipe",
+      "description": "Renseignez les informations de l’équipe pour la créer.",
       "nameLabel": "Nom de l'équipe",
       "namePlaceholder": "Ex. : Marketing",
       "organizationLabel": "Organisation",

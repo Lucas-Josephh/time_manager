@@ -248,8 +248,8 @@ export default function CreateTeamModal({
       open={open}
       onClose={handleClose}
       icon={<UserRoundGroup />}
-      title="Create team"
-      description="Enter the team's details to create one."
+      title={t('title')}
+      description={t('description')}
       primaryAction={{
         label: t('create'),
         onClick: handleSubmit,

@@ -73,6 +73,7 @@
     },
     "createTeam": {
       "title": "Create team",
+      "description": "Enter the team's details to create one.",
       "nameLabel": "Team name",
       "namePlaceholder": "e.g. Marketing",
       "organizationLabel": "Organization",

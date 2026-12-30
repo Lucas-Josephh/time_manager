@@ -14,6 +14,7 @@ import { Test } from '@nestjs/testing';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { TeamController } from '../src/team/controllers/team.controller';
 import { TeamService } from '../src/team/services/team.service';
+import { TeamGroupsService } from '../src/team/services/team-groups.service';
 import { OrganizationController } from '../src/organization/controllers/organization.controller';
 import { OrganizationService } from '../src/organization/services/organization.service';
 
@@ -37,6 +38,7 @@ describe('Shared API documentation', () => {
         { provide: PrismaService, useValue: {} },
         { provide: AuthService, useValue: {} },
         { provide: TeamService, useValue: {} },
+        { provide: TeamGroupsService, useValue: {} },
         { provide: UserService, useValue: {} },
         { provide: OrganizationService, useValue: {} },
       ],

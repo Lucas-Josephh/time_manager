@@ -90,6 +90,9 @@ export class OrganizationService {
           actor,
           tx,
         );
+        if (filters.manageable && scope !== null) {
+          where.id = { in: scope };
+        }
         const teamWhere = readableTeamsWhere(actor, scope);
         const page = await paginate<OrganizationListItemDto>(
           filters,

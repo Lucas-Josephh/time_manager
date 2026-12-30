@@ -189,6 +189,50 @@ describe('Team membership permissions by actor', () => {
   it('requires explicit candidate usage', async () => {
     await request(app.getHttpServer()).get('/api/team/available-users').expect(400);
   });
+  it('lets organization managers list and assign creation candidates in descendants', async () => {
+    actor = 'org-manager';
+    users.push({ id: 'outside-free', organizationId: 'external', teamId: null });
+    const { body } = await request(app.getHttpServer())
+      .get('/api/team/available-users')
+      .query({ usage: 'member', organizationId: 'deep' }).expect(200);
+    const ids = body.data.map((candidate: { id: string }) => candidate.id);
+    expect(ids.sort()).toEqual(['available', 'deep-user', 'org-manager', 'sibling-user']);
+    await request(app.getHttpServer()).post('/api/team')
+      .send({ name: 'New', organizationId: 'deep', memberIds: ids }).expect(201);
+    for (const id of ids) expect(user(id).teamId).toBe('created');
+    expect(user('outside-free').teamId).toBeNull();
+  });
+  it.each([
+    ['org-manager', 'external'],
+    ['team-manager', 'child'],
+    ['available', 'child'],
+  ])('rejects creation candidates and creation by %s in %s', async (role, organizationId) => {
+    actor = role;
+    await request(app.getHttpServer()).get('/api/team/available-users')
+      .query({ usage: 'member', organizationId }).expect(403);
+    await request(app.getHttpServer()).post('/api/team')
+      .send({ name: 'New', organizationId }).expect(403);
+  });
+  it('keeps unrestricted creation candidates admin-only without an organization', async () => {
+    await request(app.getHttpServer()).get('/api/team/available-users?usage=member').expect(200);
+    actor = 'org-manager';
+    await request(app.getHttpServer()).get('/api/team/available-users?usage=member').expect(403);
+  });
+  it('lets admins list unassigned users across organizations for creation', async () => {
+    const { body } = await request(app.getHttpServer()).get('/api/team/available-users')
+      .query({ usage: 'member', organizationId: 'external' }).expect(200);
+    expect(body.data.map((candidate: { id: string }) => candidate.id).sort()).toEqual([
+      'admin', 'available', 'deep-user', 'org-manager', 'sibling-user', 'unassigned',
+    ]);
+  });
+  it('rejects missing organizations and ambiguous candidate targets', async () => {
+    await request(app.getHttpServer()).get('/api/team/available-users')
+      .query({ usage: 'member', organizationId: 'missing' }).expect(404);
+    await request(app.getHttpServer()).get('/api/team/available-users')
+      .query({ usage: 'member', organizationId: 'child', teamId: 'target' }).expect(400);
+    await request(app.getHttpServer()).get('/api/team/available-users')
+      .query({ usage: 'member', organizationId: '' }).expect(400);
+  });
   it('rolls back creation and earlier assignments if a transfer fails', async () => {
     await request(app.getHttpServer()).post('/api/team').send({ name: 'New', organizationId: 'child', memberIds: ['available', 'missing'] }).expect(409);
     expect(user('available').teamId).toBeNull();

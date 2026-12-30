@@ -57,6 +57,7 @@ Session requise. Les organisations sont accessibles à toute session. Le total e
 - Type.
 - Parent direct.
 - Responsable.
+- Avec \`manageable=true\`, limiter aux organisations où le demandeur peut créer une équipe : toutes pour un administrateur, organisations gérées et descendants pour un responsable, aucune pour un simple membre ou responsable d’équipe sans organisation gérée.
 
 ### Résultat
 - Tri par **nom**, puis par **identifiant**.

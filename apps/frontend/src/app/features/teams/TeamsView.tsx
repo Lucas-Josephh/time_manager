@@ -93,9 +93,7 @@ export default function TeamsView() {
 
   const user = session?.user;
   const canCreateTeam = Boolean(user?.isAdmin || user?.isOrganizationManager);
-  const canCreateOrganization = Boolean(
-    user?.isAdmin || user?.isOrganizationManager,
-  );
+  const canCreateOrganization = Boolean(user?.isAdmin);
   const hasEligibleOrganization = organizations.length > 0;
   const hasNoTeams = teams.length === 0;
   const needsOrganizations = canCreateTeam || canCreateOrganization;
@@ -166,7 +164,7 @@ export default function TeamsView() {
 
   const loadOrganizations = useCallback(
     (signal?: AbortSignal) => {
-      return fetch('/api/organizations?all=true', { signal })
+      return fetch('/api/organizations?all=true&manageable=true', { signal })
         .then((response) => {
           if (!response.ok) {
             throw new Error(organizationsTranslations('loadFailed'));

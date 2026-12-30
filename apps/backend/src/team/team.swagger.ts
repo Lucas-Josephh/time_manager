@@ -124,7 +124,7 @@ export function ApiTeamFindAvailableUsers() {
   return applyDecorators(
     ApiOperation({
       summary: 'Lister les utilisateurs accessibles pour constituer une équipe',
-      description: `- **member** liste les utilisateurs sans équipe. Sans \`teamId\`, seuls les administrateurs ont accès à la liste, toutes organisations confondues. Avec \`teamId\`, les droits sur l’équipe cible et le périmètre des candidats sont vérifiés. Le manager de la cible est exclu.
+      description: `- **member** liste les utilisateurs sans équipe. À la création, fournir \`organizationId\` : droits de création requis dans cette organisation ; candidats dans le périmètre d’affectation du demandeur. Sans \`teamId\` ni \`organizationId\`, seuls les administrateurs ont accès à la liste, toutes organisations confondues. Avec \`teamId\`, les droits sur l’équipe cible et le périmètre des candidats sont vérifiés. Le manager de la cible est exclu. Les deux identifiants sont mutuellement exclusifs.
 - **transfer** liste les membres des autres équipes accessibles. \`teamId\` est requis.
 - **manager** liste les utilisateurs qui ne sont pas membres de l’équipe cible. \`teamId\` est requis.`,
     }),
@@ -133,7 +133,7 @@ export function ApiTeamFindAvailableUsers() {
     ApiErrorResponse(
       HttpStatus.FORBIDDEN,
       'forbidden',
-      'Administrateur requis sans teamId ou droits de gestion insuffisants sur l’équipe cible.',
+      'Administrateur requis sans cible, ou droits de création ou de gestion insuffisants sur la cible.',
     ),
   );
 }

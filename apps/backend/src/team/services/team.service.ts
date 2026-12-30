@@ -222,10 +222,13 @@ export class TeamService {
     );
   }
 
-  async findAvailableUsers(actor: string, { usage, teamId }: AvailableUsersQueryDto) {
+  async findAvailableUsers(actor: string, { usage, teamId, organizationId }: AvailableUsersQueryDto) {
+    if (teamId !== undefined && organizationId !== undefined)
+      throw new BadRequestException('ambiguous_candidate_target');
+
     if (teamId === undefined) {
       if (usage !== 'member') throw new BadRequestException('team_id_required');
-      return this.members.findUnassignedUsersForCreation(actor);
+      return this.members.findUnassignedUsersForCreation(actor, organizationId);
     }
 
     if (usage !== 'manager')

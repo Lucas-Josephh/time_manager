@@ -104,6 +104,16 @@ export default function CreateTeamModal({
     setIsEmployeeSelectVisible(false);
   };
 
+  const handleSelectOrganization = (value: string) => {
+    setOrganizationId(value);
+    setSelectedManager(undefined);
+    setSelectedEmployees([]);
+    setEmployeesWithoutTeam([]);
+    setEmployeesError(null);
+    setIsEmployeeSelectVisible(false);
+    setSubmitError(null);
+  };
+
   const resetForm = () => {
     setFormData({
       name: '',
@@ -113,6 +123,9 @@ export default function CreateTeamModal({
     setOrganizationId('');
     setSelectedEmployees([]);
     setIsEmployeeSelectVisible(false);
+    setEmployeesWithoutTeam([]);
+    setEmployeesError(null);
+    setIsLoadingEmployees(false);
     setSubmitError(null);
   };
 
@@ -180,7 +193,7 @@ export default function CreateTeamModal({
   };
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || !selectedOrganizationId) return;
 
     const controller = new AbortController();
 
@@ -190,7 +203,11 @@ export default function CreateTeamModal({
       setEmployeesWithoutTeam([]);
 
       try {
-        const response = await fetch('/api/team/available-users?usage=member', {
+        const query = new URLSearchParams({
+          usage: 'member',
+          organizationId: selectedOrganizationId,
+        });
+        const response = await fetch(`/api/team/available-users?${query}`, {
           signal: controller.signal,
         });
 
@@ -224,7 +241,7 @@ export default function CreateTeamModal({
     void loadEmployees();
 
     return () => controller.abort();
-  }, [open, t]);
+  }, [open, selectedOrganizationId, t]);
 
   return (
     <ActionModal
@@ -264,7 +281,7 @@ export default function CreateTeamModal({
             label: organization.name,
             value: organization.id,
           }))}
-          onChange={(value: string) => setOrganizationId(value)}
+          onChange={handleSelectOrganization}
           disabled={isSubmitting}
         />
         {selectedManager ? (

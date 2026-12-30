@@ -3,6 +3,7 @@ import {
   ArrayUnique,
   IsIn,
   IsNotEmpty,
+  IsOptional,
   IsString,
   ValidateIf,
 } from 'class-validator';
@@ -48,7 +49,7 @@ export class AvailableUsersQueryDto {
 
   @ApiPropertyOptional({
     description:
-      'Équipe cible. Obligatoire pour transfer et manager. Seuls les administrateurs peuvent omettre teamId avec usage=member.',
+      'Équipe cible. Obligatoire pour transfer et manager. Pour créer une équipe avec usage=member, fournir organizationId ; seuls les administrateurs peuvent omettre les deux.',
   })
   @ValidateIf((query: AvailableUsersQueryDto, value: unknown) =>
     query.usage !== 'member' || value !== undefined,
@@ -57,4 +58,13 @@ export class AvailableUsersQueryDto {
   @IsString()
   @IsNotEmpty()
   teamId?: string;
+
+  @ApiPropertyOptional({
+    description: 'Organisation cible à la création (usage=member, sans teamId). Droits de création requis dans cette organisation.',
+  })
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @IsNotEmpty()
+  organizationId?: string;
 }

@@ -108,7 +108,7 @@
     "office": "Office",
     "currentSession": "Current session",
     "lastSession": "Last session",
-    "clockedOutAt": "Clocked out at",
+    "clockedInAt": "Clocked in at",
     "totalToday": "Total today",
     "clockIn": "Clock in",
     "clockOut": "Clock out",

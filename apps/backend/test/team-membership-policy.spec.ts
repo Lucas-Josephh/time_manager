@@ -90,6 +90,7 @@ describe('Team membership permissions by actor', () => {
   afterAll(async () => { await app.close(); });
   beforeEach(() => {
     jest.clearAllMocks();
+    prisma.workSession.count.mockResolvedValue(0);
     actor = 'admin';
     teams = [
       { id: 'target', name: 'Target', organizationId: 'child', managerId: 'team-manager' },
@@ -205,13 +206,51 @@ describe('Team membership permissions by actor', () => {
     // The global count keeps the actor's scope and ignores the filters.
     const [[all], [withFilter]] = prisma.workSession.count.mock.calls;
     expect(withFilter).toEqual(all);
-    const { team: scope } = all.where.user as { team: Row };
+    const { team: { is: scope } } = all.where.user as { team: { is: Row } };
     expect(teams.filter(t => matches(t, scope)).map(t => t.id).sort()).toEqual(['source', 'target']);
+    expect(response.body.data.statistics.membersCount).toBe(2);
+    expect(filtered.body.data.statistics.membersCount).toBe(2);
+    expect(prisma.user.count).toHaveBeenCalledWith({
+      where: { teamId: { not: null }, team: { is: scope } },
+    });
   });
   it('lists only a team manager’s own teams', async () => {
     actor = 'team-manager';
     const response = await request(app.getHttpServer()).get('/api/team').expect(200);
     expect(response.body.data.items.map((t: { id: string }) => t.id)).toEqual(['target']);
+    expect(response.body.data.statistics.membersCount).toBe(1);
+  });
+  it.each([
+    ['admin', 10, 3],
+    ['org-manager', 2, 1],
+    ['team-manager', 1, 1],
+  ] as const)('returns attendance within the role scope of %s', async (role, membersCount, workingNowCount) => {
+    actor = role;
+    const sessions = [
+      { userId: 'unassigned', endedAt: null, cancelledAt: null },
+      { userId: 'team-manager', endedAt: null, cancelledAt: null },
+      { userId: 'external-user', endedAt: null, cancelledAt: null },
+      { userId: 'busy', endedAt: new Date(), cancelledAt: null },
+      { userId: 'available', endedAt: null, cancelledAt: new Date() },
+    ];
+    prisma.workSession.count.mockImplementation(async ({ where }) => {
+      const { user: userScope, ...sessionScope } = where;
+      return sessions.filter(session =>
+        matches(session, sessionScope) && matches(user(session.userId), userScope as Row),
+      ).length;
+    });
+
+    for (const query of [{}, { organizationId: 'external' }, { page: 2, limit: 1 }]) {
+      const { body } = await request(app.getHttpServer()).get('/api/team').query(query).expect(200);
+      expect(body.data.statistics).toEqual({ membersCount, workingNowCount });
+    }
+  });
+  it('counts company users for an admin even when no teams exist', async () => {
+    teams = [];
+    users.forEach(item => { item.teamId = null; });
+    const { body } = await request(app.getHttpServer()).get('/api/team').expect(200);
+    expect(body.data.items).toEqual([]);
+    expect(body.data.statistics).toEqual({ membersCount: 10, workingNowCount: 0 });
   });
   it('rejects deleting a team with members', async () => {
     user('available').teamId = 'target';

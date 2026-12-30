@@ -112,7 +112,9 @@ Session requise. Admin : toutes les équipes. Manager d’organisation : ses org
 ### Statistiques
 - \`workingNowCount\` : membres de l’équipe dont une session est en cours. Le responsable n’est pas compté.
 - \`workedMinutesThisWeek\` : minutes travaillées par les membres actuels depuis lundi à minuit (Europe/Paris), sessions en cours incluses. Une session commencée avant lundi compte à partir de lundi.
-- \`data.statistics.workingNowCount\` : total sur toutes les équipes accessibles, indépendamment des filtres et de la page.`,
+- \`data.statistics.workingNowCount\` : utilisateurs avec une session ouverte non annulée dans le périmètre global.
+- \`data.statistics.membersCount\` : nombre total d’utilisateurs du même périmètre, pour calculer le pourcentage de présence (0 % si aucun utilisateur).
+- Périmètre global : tous les utilisateurs de l’entreprise pour un admin, y compris sans équipe ; membres des équipes accessibles pour un manager. Ces deux compteurs sont indépendants des filtres et de la page.`,
     }),
     ApiValidationError(),
   );

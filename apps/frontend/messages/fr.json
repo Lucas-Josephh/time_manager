@@ -55,7 +55,8 @@
     "acrossDepartments": "Dans {count, plural, one {# département} other {# départements}}",
     "activeContracts": "Contrats actifs",
     "workingNow": "Au travail actuellement",
-    "companyPercentage": "% de l'entreprise",
+    "companyPercentage": "{percentage} de l’entreprise",
+    "teamsPercentage": "{percentage} des membres de vos équipes",
     "noTeams": {
       "title": "Aucune équipe pour le moment",
       "createDescription": "Créez votre première équipe pour regrouper vos collaborateurs.",

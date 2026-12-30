@@ -19,6 +19,7 @@ describe('Shared list pagination', () => {
     prisma.user.findUnique.mockResolvedValue({ id: 'admin', isAdmin: true });
     prisma.workSession.findMany.mockResolvedValue([]);
     prisma.workSession.count.mockResolvedValue(0);
+    prisma.user.count.mockResolvedValue(0);
     prisma.$transaction.mockImplementation(queries =>
       typeof queries === 'function' ? queries(prisma) : Promise.all(queries),
     );
@@ -63,7 +64,7 @@ describe('Shared list pagination', () => {
       expect(response.body.data).toEqual({ items: [], meta: {
         total, page: 5, limit: 10, totalPages: Math.ceil(total / 10),
         ...(model === 'organization' ? organizationKpis : {}),
-      }, ...(model === 'team' ? { statistics: { workingNowCount: 0 } } : {}) });
+      }, ...(model === 'team' ? { statistics: { workingNowCount: 0, membersCount: 0 } } : {}) });
     });
 
     it.each([{ page: 0 }, { page: 1.5 }, { page: 'abc' }, { limit: 0 }, { limit: 101 }, { limit: 2.5 }])(

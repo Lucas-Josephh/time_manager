@@ -57,6 +57,7 @@ export type TeamsResponse = {
     items: Team[];
     statistics: {
       workingNowCount: number;
+      membersCount: number;
     };
     meta: {
       total: number;
@@ -79,6 +80,7 @@ export default function TeamsView() {
   const [teamCount, setTeamCount] = useState(0);
   const [statistics, setStatistics] = useState({
     workingNowCount: 0,
+    membersCount: 0,
   });
   const [isLoadingTeams, setIsLoadingTeams] = useState(true);
   const [teamsError, setTeamsError] = useState(false);
@@ -296,6 +298,8 @@ export default function TeamsView() {
             employeesCount={employeesCount}
             departmentCount={departmentCount}
             workingNowCount={statistics.workingNowCount}
+            membersCount={statistics.membersCount}
+            isAdmin={Boolean(user?.isAdmin)}
           />
           <div className="teams-list">
             {teams.map((team) => (

@@ -2,13 +2,15 @@
 
 import { Card } from '@/components/card/Card';
 import { Clock, Target, TrendingUp } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 
 type TeamsStatisticsProps = {
   teamCount: number;
   employeesCount: number;
   departmentCount: number;
   workingNowCount: number;
+  membersCount: number;
+  isAdmin: boolean;
 };
 
 export default function TeamsStatistics({
@@ -16,9 +18,13 @@ export default function TeamsStatistics({
   employeesCount,
   departmentCount,
   workingNowCount,
+  membersCount,
+  isAdmin,
 }: TeamsStatisticsProps) {
   const t = useTranslations('TeamsPage');
   const navigation = useTranslations('Navigation');
+  const format = useFormatter();
+  const workingNowRatio = membersCount > 0 ? workingNowCount / membersCount : 0;
 
   return (
     <div className="teams-view_statistics">
@@ -42,7 +48,12 @@ export default function TeamsStatistics({
         subtitle={t('workingNow')}
         icon={TrendingUp}
         iconColor="var(--color-success)"
-        footer={t('companyPercentage')}
+        footer={t(isAdmin ? 'companyPercentage' : 'teamsPercentage', {
+          percentage: format.number(workingNowRatio, {
+            style: 'percent',
+            maximumFractionDigits: 0,
+          }),
+        })}
       >
         <h2>{workingNowCount}</h2>
       </Card>

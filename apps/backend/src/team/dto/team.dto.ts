@@ -199,9 +199,19 @@ export class TeamListStatisticsDto {
   @ApiProperty({
     type: 'integer',
     minimum: 0,
+    example: 30,
+    description:
+      'Dénominateur du taux de présence : tous les utilisateurs pour un administrateur (même sans équipe), ou les membres des équipes accessibles pour un manager. Indépendant des filtres et de la page.',
+  })
+  membersCount!: number;
+
+  @Expose()
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
     example: 18,
     description:
-      'Membres au travail dans toutes les équipes accessibles, indépendamment des filtres et de la page.',
+      'Utilisateurs au travail : toute l’entreprise pour un administrateur (même sans équipe), ou les membres des équipes accessibles pour un manager. Sessions ouvertes non annulées uniquement. Indépendant des filtres et de la page.',
   })
   workingNowCount!: number;
 }

@@ -172,8 +172,9 @@ export class TeamService {
 
   /**
    * Return the readable teams matching the filters, with their attendance
-   * statistics. The global count covers every readable team, regardless of the
-   * filters and the requested page.
+   * statistics. Global counts cover every user for admins (including users
+   * without a team), or members of readable teams for managers, regardless of
+   * the filters and the requested page.
    *
    * @param filters
    * @param actor
@@ -206,11 +207,16 @@ export class TeamService {
           }));
           return [items, total];
         });
+        // Only admins receive an unrestricted (empty) team read scope.
+        const userScope: Prisma.UserWhereInput = Object.keys(scope).length
+          ? { teamId: { not: null }, team: { is: scope } }
+          : {};
         const workingNowCount = await this.statistics.countWorkingNow(
           tx,
-          scope,
+          userScope,
         );
-        return { ...page, statistics: { workingNowCount } };
+        const membersCount = await tx.user.count({ where: userScope });
+        return { ...page, statistics: { workingNowCount, membersCount } };
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
     );

@@ -64,20 +64,20 @@ export class TeamStatisticsService {
   }
 
   /**
-   * Count the members currently working across all teams in the given scope.
+   * Count the users currently working within the given user scope.
    *
    * @param tx
-   * @param scope
+   * @param userScope
    */
   countWorkingNow(
     tx: Prisma.TransactionClient,
-    scope: Prisma.TeamWhereInput,
+    userScope: Prisma.UserWhereInput,
   ): Promise<number> {
     return tx.workSession.count({
       where: {
         endedAt: null,
         cancelledAt: null,
-        user: { teamId: { not: null }, team: scope },
+        user: userScope,
       },
     });
   }

@@ -51,7 +51,8 @@
     "acrossDepartments": "Across {count, plural, one {# department} other {# departments}}",
     "activeContracts": "Active contracts",
     "workingNow": "Working now",
-    "companyPercentage": "% of the company",
+    "companyPercentage": "{percentage} of the company",
+    "teamsPercentage": "{percentage} of your teams’ members",
     "noTeams": {
       "title": "No teams yet",
       "createDescription": "Create your first team to bring your colleagues together.",

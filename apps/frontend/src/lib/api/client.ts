@@ -38,10 +38,30 @@ apiClient.interceptors.response.use(undefined, (error: unknown) => {
   );
 });
 
-/** Send a request and unwrap the backend's { success, message, data } envelope. */
-export async function request<T>(config: AxiosRequestConfig): Promise<T> {
+/** Reads under way, by URL: a second identical one shares the first answer. */
+const pendingReads = new Map<string, Promise<unknown>>();
+
+async function send<T>(config: AxiosRequestConfig): Promise<T> {
   const response = await apiClient.request<ApiResponse<T>>(config);
   return response.data.data;
+}
+
+/** Send a request and unwrap the backend's { success, message, data } envelope. */
+export function request<T>(config: AxiosRequestConfig): Promise<T> {
+  if ((config.method ?? 'get').toLowerCase() !== 'get') {
+    // A read sent before the change may be outdated: do not share it anymore.
+    return send<T>(config).finally(() => pendingReads.clear());
+  }
+
+  const url = apiClient.getUri(config);
+  const pending = pendingReads.get(url) as Promise<T> | undefined;
+  if (pending) return pending;
+
+  const read = send<T>(config).finally(() => {
+    if (pendingReads.get(url) === read) pendingReads.delete(url);
+  });
+  pendingReads.set(url, read);
+  return read;
 }
 
 /** Outcome of a call that returns no data. `message` is the backend code, when there is one. */
@@ -59,6 +79,8 @@ export async function requestResult(
       return { success: false, message: error.message };
     }
     throw error;
+  } finally {
+    pendingReads.clear();
   }
 }
 

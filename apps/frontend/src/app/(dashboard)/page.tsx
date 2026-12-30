@@ -5,7 +5,6 @@ import TimeLine from '@/components/timeline/Timeline';
 import { getCurrentTimeline } from '../utils/timelineCurrent';
 import { Card } from '@/components/card/Card';
 import { Clock, Target, TrendingUp } from 'lucide-react';
-import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { clockApi, type ClockDay } from '@/lib/api';
@@ -193,10 +192,6 @@ export default function Home() {
           title={t('recentActivity.title')}
           subtitle={t('recentActivity.subtitle')}
         ></Card>
-      </div>
-
-      <div>
-        <Link href="/register">{t('createUser')}</Link>
       </div>
     </main>
   );

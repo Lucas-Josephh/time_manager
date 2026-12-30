@@ -14,7 +14,30 @@ class ClockSessionDto {
   startedAt!: Date;
 
   @Expose()
-  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    nullable: true,
+    description: 'Début de la pause déjeuner, null tant qu’elle n’est pas pointée.',
+  })
+  lunchAt!: Date | null;
+
+  @Expose()
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    nullable: true,
+    description: 'Retour de la pause déjeuner, null tant qu’il n’est pas pointé.',
+  })
+  backToWorkAt!: Date | null;
+
+  @Expose()
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    nullable: true,
+    description: 'Départ de la journée, null tant que la session est ouverte.',
+  })
   endedAt!: Date | null;
 }
 

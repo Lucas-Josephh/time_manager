@@ -147,26 +147,25 @@ export function buildDemoScenario(now: Date) {
       const slots = schedule.days.create.find(
         (entry) => entry.dayOfWeek === weekday,
       )!.timeSlots.create;
-      for (const [index, slot] of slots.entries()) {
-        const lateArrival =
-          user.id === 'demo-aster-gabriel' && day === 8 && index === 0;
-        const overtime =
-          user.id === 'demo-aster-emma' && day === 16 && index === 1;
-        sessions.push(
-          buildWorkSession({
-            id: sessionId(
-              `${user.id}-${date.toISOString().slice(0, 10)}-${index + 1}`,
-            ),
-            userId: user.id,
-            workScheduleId: schedule.id,
-            startedAt: parisInstant(
-              date,
-              lateArrival ? '09:25' : slot.startTime,
-            ),
-            endedAt: parisInstant(date, overtime ? '18:15' : slot.endTime),
-          }),
-        );
-      }
+      if (slots.length === 0) continue;
+
+      // A day is one session: arrival, lunch break (when planned) and departure.
+      const first = slots[0];
+      const last = slots.at(-1)!;
+      const hasBreak = slots.length > 1;
+      const lateArrival = user.id === 'demo-aster-gabriel' && day === 8;
+      const overtime = user.id === 'demo-aster-emma' && day === 16;
+      sessions.push(
+        buildWorkSession({
+          id: sessionId(`${user.id}-${date.toISOString().slice(0, 10)}-1`),
+          userId: user.id,
+          workScheduleId: schedule.id,
+          startedAt: parisInstant(date, lateArrival ? '09:25' : first.startTime),
+          lunchAt: hasBreak ? parisInstant(date, first.endTime) : null,
+          backToWorkAt: hasBreak ? parisInstant(date, last.startTime) : null,
+          endedAt: parisInstant(date, overtime ? '18:15' : last.endTime),
+        }),
+      );
     }
   }
 

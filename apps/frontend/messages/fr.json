@@ -108,7 +108,7 @@
     "office": "Bureau",
     "currentSession": "Session en cours",
     "lastSession": "Dernière session",
-    "clockedOutAt": "Départ pointé à",
+    "clockedInAt": "Arrivé pointé à",
     "totalToday": "Total du jour",
     "clockIn": "Pointer l'arrivée",
     "clockOut": "Pointer le départ",

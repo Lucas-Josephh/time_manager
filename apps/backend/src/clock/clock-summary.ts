@@ -1,27 +1,17 @@
-import type { DayOfWeek } from '../generated/prisma/enums';
-import {
-  SCHEDULE_DAYS,
-  slotsToDay,
-  type ScheduleSlot,
-} from '../schedule/schedule-week';
-import { addDays, toInstant, toLocalDate } from './local-time';
+import { TimeSlotType, type DayOfWeek } from '../generated/prisma/enums';
+import { SCHEDULE_DAYS, type ScheduleSlot } from '../schedule/schedule-week';
+import { addDays, toInstant } from './local-time';
 
 const DEFAULT_TIMEZONE = 'Europe/Paris';
+const MINUTE_IN_MS = 60_000;
 
-/** A day of work: the lunch break is null until it is clocked. */
-type Session = {
-  startedAt: Date;
-  lunchAt: Date | null;
-  backToWorkAt: Date | null;
-  endedAt: Date | null;
-  /** Set when the clock-out was forgotten: the session is not counted. */
-  cancelledAt?: Date | null;
-};
-type PlannedSchedule = {
+type Session = { startedAt: Date; endedAt: Date | null };
+type Period = { start: Date; end: Date };
+type Schedule = {
   timezone: string;
   days: { dayOfWeek: DayOfWeek; timeSlots: ScheduleSlot[] }[];
 };
-type Assignment = { effectiveFrom: Date; workSchedule: PlannedSchedule };
+type Assignment = { effectiveFrom: Date; workSchedule: Schedule };
 
 export type ClockDayStatus = 'completed' | 'missing' | 'review';
 
@@ -36,62 +26,10 @@ export type ClockDay = {
   status: ClockDayStatus | null;
 };
 
-/** Minutes since midnight of a schedule time (H:mm or HH:mm). */
-function toMinutes(time: string): number {
-  const [hours, minutes] = time.split(':').map(Number);
-  return hours * 60 + minutes;
-}
-
-/** The planned time slots of a calendar date (YYYY-MM-DD), none on a day off. */
-function plannedSlots(
-  date: string,
-  schedule: PlannedSchedule | undefined,
-): ScheduleSlot[] {
-  const weekday =
-    SCHEDULE_DAYS[(new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7];
-  return (
-    schedule?.days.find(({ dayOfWeek }) => dayOfWeek === weekday)?.timeSlots ??
-    []
-  );
-}
-
-/** Whether an instant falls in the lunch break planned by a schedule. */
-export function isLunchBreak(now: Date, schedule: PlannedSchedule): boolean {
-  const date = toLocalDate(now, schedule.timezone);
-  const planned = slotsToDay(plannedSlots(date, schedule));
-  if (!planned?.lunchTime || !planned.backToWorkTime) return false;
-
-  return (
-    now >= toInstant(date, planned.lunchTime, schedule.timezone) &&
-    now < toInstant(date, planned.backToWorkTime, schedule.timezone)
-  );
-}
-
-/**
- * Time worked in a session. The parts that are not over yet are not counted,
- * nor is a session cancelled because its clock-out was forgotten.
- */
-function workedIn({
-  startedAt,
-  lunchAt,
-  backToWorkAt,
-  endedAt,
-  cancelledAt,
-}: Session) {
-  if (cancelledAt) return 0;
-  if (!lunchAt) return endedAt ? endedAt.getTime() - startedAt.getTime() : 0;
-
-  const morning = lunchAt.getTime() - startedAt.getTime();
-  const afternoon =
-    backToWorkAt && endedAt ? endedAt.getTime() - backToWorkAt.getTime() : 0;
-  return morning + afternoon;
-}
-
 /**
  * Summary of one calendar day. Sessions and assignments are given oldest first.
- * The schedule is the one in force at the end of the day, and a session belongs
- * to the day it started on in the time zone of that schedule. A day worked for
- * more than `maxDailyMs` has to be reviewed.
+ * A session belongs to the day it started on, in the time zone of the schedule.
+ * A day worked for more than `maxDailyMs` has to be reviewed.
  */
 export function summarizeDay(
   date: string,
@@ -100,54 +38,141 @@ export function summarizeDay(
   now: Date,
   maxDailyMs: number,
 ): ClockDay {
-  const endOfDay = (timezone: string) =>
-    toInstant(addDays(date, 1), '00:00', timezone);
-  const schedule = assignments.findLast(
-    ({ effectiveFrom, workSchedule }) =>
-      effectiveFrom < endOfDay(workSchedule.timezone),
-  )?.workSchedule;
+  const schedule = findSchedule(date, assignments);
   const timezone = schedule?.timezone ?? DEFAULT_TIMEZONE;
-  const start = toInstant(date, '00:00', timezone);
-  const end = endOfDay(timezone);
+  const slots = findSlots(date, schedule);
+  const day = dayPeriod(date, timezone);
 
-  const slots = plannedSlots(date, schedule);
-  const planned = slotsToDay(slots);
-
-  const ofDay = sessions.filter(
-    ({ startedAt }) => startedAt >= start && startedAt < end,
+  const daySessions = sessions.filter(
+    ({ startedAt }) => startedAt >= day.start && startedAt < day.end,
   );
-  const withLunch = ofDay.find(
-    ({ lunchAt, cancelledAt }) => lunchAt && !cancelledAt,
-  );
-  const clockOut = ofDay.at(-1)?.endedAt ?? null;
-  const workedMs = ofDay.reduce(
-    (total, session) => total + workedIn(session),
-    0,
-  );
-
-  // Nothing is expected before the day ends, nor on a day off left unworked.
-  const isExpected = end <= now && (planned !== null || ofDay.length > 0);
-  // A session left without an end is still open, or its clock-out was forgotten.
-  const isComplete =
-    ofDay.length > 0 && ofDay.every(({ endedAt }) => endedAt !== null);
-
-  let status: ClockDayStatus | null = null;
-  if (isExpected && !isComplete) status = 'missing';
-  else if (workedMs > maxDailyMs) status = 'review';
-  else if (isExpected) status = 'completed';
+  const lunch = findLunch(daySessions, plannedLunch(date, slots, timezone));
+  const workedMs = sumWorkedMs(daySessions);
 
   return {
     date,
-    clockIn: ofDay[0]?.startedAt ?? null,
-    lunchStart: withLunch?.lunchAt ?? null,
-    lunchEnd: withLunch?.backToWorkAt ?? null,
-    clockOut,
-    workedMinutes: Math.floor(workedMs / 60_000),
-    plannedMinutes: slots.reduce(
+    clockIn: daySessions.at(0)?.startedAt ?? null,
+    lunchStart: lunch?.start ?? null,
+    lunchEnd: lunch?.end ?? null,
+    clockOut: daySessions.at(-1)?.endedAt ?? null,
+    workedMinutes: Math.floor(workedMs / MINUTE_IN_MS),
+    plannedMinutes: sumPlannedMinutes(slots),
+    status: findStatus(daySessions, {
+      isOver: day.end <= now,
+      isWorkday: slots.length > 0,
+      isTooLong: workedMs > maxDailyMs,
+    }),
+  };
+}
+
+/** From midnight to midnight, in the given time zone. */
+function dayPeriod(date: string, timezone: string): Period {
+  return {
+    start: toInstant(date, '00:00', timezone),
+    end: toInstant(addDays(date, 1), '00:00', timezone),
+  };
+}
+
+/** The schedule in force at the end of the day. */
+function findSchedule(
+  date: string,
+  assignments: Assignment[],
+): Schedule | undefined {
+  return assignments.findLast(
+    ({ effectiveFrom, workSchedule }) =>
+      effectiveFrom < dayPeriod(date, workSchedule.timezone).end,
+  )?.workSchedule;
+}
+
+/** The planned periods of the day, none on a day off. */
+function findSlots(date: string, schedule?: Schedule): ScheduleSlot[] {
+  // getUTCDay() starts on Sunday, SCHEDULE_DAYS on Monday.
+  const weekday = SCHEDULE_DAYS[(new Date(date).getUTCDay() + 6) % 7];
+  const day = schedule?.days.find(({ dayOfWeek }) => dayOfWeek === weekday);
+  return day?.timeSlots ?? [];
+}
+
+function plannedLunch(
+  date: string,
+  slots: ScheduleSlot[],
+  timezone: string,
+): Period | null {
+  const lunch = slots.find(({ type }) => type === TimeSlotType.LUNCH);
+  if (!lunch) return null;
+  return {
+    start: toInstant(date, lunch.startTime, timezone),
+    end: toInstant(date, lunch.endTime, timezone),
+  };
+}
+
+/** The clocked gap that covers most of the planned lunch, if any does. */
+function findLunch(sessions: Session[], planned: Period | null): Period | null {
+  if (!planned) return null;
+
+  let lunch: Period | null = null;
+  let longestOverlap = 0;
+  for (const gap of findGaps(sessions)) {
+    const overlap = overlapMs(gap, planned);
+    if (overlap > longestOverlap) {
+      longestOverlap = overlap;
+      lunch = gap;
+    }
+  }
+  return lunch;
+}
+
+/** The time between each clock-out and the next clock-in. */
+function findGaps(sessions: Session[]): Period[] {
+  return sessions.slice(1).flatMap(({ startedAt }, index) => {
+    const previousEnd = sessions[index].endedAt;
+    return previousEnd ? [{ start: previousEnd, end: startedAt }] : [];
+  });
+}
+
+/** Time shared by two periods, negative when they are apart. */
+function overlapMs(a: Period, b: Period): number {
+  const start = Math.max(a.start.getTime(), b.start.getTime());
+  const end = Math.min(a.end.getTime(), b.end.getTime());
+  return end - start;
+}
+
+/** Open sessions are not counted. */
+function sumWorkedMs(sessions: Session[]): number {
+  return sessions.reduce(
+    (total, { startedAt, endedAt }) =>
+      endedAt ? total + endedAt.getTime() - startedAt.getTime() : total,
+    0,
+  );
+}
+
+function sumPlannedMinutes(slots: ScheduleSlot[]): number {
+  return slots
+    .filter(({ type }) => type === TimeSlotType.WORK)
+    .reduce(
       (total, { startTime, endTime }) =>
         total + toMinutes(endTime) - toMinutes(startTime),
       0,
-    ),
-    status,
-  };
+    );
+}
+
+/** Minutes since midnight of a schedule time (H:mm or HH:mm). */
+function toMinutes(time: string): number {
+  const [hours, minutes] = time.split(':').map(Number);
+  return hours * 60 + minutes;
+}
+
+function findStatus(
+  sessions: Session[],
+  day: { isOver: boolean; isWorkday: boolean; isTooLong: boolean },
+): ClockDayStatus | null {
+  const hasSessions = sessions.length > 0;
+  // Without an end, a session is still open or its clock-out was forgotten.
+  const isComplete =
+    hasSessions && sessions.every(({ endedAt }) => endedAt !== null);
+  // Nothing is expected before the day ends, nor on a day off left unworked.
+  const isExpected = day.isOver && (day.isWorkday || hasSessions);
+
+  if (isExpected && !isComplete) return 'missing';
+  if (day.isTooLong) return 'review';
+  return isExpected ? 'completed' : null;
 }

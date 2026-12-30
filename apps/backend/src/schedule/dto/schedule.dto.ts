@@ -1,5 +1,5 @@
 import { deletionConflict } from '../schedule.include';
-import { createWeek, slotsToDay } from '../schedule-week';
+import { weekFromStoredDays } from '../schedule-week';
 import {
   getScheduleWeekErrors,
   isValidTimezone,
@@ -8,6 +8,7 @@ import {
 import {
   Allow,
   ValidateBy,
+  IsEnum,
   IsNotEmpty,
   IsString,
   IsDefined,
@@ -22,7 +23,7 @@ import { Trim } from '../../common/decorator/transform/trim.decorator';
 import { IsTime } from '../../common/validation/is-time.decorator';
 import { TIME_PATTERN } from '../../common/validation/time.pattern';
 import { Exclude, Expose, Transform, Type } from 'class-transformer';
-import { DayOfWeek } from '../../generated/prisma/enums';
+import { DayOfWeek, TimeSlotType } from '../../generated/prisma/enums';
 import { UserSummaryDto } from '../../user/dto/user.dto';
 import {
   PaginatedDto,
@@ -36,9 +37,19 @@ import {
  */
 
 /**
- * DTO for a schedule time slot, including its start and end times.
+ * A period of a day. Within a week, validated as a whole by isValidScheduleWeek.
  */
 export class ScheduleTimeSlotDto {
+  @ApiPropertyOptional({
+    enum: TimeSlotType,
+    default: TimeSlotType.WORK,
+    description:
+      'WORK : temps de travail ; LUNCH : pause repas, une seule par jour ; BREAK : autre pause.',
+  })
+  @IsOptional()
+  @IsEnum(TimeSlotType)
+  type?: TimeSlotType;
+
   @ApiProperty({ example: '09:00', pattern: TIME_PATTERN.source })
   @IsString()
   @IsNotEmpty()
@@ -49,31 +60,6 @@ export class ScheduleTimeSlotDto {
   @IsString()
   @IsNotEmpty()
   @IsTime()
-  endTime!: string;
-}
-
-/** A working day: start, lunch break, return from break and end of day. */
-export class ScheduleDayDto {
-  @ApiProperty({ example: '09:00', pattern: TIME_PATTERN.source })
-  startTime!: string;
-
-  @ApiPropertyOptional({
-    example: '12:30',
-    nullable: true,
-    pattern: TIME_PATTERN.source,
-    description: 'Début de la pause ; à fournir avec backToWorkTime.',
-  })
-  lunchTime?: string | null;
-
-  @ApiPropertyOptional({
-    example: '13:30',
-    nullable: true,
-    pattern: TIME_PATTERN.source,
-    description: 'Fin de la pause ; à fournir avec lunchTime.',
-  })
-  backToWorkTime?: string | null;
-
-  @ApiProperty({ example: '17:00', pattern: TIME_PATTERN.source })
   endTime!: string;
 }
 
@@ -82,61 +68,62 @@ export class WeeklyScheduleDto {
   // Validated as a whole by isValidScheduleWeek.
   @Allow()
   @ApiProperty({
-    type: [ScheduleDayDto],
-    description: 'Journée du lundi : tableau vide pour un jour non travaillé.',
+    type: [ScheduleTimeSlotDto],
+    description: 'Périodes du lundi : tableau vide pour un jour non travaillé.',
   })
-  [DayOfWeek.MONDAY]!: ScheduleDayDto[];
+  [DayOfWeek.MONDAY]!: ScheduleTimeSlotDto[];
 
   // Validated as a whole by isValidScheduleWeek.
   @Allow()
   @ApiProperty({
-    type: [ScheduleDayDto],
-    description: 'Journée du mardi : tableau vide pour un jour non travaillé.',
+    type: [ScheduleTimeSlotDto],
+    description: 'Périodes du mardi : tableau vide pour un jour non travaillé.',
   })
-  [DayOfWeek.TUESDAY]!: ScheduleDayDto[];
+  [DayOfWeek.TUESDAY]!: ScheduleTimeSlotDto[];
 
   // Validated as a whole by isValidScheduleWeek.
   @Allow()
   @ApiProperty({
-    type: [ScheduleDayDto],
+    type: [ScheduleTimeSlotDto],
     description:
-      'Journée du mercredi : tableau vide pour un jour non travaillé.',
+      'Périodes du mercredi : tableau vide pour un jour non travaillé.',
   })
-  [DayOfWeek.WEDNESDAY]!: ScheduleDayDto[];
+  [DayOfWeek.WEDNESDAY]!: ScheduleTimeSlotDto[];
 
   // Validated as a whole by isValidScheduleWeek.
   @Allow()
   @ApiProperty({
-    type: [ScheduleDayDto],
-    description: 'Journée du jeudi : tableau vide pour un jour non travaillé.',
+    type: [ScheduleTimeSlotDto],
+    description: 'Périodes du jeudi : tableau vide pour un jour non travaillé.',
   })
-  [DayOfWeek.THURSDAY]!: ScheduleDayDto[];
+  [DayOfWeek.THURSDAY]!: ScheduleTimeSlotDto[];
 
   // Validated as a whole by isValidScheduleWeek.
   @Allow()
   @ApiProperty({
-    type: [ScheduleDayDto],
+    type: [ScheduleTimeSlotDto],
     description:
-      'Journée du vendredi : tableau vide pour un jour non travaillé.',
+      'Périodes du vendredi : tableau vide pour un jour non travaillé.',
   })
-  [DayOfWeek.FRIDAY]!: ScheduleDayDto[];
+  [DayOfWeek.FRIDAY]!: ScheduleTimeSlotDto[];
 
   // Validated as a whole by isValidScheduleWeek.
   @Allow()
   @ApiProperty({
-    type: [ScheduleDayDto],
-    description: 'Journée du samedi : tableau vide pour un jour non travaillé.',
-  })
-  [DayOfWeek.SATURDAY]!: ScheduleDayDto[];
-
-  // Validated as a whole by isValidScheduleWeek.
-  @Allow()
-  @ApiProperty({
-    type: [ScheduleDayDto],
+    type: [ScheduleTimeSlotDto],
     description:
-      'Journée du dimanche : tableau vide pour un jour non travaillé.',
+      'Périodes du samedi : tableau vide pour un jour non travaillé.',
   })
-  [DayOfWeek.SUNDAY]!: ScheduleDayDto[];
+  [DayOfWeek.SATURDAY]!: ScheduleTimeSlotDto[];
+
+  // Validated as a whole by isValidScheduleWeek.
+  @Allow()
+  @ApiProperty({
+    type: [ScheduleTimeSlotDto],
+    description:
+      'Périodes du dimanche : tableau vide pour un jour non travaillé.',
+  })
+  [DayOfWeek.SUNDAY]!: ScheduleTimeSlotDto[];
 }
 
 export class ScheduleDto {
@@ -186,6 +173,9 @@ export class UpdateScheduleDto extends PartialType(CreateScheduleDto, {
 
 @Exclude()
 export class ScheduleTimeSlotResponseDto extends ScheduleTimeSlotDto {
+  @Expose()
+  declare type: TimeSlotType;
+
   @Expose()
   declare startTime: string;
 
@@ -257,16 +247,8 @@ export class ScheduleResponseDto {
   @Expose()
   @ApiProperty({ type: WeeklyScheduleDto })
   @Transform(
-    ({ obj }) => {
-      const week = createWeek<ScheduleDayDto[]>(() => []);
-      for (const day of (obj.days ?? []) as ScheduleDayResponseDto[]) {
-        if (day.dayOfWeek in week) {
-          const workDay = slotsToDay(day.timeSlots);
-          week[day.dayOfWeek] = workDay ? [workDay] : [];
-        }
-      }
-      return week;
-    },
+    ({ obj }) =>
+      weekFromStoredDays((obj.days ?? []) as ScheduleDayResponseDto[]),
     { toClassOnly: true },
   )
   weeklySchedule!: WeeklyScheduleDto;

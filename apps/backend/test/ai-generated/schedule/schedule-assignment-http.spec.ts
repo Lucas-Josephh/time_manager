@@ -21,7 +21,14 @@ const schedule = {
   days: [
     {
       dayOfWeek: 'MONDAY',
-      timeSlots: [{ id: 'private', startTime: '09:00', endTime: '17:00' }],
+      timeSlots: [
+        {
+          id: 'private',
+          type: 'WORK',
+          startTime: '09:00',
+          endTime: '17:00',
+        },
+      ],
     },
   ],
 };
@@ -190,9 +197,8 @@ describe('Schedule assignment HTTP API', () => {
     });
     expect(response.body.data[0].workSchedule.weeklySchedule.MONDAY).toEqual([
       {
+        type: 'WORK',
         startTime: '09:00',
-        lunchTime: null,
-        backToWorkTime: null,
         endTime: '17:00',
       },
     ]);

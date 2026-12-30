@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Exclude, Expose, Type } from 'class-transformer';
 import { IsISO8601, Matches } from 'class-validator';
+import { PaginatedDto } from '../../common/pagination/pagination.dto';
 import type { ClockDayStatus } from '../clock-summary';
 
 @Exclude()
@@ -14,30 +15,7 @@ class ClockSessionDto {
   startedAt!: Date;
 
   @Expose()
-  @ApiProperty({
-    type: String,
-    format: 'date-time',
-    nullable: true,
-    description: 'Début de la pause déjeuner, null tant qu’elle n’est pas pointée.',
-  })
-  lunchAt!: Date | null;
-
-  @Expose()
-  @ApiProperty({
-    type: String,
-    format: 'date-time',
-    nullable: true,
-    description: 'Retour de la pause déjeuner, null tant qu’il n’est pas pointé.',
-  })
-  backToWorkAt!: Date | null;
-
-  @Expose()
-  @ApiProperty({
-    type: String,
-    format: 'date-time',
-    nullable: true,
-    description: 'Départ de la journée, null tant que la session est ouverte.',
-  })
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
   endedAt!: Date | null;
 }
 
@@ -61,6 +39,9 @@ export class ClockStateResponseDto extends ClockResponseDto {
   })
   cancelledSession!: ClockSessionDto | null;
 }
+
+@Exclude()
+export class ClockSessionsResponseDto extends PaginatedDto(ClockSessionDto) {}
 
 @Exclude()
 class ClockDayDto {

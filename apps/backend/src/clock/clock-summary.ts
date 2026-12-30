@@ -4,19 +4,24 @@ import {
   slotsToDay,
   type ScheduleSlot,
 } from '../schedule/schedule-week';
-import { addDays, toInstant } from './local-time';
+import { addDays, toInstant, toLocalDate } from './local-time';
 
 const DEFAULT_TIMEZONE = 'Europe/Paris';
 
-type Session = { startedAt: Date; endedAt: Date | null };
-type Period = { start: Date; end: Date };
-type Assignment = {
-  effectiveFrom: Date;
-  workSchedule: {
-    timezone: string;
-    days: { dayOfWeek: DayOfWeek; timeSlots: ScheduleSlot[] }[];
-  };
+/** A day of work: the lunch break is null until it is clocked. */
+type Session = {
+  startedAt: Date;
+  lunchAt: Date | null;
+  backToWorkAt: Date | null;
+  endedAt: Date | null;
+  /** Set when the clock-out was forgotten: the session is not counted. */
+  cancelledAt?: Date | null;
 };
+type PlannedSchedule = {
+  timezone: string;
+  days: { dayOfWeek: DayOfWeek; timeSlots: ScheduleSlot[] }[];
+};
+type Assignment = { effectiveFrom: Date; workSchedule: PlannedSchedule };
 
 export type ClockDayStatus = 'completed' | 'missing' | 'review';
 
@@ -37,23 +42,49 @@ function toMinutes(time: string): number {
   return hours * 60 + minutes;
 }
 
-/** The gap between two sessions that covers most of the planned break. */
-function findLunch(sessions: Session[], planned: Period): Period | null {
-  let lunch: Period | null = null;
-  let longestOverlap = 0;
+/** The planned time slots of a calendar date (YYYY-MM-DD), none on a day off. */
+function plannedSlots(
+  date: string,
+  schedule: PlannedSchedule | undefined,
+): ScheduleSlot[] {
+  const weekday =
+    SCHEDULE_DAYS[(new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7];
+  return (
+    schedule?.days.find(({ dayOfWeek }) => dayOfWeek === weekday)?.timeSlots ??
+    []
+  );
+}
 
-  for (const [index, { startedAt: end }] of sessions.entries()) {
-    const start = sessions[index - 1]?.endedAt;
-    if (!start) continue;
-    const overlap =
-      Math.min(end.getTime(), planned.end.getTime()) -
-      Math.max(start.getTime(), planned.start.getTime());
-    if (overlap > longestOverlap) {
-      longestOverlap = overlap;
-      lunch = { start, end };
-    }
-  }
-  return lunch;
+/** Whether an instant falls in the lunch break planned by a schedule. */
+export function isLunchBreak(now: Date, schedule: PlannedSchedule): boolean {
+  const date = toLocalDate(now, schedule.timezone);
+  const planned = slotsToDay(plannedSlots(date, schedule));
+  if (!planned?.lunchTime || !planned.backToWorkTime) return false;
+
+  return (
+    now >= toInstant(date, planned.lunchTime, schedule.timezone) &&
+    now < toInstant(date, planned.backToWorkTime, schedule.timezone)
+  );
+}
+
+/**
+ * Time worked in a session. The parts that are not over yet are not counted,
+ * nor is a session cancelled because its clock-out was forgotten.
+ */
+function workedIn({
+  startedAt,
+  lunchAt,
+  backToWorkAt,
+  endedAt,
+  cancelledAt,
+}: Session) {
+  if (cancelledAt) return 0;
+  if (!lunchAt) return endedAt ? endedAt.getTime() - startedAt.getTime() : 0;
+
+  const morning = lunchAt.getTime() - startedAt.getTime();
+  const afternoon =
+    backToWorkAt && endedAt ? endedAt.getTime() - backToWorkAt.getTime() : 0;
+  return morning + afternoon;
 }
 
 /**
@@ -79,27 +110,18 @@ export function summarizeDay(
   const start = toInstant(date, '00:00', timezone);
   const end = endOfDay(timezone);
 
-  const weekday =
-    SCHEDULE_DAYS[(new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7];
-  const slots =
-    schedule?.days.find(({ dayOfWeek }) => dayOfWeek === weekday)?.timeSlots ??
-    [];
+  const slots = plannedSlots(date, schedule);
   const planned = slotsToDay(slots);
 
   const ofDay = sessions.filter(
     ({ startedAt }) => startedAt >= start && startedAt < end,
   );
-  const lunch =
-    planned?.lunchTime && planned.backToWorkTime
-      ? findLunch(ofDay, {
-          start: toInstant(date, planned.lunchTime, timezone),
-          end: toInstant(date, planned.backToWorkTime, timezone),
-        })
-      : null;
+  const withLunch = ofDay.find(
+    ({ lunchAt, cancelledAt }) => lunchAt && !cancelledAt,
+  );
   const clockOut = ofDay.at(-1)?.endedAt ?? null;
   const workedMs = ofDay.reduce(
-    (total, { startedAt, endedAt }) =>
-      endedAt ? total + endedAt.getTime() - startedAt.getTime() : total,
+    (total, session) => total + workedIn(session),
     0,
   );
 
@@ -117,8 +139,8 @@ export function summarizeDay(
   return {
     date,
     clockIn: ofDay[0]?.startedAt ?? null,
-    lunchStart: lunch?.start ?? null,
-    lunchEnd: lunch?.end ?? null,
+    lunchStart: withLunch?.lunchAt ?? null,
+    lunchEnd: withLunch?.backToWorkAt ?? null,
     clockOut,
     workedMinutes: Math.floor(workedMs / 60_000),
     plannedMinutes: slots.reduce(

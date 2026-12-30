@@ -61,7 +61,7 @@ describe('Shared API documentation', () => {
       expect(clockOut?.responses).toHaveProperty('200');
       expect(clockOut?.responses).toHaveProperty('404');
       expect(document.components?.schemas?.ClockSessionDto).toMatchObject({
-        required: ['id', 'startedAt', 'endedAt'],
+        required: ['id', 'startedAt', 'lunchAt', 'backToWorkAt', 'endedAt'],
       });
       const schedule = document.paths['/api/schedule/{id}'];
       for (const operation of [

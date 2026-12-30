@@ -179,14 +179,17 @@ model User {
 }
 
 model WorkSession {
-  id          String    @id @default(uuid())
-  userId      String
-  startedAt   DateTime
-  endedAt     DateTime?
+  id           String    @id @default(uuid())
+  userId       String
+  startedAt    DateTime
+  endedAt      DateTime?
+  // The lunch break of the day: null until it is clocked.
+  lunchAt      DateTime?
+  backToWorkAt DateTime?
   // Set when the clock-out was forgotten: the session is kept but not counted
-  cancelledAt DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  cancelledAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
   workScheduleId String
   workSchedule   WorkSchedule @relation(fields: [workScheduleId], references: [id], onDelete: Restrict)

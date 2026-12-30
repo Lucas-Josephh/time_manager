@@ -85,20 +85,10 @@ export default function DashboardHeader() {
           <Button variant="secondary" icon={Bell}></Button>
           <Button variant="secondary" className="user-actions">
             <UserSummary
-              userName={`${user.firstName} ${user.lastName}`.trim()}
+              firstName={user.firstName}
+              lastName={user.lastName}
               userRole={user.job}
             />
-            {/* <Avatar>
-              {user.firstName[0]}
-              {user.lastName[0]}
-            </Avatar>
-            <div className="dashboard-header-actions-info">
-              <p>
-                {user.firstName} {user.firstName}
-              </p>
-              <p className="dashboard-header-actions-info__role">{user.job}</p>
-            </div> */}
-
             <ChevronDown />
           </Button>
         </div>

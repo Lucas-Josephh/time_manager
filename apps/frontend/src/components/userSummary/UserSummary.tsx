@@ -2,17 +2,25 @@ import { Avatar } from 'antd';
 import './UserSummary.scss';
 
 type UserSummaryProps = {
-  userName: string;
+  firstName: string;
+  lastName: string;
   userRole?: string;
 };
 
-export default function UserSummary({ userName, userRole }: UserSummaryProps) {
+export default function UserSummary({
+  firstName,
+  lastName,
+  userRole,
+}: UserSummaryProps) {
   return (
     <div className="user-summary">
-      <Avatar>YB</Avatar>
+      <Avatar>
+        {firstName[0]}
+        {lastName[0]}
+      </Avatar>
       <div className="user-summary_details">
-        <p>{userName}</p>
-        <p>{userRole}</p>
+        <p className="user-summary_name">{`${firstName} ${lastName}`.trim()}</p>
+        <p className="user-summary_role">{userRole}</p>
       </div>
     </div>
   );

@@ -287,7 +287,8 @@ export default function CreateTeamModal({
         {selectedManager ? (
           <Card className="teams-form_employee-card">
             <UserSummary
-              userName={`${selectedManager.firstname} ${selectedManager.lastname}`}
+              firstName={selectedManager.firstname}
+              lastName={selectedManager.lastname}
             />
             <Button
               icon={X}
@@ -341,7 +342,8 @@ export default function CreateTeamModal({
         {selectedEmployees.map((employee) => (
           <Card key={employee.id} className="teams-form_employee-card">
             <UserSummary
-              userName={`${employee.firstname} ${employee.lastname}`}
+              firstName={employee.firstname}
+              lastName={employee.lastname}
             />
             <Button
               icon={X}

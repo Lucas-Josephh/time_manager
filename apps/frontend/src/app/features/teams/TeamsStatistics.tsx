@@ -29,22 +29,25 @@ export default function TeamsStatistics({
   return (
     <div className="teams-view_statistics">
       <Card
+        type="statistics"
         subtitle={navigation('teams')}
         icon={Target}
         iconColor="var(--color-primary)"
         footer={t('acrossDepartments', { count: departmentCount })}
       >
-        <h2>{teamCount}</h2>
+        {teamCount}
       </Card>
       <Card
+        type="statistics"
         subtitle={navigation('employees')}
         icon={Clock}
         iconColor="var(--color-ink-soft)"
         footer={t('activeContracts')}
       >
-        <h2>{employeesCount}</h2>
+        {employeesCount}
       </Card>
       <Card
+        type="statistics"
         subtitle={t('workingNow')}
         icon={TrendingUp}
         iconColor="var(--color-success)"
@@ -55,7 +58,7 @@ export default function TeamsStatistics({
           }),
         })}
       >
-        <h2>{workingNowCount}</h2>
+        {workingNowCount}
       </Card>
     </div>
   );

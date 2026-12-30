@@ -1,4 +1,22 @@
 .extranet-card {
+  &.extranet-card--statistics {
+    margin: 0;
+
+    .extranet-card-header-content > p {
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--color-navy);
+    }
+
+    .extranet-card-body {
+      font-size: 25px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: var(--color-accent-background);
+    }
+  }
+
   &-header {
     display: flex;
     align-items: flex-start;

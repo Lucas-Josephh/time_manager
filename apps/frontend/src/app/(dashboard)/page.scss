@@ -13,13 +13,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
     gap: 1rem;
-
-    &__info {
-      font-size: 25px;
-      font-weight: 600;
-      letter-spacing: -0.025em;
-      color: var(--color-accent-background);
-    }
+    margin: 40px 0 15px;
 
     &-activities {
       display: grid;

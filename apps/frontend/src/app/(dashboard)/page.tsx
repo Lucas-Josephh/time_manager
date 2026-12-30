@@ -105,7 +105,7 @@ export default function Home() {
       </div>
       <div className="app-dashboard-card">
         <Card
-          className="app-dashboard-card__info"
+          type="statistics"
           title={t('cards.hoursWorked')}
           footer={t('cards.vsLastWeek', { change: '+5%' })}
           icon={Clock}
@@ -114,7 +114,7 @@ export default function Home() {
           {duration(1965)}
         </Card>
         <Card
-          className="app-dashboard-card__info"
+          type="statistics"
           title={t('cards.hoursWorked')}
           footer={t('cards.stillToLog', { duration: duration(435) })}
           icon={Target}
@@ -123,7 +123,7 @@ export default function Home() {
           {duration(2400)}
         </Card>
         <Card
-          className="app-dashboard-card__info"
+          type="statistics"
           title={t('cards.hoursWorked')}
           footer={t('cards.vsLastWeek', { change: '+12%' })}
           icon={TrendingUp}
@@ -132,7 +132,7 @@ export default function Home() {
           {duration(80)}
         </Card>
         <Card
-          className="app-dashboard-card__info"
+          type="statistics"
           title={t('cards.hoursWorked')}
           footer={t('cards.daysUsed', { count: 2 })}
           icon={CalendarDays}

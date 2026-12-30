@@ -66,6 +66,8 @@
       "title": "Create team",
       "nameLabel": "Team name",
       "namePlaceholder": "e.g. Marketing",
+      "organizationLabel": "Organization",
+      "selectOrganization": "Select an organization",
       "managerLabel": "Manager",
       "selectManager": "Select a manager",
       "removeManager": "Remove manager",
@@ -80,7 +82,8 @@
       "createFailed": "Could not create the team. Please try again.",
       "validation": {
         "nameRequired": "Please enter a team name.",
-        "nameTooLong": "The team name must be 255 characters or fewer."
+        "nameTooLong": "The team name must be 255 characters or fewer.",
+        "organizationRequired": "Please select an organization."
       }
     }
   },

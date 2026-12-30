@@ -8,11 +8,12 @@ import Button from '@/components/button/Button';
 import { Card } from '@/components/card/Card';
 import Input from '@/components/input/Input';
 import UserSummary from '@/components/userSummary/UserSummary';
-import { Person } from './TeamsView';
+import type { Organization, Person } from './TeamsView';
 import FieldSelect from '@/components/input/FieldSelect';
 
 type CreateTeamModalProps = {
   open: boolean;
+  organizations: Organization[];
   onClose: () => void;
   onCreated: () => void;
 };
@@ -28,6 +29,7 @@ type AvailableEmployeesResponse = {
 
 export default function CreateTeamModal({
   open,
+  organizations,
   onClose,
   onCreated,
 }: CreateTeamModalProps) {
@@ -42,8 +44,9 @@ export default function CreateTeamModal({
   );
   const [selectedManager, setSelectedManager] = useState<Person>();
   const [selectedEmployees, setSelectedEmployees] = useState<Person[]>([]);
-  // const [managerId, setManagerId] = useState<string | null>(null);
   const [organizationId, setOrganizationId] = useState<string>('');
+  const selectedOrganizationId =
+    organizationId || (organizations.length === 1 ? organizations[0].id : '');
 
   const [formData, setFormData] = useState({
     name: '',
@@ -107,6 +110,7 @@ export default function CreateTeamModal({
     });
 
     setSelectedManager(undefined);
+    setOrganizationId('');
     setSelectedEmployees([]);
     setIsEmployeeSelectVisible(false);
     setSubmitError(null);
@@ -129,7 +133,7 @@ export default function CreateTeamModal({
         body: JSON.stringify({
           name: formData.name.trim(),
           managerId: selectedManager?.id ?? null,
-          organizationId: organizationId,
+          organizationId: selectedOrganizationId,
           memberIds: selectedEmployees.map((employee) => employee.id),
         }),
       });
@@ -160,6 +164,11 @@ export default function CreateTeamModal({
 
     if (name.length > 255) {
       setSubmitError(t('validation.nameTooLong'));
+      return;
+    }
+
+    if (!organizations.some(({ id }) => id === selectedOrganizationId)) {
+      setSubmitError(t('validation.organizationRequired'));
       return;
     }
 
@@ -246,6 +255,18 @@ export default function CreateTeamModal({
           value={formData.name}
           onChange={(event) => updateField('name', event.currentTarget.value)}
         ></Input>
+        <FieldSelect
+          id="team-organization"
+          label={t('organizationLabel')}
+          placeholder={t('selectOrganization')}
+          value={selectedOrganizationId || undefined}
+          options={organizations.map((organization) => ({
+            label: organization.name,
+            value: organization.id,
+          }))}
+          onChange={(value: string) => setOrganizationId(value)}
+          disabled={isSubmitting}
+        />
         {selectedManager ? (
           <Card className="teams-form_employee-card">
             <UserSummary

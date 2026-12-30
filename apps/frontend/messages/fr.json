@@ -70,6 +70,8 @@
       "title": "Créer une équipe",
       "nameLabel": "Nom de l'équipe",
       "namePlaceholder": "Ex. : Marketing",
+      "organizationLabel": "Organisation",
+      "selectOrganization": "Sélectionnez une organisation",
       "managerLabel": "Manager",
       "selectManager": "Sélectionnez un manager",
       "removeManager": "Retirer le manager",
@@ -84,7 +86,8 @@
       "createFailed": "Impossible de créer l'équipe. Veuillez réessayer.",
       "validation": {
         "nameRequired": "Veuillez saisir un nom d'équipe.",
-        "nameTooLong": "Le nom de l'équipe ne doit pas dépasser 255 caractères."
+        "nameTooLong": "Le nom de l'équipe ne doit pas dépasser 255 caractères.",
+        "organizationRequired": "Veuillez sélectionner une organisation."
       }
     }
   },

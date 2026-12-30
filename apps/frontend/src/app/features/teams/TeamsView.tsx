@@ -33,7 +33,7 @@ type Team = {
   workedMinutesThisWeek: number;
 };
 
-type Organization = {
+export type Organization = {
   id: string;
   name: string;
 };
@@ -166,7 +166,7 @@ export default function TeamsView() {
 
   const loadOrganizations = useCallback(
     (signal?: AbortSignal) => {
-      return fetch('/api/organizations', { signal })
+      return fetch('/api/organizations?all=true', { signal })
         .then((response) => {
           if (!response.ok) {
             throw new Error(organizationsTranslations('loadFailed'));
@@ -239,6 +239,7 @@ export default function TeamsView() {
       />
       <CreateTeamModal
         open={isCreateTeamModalOpen}
+        organizations={organizations}
         onClose={handleCloseTeamModal}
         onCreated={handleTeamCreated}
       />

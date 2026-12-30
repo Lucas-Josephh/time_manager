@@ -11,6 +11,7 @@ import {
 } from '../dto/team.dto';
 import { AvailableUsersQueryDto } from '../dto/team-actions.dto';
 import { paginate } from '../../common/pagination/paginate';
+import { OrganizationHierarchyService } from '../../organization/services/organization-hierarchy.service';
 const relations = { manager: true, organization: true, members: true } as const;
 const serializable = {
   isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
@@ -22,6 +23,7 @@ export class TeamService {
     private readonly authorization: TeamAuthorizationService,
     private readonly members: TeamMembersService,
     private readonly statistics: TeamStatisticsService,
+    private readonly hierarchy: OrganizationHierarchyService,
   ) {}
 
   /**
@@ -201,12 +203,18 @@ export class TeamService {
             teams.map(({ id }) => id),
             now,
           );
+          const groupingOrganizations =
+            await this.hierarchy.getTeamGroupingOrganizations(
+              teams.map(({ organizationId }) => organizationId),
+              tx,
+            );
           const items = teams.map((team) => ({
             ...team,
+            groupingOrganization: groupingOrganizations.get(team.organizationId),
             ...statistics.get(team.id),
           }));
           return [items, total];
-        });
+        }, { all: filters.all });
         // Only admins receive an unrestricted (empty) team read scope.
         const userScope: Prisma.UserWhereInput = Object.keys(scope).length
           ? { teamId: { not: null }, team: { is: scope } }

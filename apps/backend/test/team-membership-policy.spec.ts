@@ -16,7 +16,11 @@ describe('Team membership permissions by actor', () => {
     { id: 'deep', parentId: 'child', managerId: null },
     { id: 'sibling', parentId: 'root', managerId: null },
     { id: 'external', parentId: null, managerId: null },
-  ];
+  ].map((organization) => ({
+    ...organization,
+    name: organization.id,
+    type: organization.id === 'child' ? 'department' : 'organization',
+  }));
 
   // Apply the actual Prisma predicates emitted by the service to persisted test rows.
   function matches(row: Row, where: Row = {}): boolean {
@@ -52,7 +56,8 @@ describe('Team membership permissions by actor', () => {
       }),
     },
     team: {
-      findMany: jest.fn(async ({ where }) => teams.filter(item => matches(item, where))),
+      findMany: jest.fn(async ({ where, skip = 0, take }) =>
+        teams.filter(item => matches(item, where)).slice(skip, take === undefined ? undefined : skip + take)),
       findFirst: jest.fn(async () => null),
       count: jest.fn(async ({ where }) => teams.filter(item => matches(item, where)).length),
       delete: jest.fn(async ({ where }) => { const team = teams.find(item => matches(item, where)); teams = teams.filter(item => !matches(item, where)); return team; }),
@@ -263,6 +268,36 @@ describe('Team membership permissions by actor', () => {
     const response = await request(app.getHttpServer()).get('/api/team').expect(200);
     expect(response.body.data.items.map((t: { id: string }) => t.id)).toEqual(['target']);
     expect(response.body.data.statistics.membersCount).toBe(1);
+  });
+
+  it('exposes grouping summaries while preserving the team manager read scope', async () => {
+    actor = 'team-manager';
+    const response = await request(app.getHttpServer()).get('/api/team?all=true').expect(200);
+    expect(response.body.data.items).toHaveLength(1);
+    expect(response.body.data.items[0].groupingOrganization).toEqual({
+      id: 'child', name: 'child', type: 'department', parentId: 'root',
+    });
+    expect(response.body.data.items[0].groupingOrganization.managerId).toBeUndefined();
+  });
+
+  it('returns all accessible teams beyond the default page without changing normal pagination', async () => {
+    teams.push(...Array.from({ length: 10 }, (_, index) => ({
+      id: `extra-${index}`, name: `Extra ${index}`, organizationId: 'deep', managerId: null,
+    })));
+    const page = await request(app.getHttpServer()).get('/api/team').expect(200);
+    expect(page.body.data.items).toHaveLength(10);
+    const all = await request(app.getHttpServer()).get('/api/team?all=true&page=2&limit=1').expect(200);
+    expect(all.body.data.items).toHaveLength(13);
+    expect(all.body.data.meta).toEqual({ total: 13, page: 1, limit: 13, totalPages: 1 });
+    expect(all.body.data.items.find((team: { id: string }) => team.id === 'extra-0').groupingOrganization.id).toBe('child');
+    expect(all.body.data.items.find((team: { id: string }) => team.id === 'outside').groupingOrganization.id).toBe('external');
+  });
+
+  it('validates the all flag and preserves pagination when false', async () => {
+    await request(app.getHttpServer()).get('/api/team?all=invalid').expect(400);
+    const response = await request(app.getHttpServer()).get('/api/team?all=false&limit=1').expect(200);
+    expect(response.body.data.items).toHaveLength(1);
+    expect(response.body.data.meta.totalPages).toBe(3);
   });
   it.each([
     ['admin', 10, 3],

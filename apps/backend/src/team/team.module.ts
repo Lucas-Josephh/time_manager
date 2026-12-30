@@ -6,6 +6,7 @@ import { AuthModule } from '../auth/auth.module';
 import { Module } from '@nestjs/common';
 import { TeamController } from './controllers/team.controller';
 import { TeamService } from './services/team.service';
+import { TeamGroupsService } from './services/team-groups.service';
 import { PrismaModule } from '../prisma/prisma.module';
 import { OrganizationModule } from '../organization/organization.module';
 
@@ -14,6 +15,7 @@ import { OrganizationModule } from '../organization/organization.module';
   controllers: [TeamController, TeamMembersController],
   providers: [
     TeamService,
+    TeamGroupsService,
     TeamAuthorizationService,
     TeamMembersService,
     TeamStatisticsService,

@@ -41,7 +41,16 @@
     "role": "Frontend Developer"
   },
   "TeamsPage": {
+    "loadingMore": "Loading…",
+    "retry": "Try again",
+    "loadMoreTeams": "Show {count, plural, one {# more team} other {# more teams}}",
+    "loadMoreGroups": "Show {count, plural, one {# more section} other {# more sections}}",
+    "loadMoreTeamsFailed": "Unable to load more teams. Please try again.",
+    "loadMoreGroupsFailed": "Unable to load more sections. Please try again.",
+    "groupTeamsCount": "— {count, plural, one {# team} other {# teams}}",
     "teamCard": {
+      "moreMembers": "{count, plural, one {# more member} other {# more members}}",
+      "subtitleWithOrganization": "{membersCount, plural, =0 {# employees} one {# employee} other {# employees}} · {organizationName}",
       "subtitle": "{membersCount, plural, =0 {# employees} one {# employee} other {# employees}}",
       "hoursThisWeek": "Hours this week"
     },

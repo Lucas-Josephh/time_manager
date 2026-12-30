@@ -45,7 +45,16 @@
     "menu": "Menu"
   },
   "TeamsPage": {
+    "loadingMore": "Chargement…",
+    "retry": "Réessayer",
+    "loadMoreTeams": "Afficher {count, plural, one {# équipe supplémentaire} other {# équipes supplémentaires}}",
+    "loadMoreGroups": "Afficher {count, plural, one {# section supplémentaire} other {# sections supplémentaires}}",
+    "loadMoreTeamsFailed": "Impossible de charger les équipes suivantes. Vous pouvez réessayer.",
+    "loadMoreGroupsFailed": "Impossible de charger les sections suivantes. Vous pouvez réessayer.",
+    "groupTeamsCount": "— {count, plural, one {# équipe} other {# équipes}}",
     "teamCard": {
+      "moreMembers": "{count, plural, one {# autre membre} other {# autres membres}}",
+      "subtitleWithOrganization": "{membersCount, plural, =0 {# employés} one {# employé} other {# employés}} · {organizationName}",
       "subtitle": "{membersCount, plural, =0 {# employés} one {# employé} other {# employés}}",
       "hoursThisWeek": "Heures cette semaine"
     },

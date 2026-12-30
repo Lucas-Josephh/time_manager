@@ -14,59 +14,9 @@ import TeamsStatistics from './TeamsStatistics';
 import { authClient } from '@/lib/auth-client';
 import EmptyState from '@/components/emptyState/EmptyState';
 import CreateOrganizationModal from './CreateOrganizationModal';
-
-export type Person = {
-  id: string;
-  firstname: string;
-  lastname: string;
-  image: string | null;
-};
-
-type Team = {
-  id: string;
-  name: string;
-  organizationId: string;
-  organization: Organization;
-  manager: Person | null;
-  members: Person[];
-  workingNowCount: number;
-  workedMinutesThisWeek: number;
-};
-
-export type Organization = {
-  id: string;
-  name: string;
-};
-
-export type PersonResponse = {
-  success: boolean;
-  data: {
-    items: Team[];
-    meta: {
-      total: number;
-      page: number;
-      limit: number;
-      totalPages: number;
-    };
-  };
-};
-
-export type TeamsResponse = {
-  success: boolean;
-  data: {
-    items: Team[];
-    statistics: {
-      workingNowCount: number;
-      membersCount: number;
-    };
-    meta: {
-      total: number;
-      page: number;
-      limit: number;
-      totalPages: number;
-    };
-  };
-};
+import { useTeamGroups } from './useTeamGroups';
+import type { Organization } from './team-grouping';
+export type { Organization, Person } from './team-grouping';
 
 export default function TeamsView() {
   const t = useTranslations('TeamsPage');
@@ -76,14 +26,17 @@ export default function TeamsView() {
   const { data: session, isPending: isSessionLoading } =
     authClient.useSession();
 
-  const [teams, setTeams] = useState<Team[]>([]);
-  const [teamCount, setTeamCount] = useState(0);
-  const [statistics, setStatistics] = useState({
-    workingNowCount: 0,
-    membersCount: 0,
-  });
-  const [isLoadingTeams, setIsLoadingTeams] = useState(true);
-  const [teamsError, setTeamsError] = useState(false);
+  const {
+    data,
+    initial,
+    more,
+    teamRequests,
+    reload,
+    loadMoreGroups,
+    loadMoreTeams,
+  } = useTeamGroups();
+  const teamGroups = data?.items ?? [];
+  const statistics = data?.statistics;
   const [organizations, setOrganizations] = useState<Organization[]>([]);
   const [isLoadingOrganizations, setIsLoadingOrganizations] = useState(true);
   const [organizationsError, setOrganizationsError] = useState(false);
@@ -95,23 +48,16 @@ export default function TeamsView() {
   const canCreateTeam = Boolean(user?.isAdmin || user?.isOrganizationManager);
   const canCreateOrganization = Boolean(user?.isAdmin);
   const hasEligibleOrganization = organizations.length > 0;
-  const hasNoTeams = teams.length === 0;
+  const hasNoTeams = (statistics?.teamCount ?? 0) === 0;
   const needsOrganizations = canCreateTeam || canCreateOrganization;
   const isLoading =
     isSessionLoading ||
-    isLoadingTeams ||
+    initial.loading ||
     (needsOrganizations && isLoadingOrganizations);
-  const hasError = teamsError || (needsOrganizations && organizationsError);
+  const hasError = initial.error || (needsOrganizations && organizationsError);
   const showCreateOrganizationEmptyState =
     canCreateOrganization && !hasEligibleOrganization;
   const canCreateTeamInOrganization = canCreateTeam && hasEligibleOrganization;
-  const memberIds = teams.flatMap((team) =>
-    team.members.map((member) => member.id),
-  );
-  const uniqueMemberIds = new Set(memberIds);
-  const employeesCount = uniqueMemberIds.size;
-  const departmentCount = new Set(teams.map((team) => team.organizationId))
-    .size;
   const showHeaderCreateTeamButton =
     !isLoading && !hasError && !hasNoTeams && canCreateTeamInOrganization;
 
@@ -130,37 +76,6 @@ export default function TeamsView() {
   const handleCloseOrganizationModal = () => {
     setIsCreateOrganizationModalOpen(false);
   };
-
-  const loadTeams = useCallback(
-    (signal?: AbortSignal) => {
-      return fetch('/api/team', { signal })
-        .then((response) => {
-          if (!response.ok) {
-            throw new Error(t('loadFailed'));
-          }
-
-          return response.json() as Promise<TeamsResponse>;
-        })
-        .then((result) => {
-          if (!signal?.aborted) {
-            setTeams(result.data.items);
-            setTeamCount(result.data.meta.total);
-            setStatistics(result.data.statistics);
-          }
-        })
-        .catch(() => {
-          if (!signal?.aborted) {
-            setTeamsError(true);
-          }
-        })
-        .finally(() => {
-          if (!signal?.aborted) {
-            setIsLoadingTeams(false);
-          }
-        });
-    },
-    [t],
-  );
 
   const loadOrganizations = useCallback(
     (signal?: AbortSignal) => {
@@ -192,9 +107,7 @@ export default function TeamsView() {
   );
 
   const handleTeamCreated = () => {
-    setIsLoadingTeams(true);
-    setTeamsError(false);
-    void loadTeams();
+    void reload();
   };
 
   const handleOrganizationCreated = async () => {
@@ -203,14 +116,6 @@ export default function TeamsView() {
 
     await loadOrganizations();
   };
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    void loadTeams(controller.signal);
-
-    return () => controller.abort();
-  }, [loadTeams]);
 
   useEffect(() => {
     if (isSessionLoading || !needsOrganizations) return;
@@ -293,26 +198,101 @@ export default function TeamsView() {
       ) : (
         <>
           <TeamsStatistics
-            teamCount={teamCount}
-            employeesCount={employeesCount}
-            departmentCount={departmentCount}
-            workingNowCount={statistics.workingNowCount}
-            membersCount={statistics.membersCount}
+            teamCount={statistics?.teamCount ?? 0}
+            employeesCount={statistics?.employeesCount ?? 0}
+            departmentCount={statistics?.departmentCount ?? 0}
+            workingNowCount={statistics?.workingNowCount ?? 0}
+            membersCount={statistics?.membersCount ?? 0}
             isAdmin={Boolean(user?.isAdmin)}
           />
-          <div className="teams-list">
-            {teams.map((team) => (
-              <TeamCard
-                key={team.id}
-                name={team.name}
-                membersCount={team.members.length}
-                members={team.members}
-                manager={team.manager}
-                workingNowCount={team.workingNowCount}
-                workedMinutesThisWeek={team.workedMinutesThisWeek}
-              />
+          <div className="teams-groups">
+            {teamGroups.map((group) => (
+              <section
+                key={group.organization.id}
+                className="teams-group"
+                aria-labelledby={`team-group-${group.organization.id}`}
+              >
+                <h2
+                  id={`team-group-${group.organization.id}`}
+                  className="teams-group_heading"
+                >
+                  <BuildingComplex size={18} aria-hidden="true" />
+                  <span>{group.organization.name}</span>
+                  <span className="teams-group_count">
+                    {t('groupTeamsCount', { count: group.teams.meta.total })}
+                  </span>
+                </h2>
+                <div className="teams-list">
+                  {group.teams.items.map((team) => (
+                    <TeamCard
+                      key={team.id}
+                      name={team.name}
+                      organizationName={
+                        team.organizationId !== group.organization.id
+                          ? team.organization.name
+                          : undefined
+                      }
+                      membersCount={team.membersCount}
+                      members={team.members}
+                      manager={team.manager}
+                      workingNowCount={team.workingNowCount}
+                      workedMinutesThisWeek={team.workedMinutesThisWeek}
+                    />
+                  ))}
+                </div>
+                {group.teams.meta.page < group.teams.meta.totalPages && (
+                  <div className="teams-load-more">
+                    {teamRequests[group.organization.id]?.error && (
+                      <p role="alert">{t('loadMoreTeamsFailed')}</p>
+                    )}
+                    <Button
+                      variant="secondary"
+                      onClick={() => void loadMoreTeams(group)}
+                      disabled={teamRequests[group.organization.id]?.loading}
+                      aria-busy={
+                        teamRequests[group.organization.id]?.loading ||
+                        undefined
+                      }
+                    >
+                      {teamRequests[group.organization.id]?.loading
+                        ? t('loadingMore')
+                        : teamRequests[group.organization.id]?.error
+                          ? t('retry')
+                          : t('loadMoreTeams', {
+                              count: Math.min(
+                                group.teams.meta.limit,
+                                group.teams.meta.total -
+                                  group.teams.items.length,
+                              ),
+                            })}
+                    </Button>
+                  </div>
+                )}
+              </section>
             ))}
           </div>
+          {data && data.meta.page < data.meta.totalPages && (
+            <div className="teams-load-more">
+              {more.error && <p role="alert">{t('loadMoreGroupsFailed')}</p>}
+              <Button
+                variant="secondary"
+                onClick={() => void loadMoreGroups()}
+                disabled={more.loading}
+                aria-busy={more.loading || undefined}
+              >
+                {more.loading
+                  ? t('loadingMore')
+                  : more.error
+                    ? t('retry')
+                    : t('loadMoreGroups', {
+                        count: Math.min(
+                          data.meta.limit,
+                          data.meta.total - teamGroups.length,
+                        ),
+                      })}
+              </Button>
+            </div>
+          )}
         </>
       )}
     </div>

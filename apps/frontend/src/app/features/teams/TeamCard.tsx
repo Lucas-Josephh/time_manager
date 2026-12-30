@@ -15,6 +15,7 @@ const avatarBackgrounds = [
 
 type TeamCardProps = {
   name: string;
+  organizationName?: string;
   membersCount: number;
   members: Person[];
   manager: Person | null;
@@ -24,6 +25,7 @@ type TeamCardProps = {
 
 export default function TeamCard({
   name,
+  organizationName,
   membersCount,
   members,
   manager,
@@ -34,7 +36,17 @@ export default function TeamCard({
   const common = useTranslations('Common');
 
   return (
-    <Card title={name} subtitle={t('teamCard.subtitle', { membersCount })}>
+    <Card
+      title={name}
+      subtitle={
+        organizationName
+          ? t('teamCard.subtitleWithOrganization', {
+              membersCount,
+              organizationName,
+            })
+          : t('teamCard.subtitle', { membersCount })
+      }
+    >
       {manager && (
         <p>
           {t('createTeam.managerLabel')}{' '}
@@ -56,18 +68,7 @@ export default function TeamCard({
       </div>
       <Divider />
       <div className="team-card_members">
-        <Avatar.Group
-          size={32}
-          max={{
-            count: 5,
-            style: {
-              fontSize: 11,
-              fontWeight: 600,
-              color: 'var(--color-ink-soft)',
-              backgroundColor: 'var(--color-background)',
-            },
-          }}
-        >
+        <Avatar.Group size={32}>
           {members.map((member, index) => (
             <Tooltip
               key={member.id}
@@ -88,6 +89,24 @@ export default function TeamCard({
               </Avatar>
             </Tooltip>
           ))}
+          {membersCount > members.length && (
+            <Tooltip
+              title={t('teamCard.moreMembers', {
+                count: membersCount - members.length,
+              })}
+            >
+              <Avatar
+                style={{
+                  fontSize: 11,
+                  fontWeight: 600,
+                  color: 'var(--color-ink-soft)',
+                  backgroundColor: 'var(--color-background)',
+                }}
+              >
+                +{membersCount - members.length}
+              </Avatar>
+            </Tooltip>
+          )}
         </Avatar.Group>
       </div>
     </Card>

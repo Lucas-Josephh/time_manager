@@ -103,6 +103,54 @@ export class OrganizationHierarchyService {
     }));
   }
 
+  /** Resolve the nearest department, falling back to the team's own organization. */
+  async getTeamGroupingOrganizations(
+    organizationIds: string[],
+    client: HierarchyClient,
+  ): Promise<Map<string, OrganizationSummary>> {
+    const organizations = new Map<string, OrganizationSummary>();
+    const requested = new Set<string>();
+    let pending = [...new Set(organizationIds)];
+
+    // Load only the relevant ancestors, in batches shared by all teams.
+    while (pending.length > 0) {
+      pending.forEach((id) => requested.add(id));
+      const nodes = await client.organization.findMany({
+        where: { id: { in: pending } },
+        select: { id: true, name: true, type: true, parentId: true },
+      });
+      nodes.forEach((node) => organizations.set(node.id, node));
+      pending = [
+        ...new Set(
+          nodes.flatMap((node) =>
+            node.type !== 'department' &&
+            node.parentId &&
+            !requested.has(node.parentId)
+              ? [node.parentId]
+              : [],
+          ),
+        ),
+      ];
+    }
+
+    const groups = new Map<string, OrganizationSummary>();
+    for (const id of organizationIds) {
+      const origin = organizations.get(id);
+      if (!origin) continue;
+      let current: OrganizationSummary | undefined = origin;
+      const visited = new Set<string>();
+      while (current && !visited.has(current.id)) {
+        visited.add(current.id);
+        if (current.type === 'department') break;
+        current = current.parentId
+          ? organizations.get(current.parentId)
+          : undefined;
+      }
+      groups.set(id, current?.type === 'department' ? current : origin);
+    }
+    return groups;
+  }
+
   /**
    * Allows to check if an organization is managed by a user, either directly or through its parents.
    *

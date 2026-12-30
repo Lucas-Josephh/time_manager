@@ -21,10 +21,12 @@ export function Card({
   icon?: LucideIcon | IconType;
   iconColor?: '#000' | string;
   element?: React.ReactNode;
-  type?: 'info' | 'table';
+  type?: 'info' | 'table' | 'statistics';
 }) {
   return (
-    <div className={`extranet-card card ${className || ''}`}>
+    <div
+      className={`extranet-card card${type === 'statistics' ? ' extranet-card--statistics' : ''} ${className || ''}`}
+    >
       <div className="extranet-card-header">
         <div className="extranet-card-header-content">
           <h3>{title}</h3>
@@ -33,7 +35,13 @@ export function Card({
         {Icon ? (
           <div
             className="extranet-card-header-content-icon"
-            style={{ backgroundColor: `${iconColor}1a` }}
+            style={
+              iconColor
+                ? {
+                    backgroundColor: `color-mix(in srgb, ${iconColor} 10%, transparent)`,
+                  }
+                : undefined
+            }
           >
             <Icon
               className="extranet-card-header-content-icon__element"
@@ -49,7 +57,10 @@ export function Card({
         className="extranet-card-body"
         style={
           type === 'table'
-            ? { borderTop: `1px solid #5a6b8530`, marginTop: '0.75rem' }
+            ? {
+                borderTop: `1px solid var(--color-ink-dark)`,
+                marginTop: '0.75rem',
+              }
             : undefined
         }
       >

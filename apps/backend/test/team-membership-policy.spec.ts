@@ -16,7 +16,11 @@ describe('Team membership permissions by actor', () => {
     { id: 'deep', parentId: 'child', managerId: null },
     { id: 'sibling', parentId: 'root', managerId: null },
     { id: 'external', parentId: null, managerId: null },
-  ];
+  ].map((organization) => ({
+    ...organization,
+    name: organization.id,
+    type: organization.id === 'child' ? 'department' : 'organization',
+  }));
 
   // Apply the actual Prisma predicates emitted by the service to persisted test rows.
   function matches(row: Row, where: Row = {}): boolean {
@@ -52,7 +56,8 @@ describe('Team membership permissions by actor', () => {
       }),
     },
     team: {
-      findMany: jest.fn(async ({ where }) => teams.filter(item => matches(item, where))),
+      findMany: jest.fn(async ({ where, skip = 0, take }) =>
+        teams.filter(item => matches(item, where)).slice(skip, take === undefined ? undefined : skip + take)),
       findFirst: jest.fn(async () => null),
       count: jest.fn(async ({ where }) => teams.filter(item => matches(item, where)).length),
       delete: jest.fn(async ({ where }) => { const team = teams.find(item => matches(item, where)); teams = teams.filter(item => !matches(item, where)); return team; }),
@@ -90,6 +95,7 @@ describe('Team membership permissions by actor', () => {
   afterAll(async () => { await app.close(); });
   beforeEach(() => {
     jest.clearAllMocks();
+    prisma.workSession.count.mockResolvedValue(0);
     actor = 'admin';
     teams = [
       { id: 'target', name: 'Target', organizationId: 'child', managerId: 'team-manager' },
@@ -188,6 +194,50 @@ describe('Team membership permissions by actor', () => {
   it('requires explicit candidate usage', async () => {
     await request(app.getHttpServer()).get('/api/team/available-users').expect(400);
   });
+  it('lets organization managers list and assign creation candidates in descendants', async () => {
+    actor = 'org-manager';
+    users.push({ id: 'outside-free', organizationId: 'external', teamId: null });
+    const { body } = await request(app.getHttpServer())
+      .get('/api/team/available-users')
+      .query({ usage: 'member', organizationId: 'deep' }).expect(200);
+    const ids = body.data.map((candidate: { id: string }) => candidate.id);
+    expect(ids.sort()).toEqual(['available', 'deep-user', 'org-manager', 'sibling-user']);
+    await request(app.getHttpServer()).post('/api/team')
+      .send({ name: 'New', organizationId: 'deep', memberIds: ids }).expect(201);
+    for (const id of ids) expect(user(id).teamId).toBe('created');
+    expect(user('outside-free').teamId).toBeNull();
+  });
+  it.each([
+    ['org-manager', 'external'],
+    ['team-manager', 'child'],
+    ['available', 'child'],
+  ])('rejects creation candidates and creation by %s in %s', async (role, organizationId) => {
+    actor = role;
+    await request(app.getHttpServer()).get('/api/team/available-users')
+      .query({ usage: 'member', organizationId }).expect(403);
+    await request(app.getHttpServer()).post('/api/team')
+      .send({ name: 'New', organizationId }).expect(403);
+  });
+  it('keeps unrestricted creation candidates admin-only without an organization', async () => {
+    await request(app.getHttpServer()).get('/api/team/available-users?usage=member').expect(200);
+    actor = 'org-manager';
+    await request(app.getHttpServer()).get('/api/team/available-users?usage=member').expect(403);
+  });
+  it('lets admins list unassigned users across organizations for creation', async () => {
+    const { body } = await request(app.getHttpServer()).get('/api/team/available-users')
+      .query({ usage: 'member', organizationId: 'external' }).expect(200);
+    expect(body.data.map((candidate: { id: string }) => candidate.id).sort()).toEqual([
+      'admin', 'available', 'deep-user', 'org-manager', 'sibling-user', 'unassigned',
+    ]);
+  });
+  it('rejects missing organizations and ambiguous candidate targets', async () => {
+    await request(app.getHttpServer()).get('/api/team/available-users')
+      .query({ usage: 'member', organizationId: 'missing' }).expect(404);
+    await request(app.getHttpServer()).get('/api/team/available-users')
+      .query({ usage: 'member', organizationId: 'child', teamId: 'target' }).expect(400);
+    await request(app.getHttpServer()).get('/api/team/available-users')
+      .query({ usage: 'member', organizationId: '' }).expect(400);
+  });
   it('rolls back creation and earlier assignments if a transfer fails', async () => {
     await request(app.getHttpServer()).post('/api/team').send({ name: 'New', organizationId: 'child', memberIds: ['available', 'missing'] }).expect(409);
     expect(user('available').teamId).toBeNull();
@@ -205,13 +255,81 @@ describe('Team membership permissions by actor', () => {
     // The global count keeps the actor's scope and ignores the filters.
     const [[all], [withFilter]] = prisma.workSession.count.mock.calls;
     expect(withFilter).toEqual(all);
-    const { team: scope } = all.where.user as { team: Row };
+    const { team: { is: scope } } = all.where.user as { team: { is: Row } };
     expect(teams.filter(t => matches(t, scope)).map(t => t.id).sort()).toEqual(['source', 'target']);
+    expect(response.body.data.statistics.membersCount).toBe(2);
+    expect(filtered.body.data.statistics.membersCount).toBe(2);
+    expect(prisma.user.count).toHaveBeenCalledWith({
+      where: { teamId: { not: null }, team: { is: scope } },
+    });
   });
   it('lists only a team manager’s own teams', async () => {
     actor = 'team-manager';
     const response = await request(app.getHttpServer()).get('/api/team').expect(200);
     expect(response.body.data.items.map((t: { id: string }) => t.id)).toEqual(['target']);
+    expect(response.body.data.statistics.membersCount).toBe(1);
+  });
+
+  it('exposes grouping summaries while preserving the team manager read scope', async () => {
+    actor = 'team-manager';
+    const response = await request(app.getHttpServer()).get('/api/team?all=true').expect(200);
+    expect(response.body.data.items).toHaveLength(1);
+    expect(response.body.data.items[0].groupingOrganization).toEqual({
+      id: 'child', name: 'child', type: 'department', parentId: 'root',
+    });
+    expect(response.body.data.items[0].groupingOrganization.managerId).toBeUndefined();
+  });
+
+  it('returns all accessible teams beyond the default page without changing normal pagination', async () => {
+    teams.push(...Array.from({ length: 10 }, (_, index) => ({
+      id: `extra-${index}`, name: `Extra ${index}`, organizationId: 'deep', managerId: null,
+    })));
+    const page = await request(app.getHttpServer()).get('/api/team').expect(200);
+    expect(page.body.data.items).toHaveLength(10);
+    const all = await request(app.getHttpServer()).get('/api/team?all=true&page=2&limit=1').expect(200);
+    expect(all.body.data.items).toHaveLength(13);
+    expect(all.body.data.meta).toEqual({ total: 13, page: 1, limit: 13, totalPages: 1 });
+    expect(all.body.data.items.find((team: { id: string }) => team.id === 'extra-0').groupingOrganization.id).toBe('child');
+    expect(all.body.data.items.find((team: { id: string }) => team.id === 'outside').groupingOrganization.id).toBe('external');
+  });
+
+  it('validates the all flag and preserves pagination when false', async () => {
+    await request(app.getHttpServer()).get('/api/team?all=invalid').expect(400);
+    const response = await request(app.getHttpServer()).get('/api/team?all=false&limit=1').expect(200);
+    expect(response.body.data.items).toHaveLength(1);
+    expect(response.body.data.meta.totalPages).toBe(3);
+  });
+  it.each([
+    ['admin', 10, 3],
+    ['org-manager', 2, 1],
+    ['team-manager', 1, 1],
+  ] as const)('returns attendance within the role scope of %s', async (role, membersCount, workingNowCount) => {
+    actor = role;
+    const sessions = [
+      { userId: 'unassigned', endedAt: null, cancelledAt: null },
+      { userId: 'team-manager', endedAt: null, cancelledAt: null },
+      { userId: 'external-user', endedAt: null, cancelledAt: null },
+      { userId: 'busy', endedAt: new Date(), cancelledAt: null },
+      { userId: 'available', endedAt: null, cancelledAt: new Date() },
+    ];
+    prisma.workSession.count.mockImplementation(async ({ where }) => {
+      const { user: userScope, ...sessionScope } = where;
+      return sessions.filter(session =>
+        matches(session, sessionScope) && matches(user(session.userId), userScope as Row),
+      ).length;
+    });
+
+    for (const query of [{}, { organizationId: 'external' }, { page: 2, limit: 1 }]) {
+      const { body } = await request(app.getHttpServer()).get('/api/team').query(query).expect(200);
+      expect(body.data.statistics).toEqual({ membersCount, workingNowCount });
+    }
+  });
+  it('counts company users for an admin even when no teams exist', async () => {
+    teams = [];
+    users.forEach(item => { item.teamId = null; });
+    const { body } = await request(app.getHttpServer()).get('/api/team').expect(200);
+    expect(body.data.items).toEqual([]);
+    expect(body.data.statistics).toEqual({ membersCount: 10, workingNowCount: 0 });
   });
   it('rejects deleting a team with members', async () => {
     user('available').teamId = 'target';

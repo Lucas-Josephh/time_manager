@@ -6,10 +6,11 @@ import { useTranslations } from 'next-intl';
 import { usePathname } from 'next/navigation';
 import { tabs } from '@/config/navigation';
 import { Bell, ChevronDown, LogOut, Menu, Settings, User } from 'lucide-react';
-import { Avatar, Dropdown, MenuProps } from 'antd';
+import { Dropdown, MenuProps } from 'antd';
 import { authClient } from '@/lib/auth-client';
 import { userApi } from '@/lib/api';
 import './LayoutHeader.scss';
+import UserSummary from '../userSummary/UserSummary';
 
 export default function DashboardHeader() {
   const pathname = usePathname();
@@ -83,17 +84,11 @@ export default function DashboardHeader() {
         <div className="dashboard-header-actions">
           <Button variant="secondary" icon={Bell}></Button>
           <Button variant="secondary" className="user-actions">
-            <Avatar>
-              {user.firstName[0]}
-              {user.lastName[0]}
-            </Avatar>
-            <div className="dashboard-header-actions-info">
-              <p>
-                {user.firstName} {user.firstName}
-              </p>
-              <p className="dashboard-header-actions-info__role">{user.job}</p>
-            </div>
-
+            <UserSummary
+              firstName={user.firstName}
+              lastName={user.lastName}
+              userRole={user.job}
+            />
             <ChevronDown />
           </Button>
         </div>

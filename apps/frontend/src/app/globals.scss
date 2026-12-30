@@ -8,6 +8,7 @@
   --color-navy: #163250;
   --color-primary: #2878d0;
   --color-primary-text: #1e63af;
+  --color-primary-background: #eaf2fb;
   --color-success: #27ae81;
   --color-warning: #f59e42;
   --color-warning-text: #c95b17;
@@ -18,6 +19,7 @@
   --color-background-body: #e4eaf1;
   --color-border: #e6ebf2;
   --color-ink: #163250;
+  --color-ink-dark: #5a6b8530;
   --color-ink-soft: #5a6b85;
   --color-ink-faint: #93a2b7;
   --color-button-shadow: #0000000d;
@@ -95,19 +97,26 @@ ul {
   }
 }
 
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+// .register-form {
+// }
+
 .register-form__name-group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-bottom: 16px;
 }
 
 .register-form__name-fields,
 .account-created-modal__buttons {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
   align-items: start;
+  gap: 16px;
 }
 
 .register-form__name-fields > div {
@@ -182,6 +191,10 @@ ul {
   > h3,
   > p {
     text-align: center;
+  }
+
+  > p {
+    margin-bottom: 24px;
   }
 
   > .account-created-modal__password-field {

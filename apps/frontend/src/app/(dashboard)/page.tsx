@@ -1,6 +1,7 @@
 'use client';
 
 import Recording from '@/components/recording/Recording';
+import PageHeader from '@/components/pageHeader/PageHeader';
 import TimeLine from '@/components/timeline/Timeline';
 import { getCurrentTimeline } from '../utils/timelineCurrent';
 import { Card } from '@/components/card/Card';
@@ -138,13 +139,11 @@ export default function Home() {
   }, [userId]);
 
   return (
-    <main className="app-dashboard">
-      <div className="global-head">
-        <h1 className="global-head__title">
-          {t('greeting', { firstName: user?.firstname ?? '' })}
-        </h1>
-        <p className="global-head__subtitle">{today}</p>
-      </div>
+    <div className="app-dashboard">
+      <PageHeader
+        title={t('greeting', { firstName: user?.firstname ?? '' })}
+        subtitle={today}
+      />
       <div className="app-dashboard-time">
         <Recording onClockOut={loadWeeks} />
         <TimeLine
@@ -156,7 +155,7 @@ export default function Home() {
       </div>
       <div className="app-dashboard-card">
         <Card
-          className="app-dashboard-card__info"
+          type="statistics"
           title={t('cards.hoursWorked')}
           footer={comparison(week?.workedChange)}
           icon={Clock}
@@ -165,7 +164,7 @@ export default function Home() {
           {figure(week?.workedMinutes)}
         </Card>
         <Card
-          className="app-dashboard-card__info"
+          type="statistics"
           title={t('cards.hoursExpected')}
           footer={remaining()}
           icon={Target}
@@ -174,7 +173,7 @@ export default function Home() {
           {figure(week?.plannedMinutes)}
         </Card>
         <Card
-          className="app-dashboard-card__info"
+          type="statistics"
           title={t('cards.overtime')}
           footer={comparison(week?.overtimeChange)}
           icon={TrendingUp}
@@ -193,6 +192,6 @@ export default function Home() {
           subtitle={t('recentActivity.subtitle')}
         ></Card>
       </div>
-    </main>
+    </div>
   );
 }

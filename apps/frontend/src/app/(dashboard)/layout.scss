@@ -9,23 +9,6 @@
   grid-template-rows: var(--dashboard-header-height) 1fr;
 }
 
-.global-head {
-  margin-bottom: 1.25rem;
-
-  &__title {
-    font-size: 26px;
-    font-weight: 600;
-  }
-
-  &__subtitle {
-    font-size: 13.5px;
-  }
-}
-
-main {
-  padding: 1rem;
-}
-
 .dashboard-menu {
   grid-area: menu;
   position: fixed;
@@ -42,8 +25,8 @@ main {
 }
 
 .dashboard-content {
-  background-color: var(--color-background);
   grid-area: content;
+  padding: 2rem;
 
   p {
     margin: 0;

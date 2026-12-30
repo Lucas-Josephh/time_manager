@@ -5,7 +5,7 @@ describe('Team HTTP API: list', () => {
   const context = useTeamFixture();
   const { prisma, team, relations, envelope } = context;
   const listItem = { ...team, workingNowCount: 0, workedMinutesThisWeek: 0 };
-  const statistics = { workingNowCount: 0 };
+  const statistics = { workingNowCount: 0, membersCount: 0 };
   it.each([
     [{}, {}],
     [
@@ -72,11 +72,12 @@ describe('Team HTTP API: list', () => {
       { startedAt: new Date(now), endedAt: null, user: { teamId: team.id } },
     ]);
     prisma.workSession.count.mockResolvedValue(18);
+    prisma.user.count.mockResolvedValue(30);
     const { body } = await request(context.app.getHttpServer())
       .get('/api/team')
       .expect(200);
     expect(body.data.items).toEqual([{ ...listItem, workingNowCount: 1 }]);
-    expect(body.data.statistics).toEqual({ workingNowCount: 18 });
+    expect(body.data.statistics).toEqual({ workingNowCount: 18, membersCount: 30 });
   });
 
   it('does not add statistics to the team detail', async () => {
@@ -87,18 +88,23 @@ describe('Team HTTP API: list', () => {
   });
 
   it.each([{}, { name: 'Support' }, { page: 4, limit: 1 }])(
-    'counts every accessible team with query %j',
+    'counts every company user for an admin with query %j',
     async (query) => {
-      await request(context.app.getHttpServer())
+      prisma.user.count.mockResolvedValue(30);
+      const { body } = await request(context.app.getHttpServer())
         .get('/api/team')
         .query(query)
         .expect(200);
+      expect(body.data.statistics.membersCount).toBe(30);
       expect(prisma.workSession.count).toHaveBeenCalledWith({
         where: {
           endedAt: null,
           cancelledAt: null,
-          user: { teamId: { not: null }, team: {} },
+          user: {},
         },
+      });
+      expect(prisma.user.count).toHaveBeenCalledWith({
+        where: {},
       });
     },
   );

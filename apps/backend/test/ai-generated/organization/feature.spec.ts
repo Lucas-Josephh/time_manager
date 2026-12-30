@@ -105,6 +105,26 @@ describe('Organization CRUD contracts', () => {
     }));
   });
 
+  it.each([
+    [true, true, {}],
+    [false, true, { id: { in: [] } }],
+    [false, false, {}],
+  ])('filters the HTTP listing for admin=%s with manageable=%s', async (isAdmin, manageable, where) => {
+    prisma.user.findUnique.mockResolvedValue({ isAdmin });
+    delegate.findMany.mockResolvedValue([]);
+    delegate.count.mockResolvedValue(0);
+    const { body } = await request(app.getHttpServer()).get('/api/organizations')
+      .query({ all: true, manageable }).expect(200);
+    expect(body.data.items).toEqual([]);
+    expect(delegate.count).toHaveBeenCalledWith({ where });
+  });
+
+  it('rejects invalid manageable filters', async () => {
+    await request(app.getHttpServer()).get('/api/organizations')
+      .query({ manageable: 'invalid' }).expect(400);
+    expect(delegate.count).not.toHaveBeenCalled();
+  });
+
   it('counts KPIs below all filtered matches even on an empty page', async () => {
     const root = { id: 'root', parentId: 'company' };
     const child = { id: 'child', parentId: root.id };

@@ -45,6 +45,80 @@
     "header": "En-tête",
     "menu": "Menu"
   },
+  "TeamsPage": {
+    "loadingMore": "Chargement…",
+    "retry": "Réessayer",
+    "loadMoreTeams": "Afficher {count, plural, one {# équipe supplémentaire} other {# équipes supplémentaires}}",
+    "loadMoreGroups": "Afficher {count, plural, one {# section supplémentaire} other {# sections supplémentaires}}",
+    "loadMoreTeamsFailed": "Impossible de charger les équipes suivantes. Vous pouvez réessayer.",
+    "loadMoreGroupsFailed": "Impossible de charger les sections suivantes. Vous pouvez réessayer.",
+    "groupTeamsCount": "— {count, plural, one {# équipe} other {# équipes}}",
+    "teamCard": {
+      "moreMembers": "{count, plural, one {# autre membre} other {# autres membres}}",
+      "subtitleWithOrganization": "{membersCount, plural, =0 {# employés} one {# employé} other {# employés}} · {organizationName}",
+      "subtitle": "{membersCount, plural, =0 {# employés} one {# employé} other {# employés}}",
+      "hoursThisWeek": "Heures cette semaine"
+    },
+    "subtitle": "Présences, absences et heures enregistrées cette semaine.",
+    "loading": "Chargement des équipes",
+    "loadFailed": "Impossible de charger les équipes",
+    "acrossDepartments": "Dans {count, plural, one {# département} other {# départements}}",
+    "activeContracts": "Contrats actifs",
+    "workingNow": "Au travail actuellement",
+    "companyPercentage": "{percentage} de l’entreprise",
+    "teamsPercentage": "{percentage} des membres de vos équipes",
+    "noTeams": {
+      "title": "Aucune équipe pour le moment",
+      "createDescription": "Créez votre première équipe pour regrouper vos collaborateurs.",
+      "managedDescription": "Les équipes que vous managez apparaîtront ici."
+    },
+    "noOrganizations": {
+      "title": "Créez votre première organisation",
+      "description": "Les équipes doivent appartenir à une organisation. Créez une organisation pour commencer à constituer vos équipes."
+    },
+    "createTeam": {
+      "title": "Créer une équipe",
+      "description": "Renseignez les informations de l’équipe pour la créer.",
+      "nameLabel": "Nom de l'équipe",
+      "namePlaceholder": "Ex. : Marketing",
+      "organizationLabel": "Organisation",
+      "selectOrganization": "Sélectionnez une organisation",
+      "managerLabel": "Manager",
+      "selectManager": "Sélectionnez un manager",
+      "removeManager": "Retirer le manager",
+      "addEmployee": "Ajouter un employé",
+      "create": "Créer",
+      "cancel": "Annuler",
+      "selectEmployee": "Sélectionnez un employé",
+      "noEmployeesAvailable": "Aucun employé disponible",
+      "loadingEmployees": "Chargement des employés…",
+      "loadEmployeesFailed": "Impossible de charger les employés.",
+      "removeEmployee": "Retirer {firstName} {lastName}",
+      "createFailed": "Impossible de créer l'équipe. Veuillez réessayer.",
+      "validation": {
+        "nameRequired": "Veuillez saisir un nom d'équipe.",
+        "nameTooLong": "Le nom de l'équipe ne doit pas dépasser 255 caractères.",
+        "organizationRequired": "Veuillez sélectionner une organisation."
+      }
+    }
+  },
+  "OrganizationsPage": {
+    "loadFailed": "Impossible de charger les organisations.",
+    "createOrganization": {
+      "title": "Créer une organisation",
+      "description": "Les organisations regroupent des équipes, des employés et des sous-organisations.",
+      "nameLabel": "Nom de l’organisation",
+      "namePlaceholder": "Ex. : Opérations",
+      "parentLabel": "Organisation parente",
+      "noParent": "Aucune (organisation racine)",
+      "rootOrganizationHelp": "Il n’existe encore aucune organisation. Cette organisation sera créée à la racine.",
+      "createFailed": "Impossible de créer l’organisation. Veuillez réessayer.",
+      "validation": {
+        "nameRequired": "Veuillez saisir un nom d’organisation.",
+        "nameTooLong": "Le nom de l’organisation ne doit pas dépasser 255 caractères."
+      }
+    }
+  },
   "RegisterPage": {
     "title": "Créer un compte employé",
     "subtitle": "Renseignez les informations de l'employé pour créer son compte.",

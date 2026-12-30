@@ -19,6 +19,7 @@ describe('Shared list pagination', () => {
     prisma.user.findUnique.mockResolvedValue({ id: 'admin', isAdmin: true });
     prisma.workSession.findMany.mockResolvedValue([]);
     prisma.workSession.count.mockResolvedValue(0);
+    prisma.user.count.mockResolvedValue(0);
     prisma.$transaction.mockImplementation(queries =>
       typeof queries === 'function' ? queries(prisma) : Promise.all(queries),
     );
@@ -32,10 +33,20 @@ describe('Shared list pagination', () => {
     ['/api/organizations', 'organization', 'name', 'OrganizationListDto'],
   ] as const)('%s', (url, model, filter, schema) => {
     it('paginates filtered results and serializes nested items', async () => {
+      const organization = {
+        id: 'department-operations', name: 'Operations',
+        type: 'department', parentId: null, internal: 'private',
+      };
       const rows = Array.from({ length: 25 }, (_, i) => ({
         id: `item-${i}`, name: 'Match', firstname: 'Match', lastname: 'Tester',
         internal: 'private',
+        ...(model === 'team' ? {
+          organizationId: organization.id, organization, manager: null, members: [],
+        } : {}),
       }));
+      if (model === 'team') {
+        prisma.organization.findMany.mockResolvedValue([organization]);
+      }
       prisma[model].findMany.mockImplementation(({ skip, take }) => Promise.resolve(rows.slice(skip, skip + take)));
       prisma[model].count.mockResolvedValue(rows.length);
       const response = await request(app.getHttpServer()).get(url)
@@ -46,6 +57,17 @@ describe('Shared list pagination', () => {
       expect(response.body.data.items.map((item: { id: string }) => item.id))
         .toEqual(['item-20', 'item-21', 'item-22', 'item-23', 'item-24']);
       expect(response.body.data.items[0]).not.toHaveProperty('internal');
+      if (model === 'team') {
+        expect(response.body.data.items[0].groupingOrganization).toEqual({
+          id: organization.id, name: organization.name,
+          type: organization.type, parentId: null,
+        });
+        expect(response.body.data.items[0].organization).not.toHaveProperty('internal');
+        expect(prisma.organization.findMany).toHaveBeenCalledWith({
+          where: { id: { in: [organization.id] } },
+          select: { id: true, name: true, type: true, parentId: true },
+        });
+      }
       const where = { [filter]: { contains: 'Match', mode: 'insensitive' } };
       expect(prisma[model].count).toHaveBeenCalledWith({ where });
       expect(prisma[model].findMany).toHaveBeenCalledWith(expect.objectContaining({ where, skip: 20, take: 10 }));
@@ -63,7 +85,7 @@ describe('Shared list pagination', () => {
       expect(response.body.data).toEqual({ items: [], meta: {
         total, page: 5, limit: 10, totalPages: Math.ceil(total / 10),
         ...(model === 'organization' ? organizationKpis : {}),
-      }, ...(model === 'team' ? { statistics: { workingNowCount: 0 } } : {}) });
+      }, ...(model === 'team' ? { statistics: { workingNowCount: 0, membersCount: 0 } } : {}) });
     });
 
     it.each([{ page: 0 }, { page: 1.5 }, { page: 'abc' }, { limit: 0 }, { limit: 101 }, { limit: 2.5 }])(

@@ -42,6 +42,38 @@ describe('OrganizationService', () => {
   });
 
   describe('findAll', () => {
+    it('restricts manageable organizations to managed roots and descendants', async () => {
+      prisma.user.findUnique.mockResolvedValue({ isAdmin: false });
+      prisma.organization.findMany
+        .mockResolvedValueOnce([{ id: 'root', parentId: null }])
+        .mockResolvedValueOnce([{ id: 'child', parentId: 'root' }])
+        .mockResolvedValueOnce([])
+        .mockResolvedValue([]);
+
+      const result = await service.findAll({ manageable: true, all: true, name: 'IT' }, 'manager');
+      expect(prisma.organization.findMany).toHaveBeenNthCalledWith(4, expect.objectContaining({
+        where: { id: { in: ['root', 'child'] }, name: { contains: 'IT', mode: 'insensitive' } },
+        skip: 0,
+      }));
+      expect(prisma.organization.count).toHaveBeenCalledWith({
+        where: { id: { in: ['root', 'child'] }, name: { contains: 'IT', mode: 'insensitive' } },
+      });
+      expect(result.items).toEqual([]);
+    });
+
+    it('returns no manageable organizations for users without organization responsibilities', async () => {
+      prisma.user.findUnique.mockResolvedValue({ isAdmin: false });
+      prisma.organization.findMany.mockResolvedValue([]);
+      await service.findAll({ manageable: true }, 'team-manager');
+      expect(prisma.organization.count).toHaveBeenCalledWith({ where: { id: { in: [] } } });
+    });
+
+    it('keeps all organizations available to admins with the manageable filter', async () => {
+      prisma.organization.findMany.mockResolvedValue([]);
+      await service.findAll({ manageable: true }, 'admin');
+      expect(prisma.organization.count).toHaveBeenCalledWith({ where: {} });
+    });
+
     it('requests organizations ordered by name and returns their data', async () => {
       const organizations = [
         organization,

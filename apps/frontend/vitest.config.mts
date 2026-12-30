@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vitest/config';
+import { coverageConfigDefaults, defineConfig } from 'vitest/config';
 
 export default defineConfig({
   resolve: {
@@ -9,9 +9,15 @@ export default defineConfig({
   },
   test: {
     include: ['src/**/*.test.{ts,tsx}'],
+    testTimeout: 10_000,
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov', 'cobertura'],
+      exclude: [
+        ...coverageConfigDefaults.exclude,
+        '**/*.fixtures.ts',
+        'src/test/**',
+      ],
     },
   },
 });

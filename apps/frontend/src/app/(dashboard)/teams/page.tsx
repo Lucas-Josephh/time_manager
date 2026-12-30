@@ -1,6 +1,5 @@
-import { useTranslations } from 'next-intl';
+import TeamsView from '@/app/features/teams/TeamsView';
 
 export default function Teams() {
-  const t = useTranslations('Common');
-  return <div>{t('comingSoon')}</div>;
+  return <TeamsView />;
 }

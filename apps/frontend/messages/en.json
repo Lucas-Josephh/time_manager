@@ -41,9 +41,79 @@
     "workspace": "Workspace",
     "role": "Frontend Developer"
   },
-  "HomePage": {
-    "header": "Header",
-    "menu": "Menu"
+  "TeamsPage": {
+    "loadingMore": "Loading…",
+    "retry": "Try again",
+    "loadMoreTeams": "Show {count, plural, one {# more team} other {# more teams}}",
+    "loadMoreGroups": "Show {count, plural, one {# more section} other {# more sections}}",
+    "loadMoreTeamsFailed": "Unable to load more teams. Please try again.",
+    "loadMoreGroupsFailed": "Unable to load more sections. Please try again.",
+    "groupTeamsCount": "— {count, plural, one {# team} other {# teams}}",
+    "teamCard": {
+      "moreMembers": "{count, plural, one {# more member} other {# more members}}",
+      "subtitleWithOrganization": "{membersCount, plural, =0 {# employees} one {# employee} other {# employees}} · {organizationName}",
+      "subtitle": "{membersCount, plural, =0 {# employees} one {# employee} other {# employees}}",
+      "hoursThisWeek": "Hours this week"
+    },
+    "subtitle": "Attendance, absence and hours logged this week.",
+    "loading": "Loading teams",
+    "loadFailed": "Unable to load teams",
+    "acrossDepartments": "Across {count, plural, one {# department} other {# departments}}",
+    "activeContracts": "Active contracts",
+    "workingNow": "Working now",
+    "companyPercentage": "{percentage} of the company",
+    "teamsPercentage": "{percentage} of your teams’ members",
+    "noTeams": {
+      "title": "No teams yet",
+      "createDescription": "Create your first team to bring your colleagues together.",
+      "managedDescription": "The teams you manage will appear here."
+    },
+    "noOrganizations": {
+      "title": "Create your first organization",
+      "description": "Teams must belong to an organization. Create an organization to start building your teams."
+    },
+    "createTeam": {
+      "title": "Create team",
+      "description": "Enter the team's details to create one.",
+      "nameLabel": "Team name",
+      "namePlaceholder": "e.g. Marketing",
+      "organizationLabel": "Organization",
+      "selectOrganization": "Select an organization",
+      "managerLabel": "Manager",
+      "selectManager": "Select a manager",
+      "removeManager": "Remove manager",
+      "addEmployee": "Add employee",
+      "create": "Create",
+      "cancel": "Cancel",
+      "selectEmployee": "Select an employee",
+      "noEmployeesAvailable": "No employees available",
+      "loadingEmployees": "Loading employees…",
+      "loadEmployeesFailed": "Unable to load employees.",
+      "removeEmployee": "Remove {firstName} {lastName}",
+      "createFailed": "Could not create the team. Please try again.",
+      "validation": {
+        "nameRequired": "Please enter a team name.",
+        "nameTooLong": "The team name must be 255 characters or fewer.",
+        "organizationRequired": "Please select an organization."
+      }
+    }
+  },
+  "OrganizationsPage": {
+    "loadFailed": "Unable to load organizations.",
+    "createOrganization": {
+      "title": "Create organization",
+      "description": "Organizations group teams, employees and nested sub-organizations.",
+      "nameLabel": "Organization name",
+      "namePlaceholder": "e.g. Operations",
+      "parentLabel": "Parent organization",
+      "noParent": "No parent (root organization)",
+      "rootOrganizationHelp": "No organizations exist yet. This organization will be created at the root level.",
+      "createFailed": "Could not create the organization. Please try again.",
+      "validation": {
+        "nameRequired": "Please enter an organization name.",
+        "nameTooLong": "The organization name must be 255 characters or fewer."
+      }
+    }
   },
   "RegisterPage": {
     "title": "Create employee account",

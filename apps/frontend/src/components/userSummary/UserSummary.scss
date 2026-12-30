@@ -1,0 +1,39 @@
+.user-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+
+  > .ant-avatar {
+    flex-shrink: 0;
+  }
+
+  &_details {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.125rem;
+
+    .user-summary_name,
+    .user-summary_role {
+      margin: 0;
+      padding: 0;
+    }
+
+    .user-summary_name {
+      color: var(--color-accent-background);
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .user-summary_role {
+      color: var(--color-ink-faint);
+      font-size: 11.5px;
+      font-weight: normal;
+    }
+
+    @media (max-width: 600px) {
+      display: none;
+    }
+  }
+}

@@ -21,7 +21,7 @@ describe('Card', () => {
       <Card title="Departments" type="table" element={<button>Add</button>} />,
     );
 
-    expect(markup).toContain('border-top:1px solid #5a6b8530');
+    expect(markup).toContain('border-top:1px solid var(--color-ink-dark)');
     expect(markup).toContain('margin-top:0.75rem');
     expect(markup).toContain('<button>Add</button>');
   });

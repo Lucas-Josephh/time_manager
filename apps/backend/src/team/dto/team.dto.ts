@@ -4,10 +4,11 @@ import { Unique } from '../../common/validation/unique.decorator';
 import { Reference } from '../../common/validation/reference.decorator';
 import { OrganizationSummaryDto } from '../../organization/dto/organization.dto';
 import { UserSummaryDto } from '../../user/dto/user.dto';
-import { Exclude, Expose, Type } from 'class-transformer';
+import { Exclude, Expose, Transform, Type } from 'class-transformer';
 import {
   ArrayUnique,
   IsArray,
+  IsBoolean,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -80,6 +81,19 @@ export class SetTeamDto {
 export class PartialSetTeamDto extends PartialType(OmitType(SetTeamDto, ['managerId', 'memberIds'] as const), { skipNullProperties: false }) {}
 
 export class QuerySetTeamDto extends PaginationQueryDto {
+  @ApiPropertyOptional({
+    type: Boolean,
+    default: false,
+    description:
+      'true : renvoie toutes les équipes accessibles ; page et limit sont ignorés.',
+  })
+  @Transform(({ value }: { value: unknown }) =>
+    value === 'true' ? true : value === 'false' ? false : value,
+  )
+  @IsOptional()
+  @IsBoolean()
+  all?: boolean;
+
   @IsOptional()
   @Trim()
   @IsString()
@@ -174,6 +188,15 @@ export class TeamWithRelationsDto extends TeamDetailsDto {
 @Exclude()
 export class TeamListItemDto extends TeamWithRelationsDto {
   @Expose()
+  @Type(() => OrganizationSummaryDto)
+  @ApiProperty({
+    type: OrganizationSummaryDto,
+    description:
+      "Département de rattachement le plus proche, ou organisation directe si aucun département n'existe dans ses ancêtres.",
+  })
+  groupingOrganization!: OrganizationSummaryDto;
+
+  @Expose()
   @ApiProperty({
     type: 'integer',
     minimum: 0,
@@ -199,9 +222,19 @@ export class TeamListStatisticsDto {
   @ApiProperty({
     type: 'integer',
     minimum: 0,
+    example: 30,
+    description:
+      'Dénominateur du taux de présence : tous les utilisateurs pour un administrateur (même sans équipe), ou les membres des équipes accessibles pour un manager. Indépendant des filtres et de la page.',
+  })
+  membersCount!: number;
+
+  @Expose()
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
     example: 18,
     description:
-      'Membres au travail dans toutes les équipes accessibles, indépendamment des filtres et de la page.',
+      'Utilisateurs au travail : toute l’entreprise pour un administrateur (même sans équipe), ou les membres des équipes accessibles pour un manager. Sessions ouvertes non annulées uniquement. Indépendant des filtres et de la page.',
   })
   workingNowCount!: number;
 }

@@ -112,9 +112,18 @@ export class TeamMembersService {
     );
   }
 
-  async findUnassignedUsersForCreation(actor: string) {
-    await this.authorization.assertCanListCandidatesWithoutTeam(actor);
-    return this.listCandidates({ teamId: null });
+  async findUnassignedUsersForCreation(actor: string, organizationId?: string) {
+    if (organizationId === undefined) {
+      await this.authorization.assertCanListCandidatesWithoutTeam(actor);
+    } else {
+      await this.prisma.organization.findUniqueOrThrow({ where: { id: organizationId } });
+      await this.authorization.assertCanCreate(organizationId, actor);
+    }
+    const scope = await this.authorization.getOrganizationScope(actor, true);
+    return this.listCandidates({
+      teamId: null,
+      ...(scope === null ? {} : { organizationId: { in: scope } }),
+    });
   }
 
   async findAvailableUsers(actor: string, teamId: string, usage: 'member' | 'transfer') {

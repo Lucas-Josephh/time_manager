@@ -62,4 +62,16 @@ describe('TeamStatisticsService', () => {
       }),
     );
   });
+
+  it.each([
+    {},
+    { teamId: { not: null }, team: { is: { managerId: 'manager' } } },
+  ])('counts only open non-cancelled sessions within user scope %j', async (userScope) => {
+    workSession.count.mockResolvedValue(3);
+
+    await expect(service.countWorkingNow(tx, userScope)).resolves.toBe(3);
+    expect(workSession.count).toHaveBeenCalledWith({
+      where: { endedAt: null, cancelledAt: null, user: userScope },
+    });
+  });
 });

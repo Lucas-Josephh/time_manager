@@ -8,12 +8,14 @@ type TeamsStatisticsProps = {
   teamCount: number;
   employeesCount: number;
   departmentCount: number;
+  workingNowCount: number;
 };
 
 export default function TeamsStatistics({
   teamCount,
   employeesCount,
   departmentCount,
+  workingNowCount,
 }: TeamsStatisticsProps) {
   const t = useTranslations('TeamsPage');
   const navigation = useTranslations('Navigation');
@@ -41,7 +43,9 @@ export default function TeamsStatistics({
         icon={TrendingUp}
         iconColor="var(--color-success)"
         footer={t('companyPercentage')}
-      ></Card>
+      >
+        <h2>{workingNowCount}</h2>
+      </Card>
     </div>
   );
 }

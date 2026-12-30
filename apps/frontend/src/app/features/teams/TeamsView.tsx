@@ -29,6 +29,8 @@ type Team = {
   organization: Organization;
   manager: Person | null;
   members: Person[];
+  workingNowCount: number;
+  workedMinutesThisWeek: number;
 };
 
 type Organization = {
@@ -53,6 +55,9 @@ export type TeamsResponse = {
   success: boolean;
   data: {
     items: Team[];
+    statistics: {
+      workingNowCount: number;
+    };
     meta: {
       total: number;
       page: number;
@@ -72,6 +77,9 @@ export default function TeamsView() {
 
   const [teams, setTeams] = useState<Team[]>([]);
   const [teamCount, setTeamCount] = useState(0);
+  const [statistics, setStatistics] = useState({
+    workingNowCount: 0,
+  });
   const [isLoadingTeams, setIsLoadingTeams] = useState(true);
   const [teamsError, setTeamsError] = useState(false);
   const [organizations, setOrganizations] = useState<Organization[]>([]);
@@ -137,6 +145,7 @@ export default function TeamsView() {
           if (!signal?.aborted) {
             setTeams(result.data.items);
             setTeamCount(result.data.meta.total);
+            setStatistics(result.data.statistics);
           }
         })
         .catch(() => {
@@ -286,6 +295,7 @@ export default function TeamsView() {
             teamCount={teamCount}
             employeesCount={employeesCount}
             departmentCount={departmentCount}
+            workingNowCount={statistics.workingNowCount}
           />
           <div className="teams-list">
             {teams.map((team) => (
@@ -295,6 +305,8 @@ export default function TeamsView() {
                 membersCount={team.members.length}
                 members={team.members}
                 manager={team.manager}
+                workingNowCount={team.workingNowCount}
+                workedMinutesThisWeek={team.workedMinutesThisWeek}
               />
             ))}
           </div>

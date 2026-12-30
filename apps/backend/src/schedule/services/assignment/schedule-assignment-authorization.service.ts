@@ -40,6 +40,15 @@ export class ScheduleAssignmentAuthorizationService {
     actor: string,
     tx: Prisma.TransactionClient,
   ): Promise<Prisma.UserWhereInput> {
+    const managed = await this.assignableUsersWhere(actor, tx);
+    return managed.OR ? { OR: [{ id: actor }, ...managed.OR] } : managed;
+  }
+
+  /** Users the actor manages, so may assign a schedule to. */
+  async assignableUsersWhere(
+    actor: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<{ OR?: Prisma.UserWhereInput[] }> {
     if (await this.auth.isAdmin(actor, tx)) return {};
     const roots = await tx.organization.findMany({
       where: { managerId: actor },
@@ -51,7 +60,6 @@ export class ScheduleAssignmentAuthorizationService {
     const ids = organizations.map(({ id }) => id);
     return {
       OR: [
-        { id: actor },
         { team: { managerId: actor } },
         { organizationId: { in: ids } },
         { team: { organizationId: { in: ids } } },

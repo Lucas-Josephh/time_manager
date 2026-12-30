@@ -5,6 +5,7 @@ import { createHttpTestApp } from '../support/http-test-app';
 
 const future = '2099-01-01T00:00:00+01:00';
 const schedule = {
+  _count: { usersAssignments: 1, workSessions: 0, derivedSchedules: 0 },
   id: 'schedule',
   name: 'Matin',
   timezone: 'Europe/Paris',
@@ -89,6 +90,7 @@ describe('Schedule assignment HTTP API', () => {
     ['get', '/api/schedule/users/target/assignments'],
     ['get', '/api/schedule/users/target'],
     ['get', '/api/schedule/schedule/users'],
+    ['get', '/api/schedule/users'],
   ] as const)('requires authentication for %s %s', async (method, path) => {
     authenticated = false;
     await request(app.getHttpServer())[method](path).send({}).expect(401);
@@ -127,6 +129,43 @@ describe('Schedule assignment HTTP API', () => {
       expect(prisma.$queryRaw).not.toHaveBeenCalled();
     },
   );
+
+  it('searches a page of the users an administrator may assign', async () => {
+    admin = true;
+    prisma.user.findMany.mockResolvedValue([
+      {
+        id: 'target',
+        firstname: 'Alice',
+        lastname: 'Martin',
+        email: 'private',
+      },
+    ]);
+    prisma.user.count.mockResolvedValue(11);
+    const response = await request(app.getHttpServer())
+      .get('/api/schedule/users?name=ali&page=2')
+      .expect(200);
+    expect(response.body.data).toEqual({
+      items: [{ id: 'target', firstname: 'Alice', lastname: 'Martin' }],
+      meta: { total: 11, page: 2, limit: 10, totalPages: 2 },
+    });
+    expect(prisma.user.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { name: { contains: 'ali', mode: 'insensitive' } },
+        skip: 10,
+        take: 10,
+      }),
+    );
+  });
+
+  it('limits the search of a manager to the users they manage', async () => {
+    prisma.organization.findMany.mockResolvedValue([]);
+    prisma.user.findMany.mockResolvedValue([]);
+    prisma.user.count.mockResolvedValue(0);
+    await request(app.getHttpServer()).get('/api/schedule/users').expect(200);
+    const { where } = prisma.user.findMany.mock.calls.at(-1)[0];
+    expect(where.OR).toContainEqual({ team: { managerId: 'actor' } });
+    expect(where.OR).not.toContainEqual({ id: 'actor' });
+  });
 
   it('allows a team manager to assign the exact schedule and serializes its slots', async () => {
     const response = await post({
@@ -171,6 +210,32 @@ describe('Schedule assignment HTTP API', () => {
         .data[0].effectiveFrom;
     expect(saved.getTime()).toBeGreaterThanOrEqual(before);
     expect(saved.getTime()).toBeLessThanOrEqual(Date.now());
+  });
+
+  it('refuses new assignments to an archived schedule while keeping scheduled assignments readable', async () => {
+    const archived = { ...schedule, archivedAt: new Date() };
+    prisma.workSchedule.findUniqueOrThrow.mockResolvedValue(archived);
+    prisma.userWorkScheduleAssignment.findFirst.mockResolvedValue({
+      ...assignment,
+      workSchedule: archived,
+    });
+
+    const conflict = await post({
+      userIds: ['target'],
+      effectiveFrom: future,
+    }).expect(409);
+    expect(conflict.body.message).toBe('schedule_archived');
+    expect(
+      prisma.userWorkScheduleAssignment.createManyAndReturn,
+    ).not.toHaveBeenCalled();
+
+    const existing = await request(app.getHttpServer())
+      .get('/api/schedule/users/target')
+      .query({ at: future })
+      .expect(200);
+    expect(existing.body.data.assignment.workSchedule.archivedAt).toBe(
+      archived.archivedAt.toISOString(),
+    );
   });
 
   it('assigns all selected users for administrators', async () => {

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { Prisma } from '../../../generated/prisma/client';
 import { PrismaService } from '../../../prisma/prisma.service';
 import { ScheduleAssignmentAuthorizationService } from './schedule-assignment-authorization.service';
@@ -6,7 +6,9 @@ import {
   AssignScheduleDto,
   ScheduleAssignedUsersQueryDto,
   ScheduleAssignmentQueryDto,
+  AssignableUsersQueryDto,
 } from '../../dto/schedule-assignment.dto';
+import type { PaginationQueryDto } from '../../../common/pagination/pagination.dto';
 import { ScheduleAssignmentPolicyService } from './schedule-assignment-policy.service';
 import { scheduleDetails } from '../../schedule.include';
 import { paginate } from '../../../common/pagination/paginate';
@@ -28,10 +30,12 @@ export class ScheduleAssignmentService {
     return this.prisma.$transaction(
       async (tx) => {
         await this.authorization.assertCanAssign(dto.userIds, actor, tx);
-        await tx.workSchedule.findUniqueOrThrow({
+        const schedule = await tx.workSchedule.findUniqueOrThrow({
           where: { id: scheduleId },
-          select: { id: true },
+          select: { archivedAt: true },
         });
+        if (schedule.archivedAt)
+          throw new ConflictException('schedule_archived');
         const now = new Date();
         const effectiveFrom = dto.effectiveFrom ?? now.toISOString();
         await this.policy.assertEffectiveFrom(
@@ -89,19 +93,41 @@ export class ScheduleAssignmentService {
         const where: Prisma.UserWhereInput = {
           AND: [scope, { id: { in: assigned.map(({ userId }) => userId) } }],
         };
-        return paginate(query, async (range) => {
-          const items = await tx.user.findMany({
-            where,
-            ...range,
-            select: { id: true, firstname: true, lastname: true },
-            orderBy: [{ lastname: 'asc' }, { firstname: 'asc' }, { id: 'asc' }],
-          });
-          const total = await tx.user.count({ where });
-          return [items, total];
-        });
+        return this.listUsers(where, query, tx);
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
     );
+  }
+
+  /** Users the actor may assign a schedule to, searched by full name. */
+  assignableUsers(query: AssignableUsersQueryDto, actor: string) {
+    return this.prisma.$transaction(
+      async (tx) => {
+        const scope = await this.authorization.assignableUsersWhere(actor, tx);
+        const where: Prisma.UserWhereInput = query.name
+          ? { ...scope, name: { contains: query.name, mode: 'insensitive' } }
+          : scope;
+        return this.listUsers(where, query, tx);
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
+  }
+
+  private listUsers(
+    where: Prisma.UserWhereInput,
+    query: PaginationQueryDto,
+    tx: Prisma.TransactionClient,
+  ) {
+    return paginate(query, async (range) => {
+      const items = await tx.user.findMany({
+        where,
+        ...range,
+        select: { id: true, firstname: true, lastname: true },
+        orderBy: [{ lastname: 'asc' }, { firstname: 'asc' }, { id: 'asc' }],
+      });
+      const total = await tx.user.count({ where });
+      return [items, total];
+    });
   }
 
   /** Read the history and its total from the same database snapshot. */

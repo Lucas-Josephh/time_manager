@@ -19,6 +19,14 @@ export const tabs = {
     labelKey: 'timesheet',
     href: '/timesheet',
   },
+  schedule: {
+    labelKey: 'schedule',
+    href: '/schedule',
+  },
+  scheduleManagement: {
+    labelKey: 'scheduleManagement',
+    href: '/schedules',
+  },
   teams: {
     labelKey: 'teams',
     href: '/teams',

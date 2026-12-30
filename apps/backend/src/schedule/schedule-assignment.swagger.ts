@@ -55,7 +55,7 @@ export function ApiScheduleAssign() {
     ApiResponse({
       status: HttpStatus.CONFLICT,
       description:
-        'Affectation ultérieure existante, même date déjà affectée ou modification concurrente. Relire avant de réessayer en cas de concurrence.',
+        'Planning archivé, affectation ultérieure existante, même date déjà affectée ou modification concurrente. Relire avant de réessayer en cas de concurrence.',
       schema: {
         type: 'object',
         required: ['success', 'message', 'data'],
@@ -65,6 +65,7 @@ export function ApiScheduleAssign() {
             type: 'string',
             enum: [
               'later_schedule_assignment_exists',
+              'schedule_archived',
               'already_exists',
               'reference_conflict',
               'concurrent_modification',

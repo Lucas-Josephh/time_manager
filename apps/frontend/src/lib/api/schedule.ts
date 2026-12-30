@@ -1,4 +1,5 @@
-import { request } from './client';
+import { request, type Page, type PaginationQuery } from './client';
+import type { UserSummary } from './user';
 
 /** Monday to Sunday: iterate this to display a week in order. */
 export const DAYS_OF_WEEK = [
@@ -25,22 +26,36 @@ export type ScheduleDay = {
 /** Every day is present; an empty array is a day off, otherwise one entry. */
 export type WeeklySchedule = Record<DayOfWeek, ScheduleDay[]>;
 
-/** The user who created a schedule. */
-export type ScheduleAuthor = {
-  id: string;
-  firstname: string;
-  lastname: string;
-};
-
 export type Schedule = {
   id: string;
   name: string;
   timezone: string;
   createdAt: string;
   updatedAt: string;
-  createdBy: ScheduleAuthor;
+  /** Set once archived: the schedule can no longer be assigned. */
+  archivedAt: string | null;
+  /** False once it was assigned, clocked on or derived: archive it instead. */
+  canDelete: boolean;
+  createdBy: UserSummary;
   weeklySchedule: WeeklySchedule;
+  /** The schedule this version was derived from, if any. */
   sourceWorkScheduleId: string | null;
+};
+
+export type ScheduleStatus = 'active' | 'archived';
+
+/** Body of a create or update request. */
+export type ScheduleInput = Pick<
+  Schedule,
+  'name' | 'timezone' | 'weeklySchedule'
+>;
+
+export type AssignScheduleInput = {
+  userIds: string[];
+  /** ISO instant; omitted for an immediate start. */
+  effectiveFrom?: string;
+  /** Required for a past date, which only administrators may pick. */
+  confirmRetroactive?: boolean;
 };
 
 export type ScheduleAssignment = {
@@ -53,9 +68,48 @@ export type ScheduleAssignment = {
 
 export type UserSchedule = { assignment: ScheduleAssignment | null };
 
-export const ScheduleApi = {
-  get: (userId: string) =>
-    request<UserSchedule>({
-      url: `/schedule/users/${userId}`,
+const scheduleUrl = (id: string) => `/schedule/${encodeURIComponent(id)}`;
+const userUrl = (userId: string) =>
+  `/schedule/users/${encodeURIComponent(userId)}`;
+
+export const scheduleApi = {
+  list: (
+    query: PaginationQuery & { name?: string; status?: ScheduleStatus } = {},
+  ) => request<Page<Schedule>>({ url: '/schedule', params: query }),
+  get: (id: string) => request<Schedule>({ url: scheduleUrl(id) }),
+  create: (input: ScheduleInput) =>
+    request<Schedule>({ method: 'post', url: '/schedule', data: input }),
+  /** Creates a new version derived from `id`; existing assignments are kept. */
+  update: (id: string, input: ScheduleInput) =>
+    request<Schedule>({ method: 'patch', url: scheduleUrl(id), data: input }),
+  archive: (id: string) =>
+    request<Schedule>({ method: 'patch', url: `${scheduleUrl(id)}/archive` }),
+  restore: (id: string) =>
+    request<Schedule>({ method: 'patch', url: `${scheduleUrl(id)}/restore` }),
+  delete: (id: string) =>
+    request<unknown>({ method: 'delete', url: scheduleUrl(id) }),
+  assign: (id: string, input: AssignScheduleInput) =>
+    request<ScheduleAssignment[]>({
+      method: 'post',
+      url: `${scheduleUrl(id)}/assignments`,
+      data: input,
+    }),
+  /** Users the signed-in manager may assign a schedule to. */
+  assignableUsers: (query: PaginationQuery & { name?: string } = {}) =>
+    request<Page<UserSummary>>({ url: '/schedule/users', params: query }),
+  /** Users whose current assignment is this exact schedule. */
+  assignedUsers: (id: string, query: PaginationQuery = {}) =>
+    request<Page<UserSummary>>({
+      url: `${scheduleUrl(id)}/users`,
+      params: query,
+    }),
+  /** The schedule a user has at an instant, now by default. */
+  forUser: (userId: string, at?: Date) =>
+    request<UserSchedule>({ url: userUrl(userId), params: { at } }),
+  /** A user's assignments, past and upcoming, latest start first. */
+  history: (userId: string, query: PaginationQuery = {}) =>
+    request<Page<ScheduleAssignment>>({
+      url: `${userUrl(userId)}/assignments`,
+      params: query,
     }),
 };

@@ -11,7 +11,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { clockApi, type ClockDay } from '@/lib/api';
 import {
   DAYS_OF_WEEK,
-  ScheduleApi,
+  scheduleApi,
   type ScheduleDay,
 } from '@/lib/api/schedule';
 import { authClient } from '@/lib/auth-client';
@@ -128,7 +128,8 @@ export default function Home() {
   useEffect(() => {
     if (!userId) return;
     const weekday = DAYS_OF_WEEK[(new Date().getDay() + 6) % 7];
-    ScheduleApi.get(userId)
+    scheduleApi
+      .forUser(userId)
       .then(({ assignment }) =>
         setPlannedDay(
           assignment?.workSchedule.weeklySchedule[weekday][0] ?? null,

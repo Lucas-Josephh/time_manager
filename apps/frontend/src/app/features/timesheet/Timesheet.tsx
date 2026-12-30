@@ -1,7 +1,8 @@
 'use client';
 
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { Card } from '@/components/card/Card';
+import WeekNavigator from '@/components/week-navigator/WeekNavigator';
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { clockApi, userApi, type ClockDay } from '@/lib/api';
@@ -92,43 +93,6 @@ function DailyEntries({ days }: { days: ClockDay[] }) {
         </tbody>
       </table>
     </Card>
-  );
-}
-
-function WeekNavigator({
-  label,
-  canGoNext,
-  onPrevious,
-  onNext,
-}: {
-  label: string;
-  canGoNext: boolean;
-  onPrevious: () => void;
-  onNext: () => void;
-}) {
-  const t = useTranslations('TimesheetPage');
-
-  return (
-    <div className="timesheet-week">
-      <button
-        type="button"
-        className="timesheet-week__button"
-        aria-label={t('previousWeek')}
-        onClick={onPrevious}
-      >
-        <ChevronLeft size={16} />
-      </button>
-      <span className="timesheet-week__label">{label}</span>
-      <button
-        type="button"
-        className="timesheet-week__button"
-        aria-label={t('nextWeek')}
-        disabled={!canGoNext}
-        onClick={onNext}
-      >
-        <ChevronRight size={16} />
-      </button>
-    </div>
   );
 }
 

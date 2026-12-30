@@ -203,6 +203,14 @@
     "workingWeek": "semaine de travail",
     "previousWeek": "Semaine précédente",
     "nextWeek": "Semaine suivante",
+    "figures": {
+      "worked": "Heures travaillées",
+      "overtime": "Heures supplémentaires",
+      "expected": "Heures prévues",
+      "vsPreviousWeek": "{change} par rapport à la semaine précédente",
+      "nothingToCompare": "Pas de comparaison avec la semaine précédente",
+      "workingDays": "{count, plural, =0 {Aucun jour travaillé} one {# jour travaillé} other {# jours travaillés}}"
+    },
     "entries": {
       "title": "Journées",
       "subtitle": "Cliquez sur un jour pour voir le détail ou demander une correction."
@@ -249,11 +257,22 @@
     },
     "weeklyActivity": {
       "title": "Activité de la semaine",
-      "subtitle": "Heures prévues et travaillées"
+      "subtitle": "Heures prévues et travaillées",
+      "planned": "Prévues",
+      "worked": "Travaillées"
     },
     "recentActivity": {
       "title": "Activité récente",
-      "subtitle": "Derniers pointages"
+      "subtitle": "Derniers pointages",
+      "in": "Arrivée",
+      "out": "Départ",
+      "lunch": {
+        "in": "Retour de pause déjeuner",
+        "out": "Pause déjeuner"
+      },
+      "empty": "Aucun pointage pour l’instant.",
+      "error": "Impossible de charger les pointages.",
+      "viewAll": "Voir tout"
     }
   },
   "SchedulePage": {

@@ -32,7 +32,8 @@ async function loadToday(): Promise<ClockDay | null> {
   }
 }
 
-export default function Recording({ onClockOut }: { onClockOut?: () => void }) {
+/** `onClock` is called after each clock-in and clock-out. */
+export default function Recording({ onClock }: { onClock?: () => void }) {
   const t = useTranslations('ClockCard');
   const common = useTranslations('Common');
   const locale = useLocale();
@@ -104,6 +105,7 @@ export default function Recording({ onClockOut }: { onClockOut?: () => void }) {
       setSession(result.session);
       setCancelled(null);
       setToday(await loadToday());
+      onClock?.();
     } catch (error) {
       showError(error);
     } finally {
@@ -121,7 +123,7 @@ export default function Recording({ onClockOut }: { onClockOut?: () => void }) {
       const { session: ended } = await clockApi.stop(session.id);
       setSession(ended);
       setToday(await loadToday());
-      onClockOut?.();
+      onClock?.();
     } catch (error) {
       showError(error);
       // The session may have been cancelled meanwhile.

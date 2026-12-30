@@ -199,6 +199,14 @@
     "workingWeek": "working week",
     "previousWeek": "Previous week",
     "nextWeek": "Next week",
+    "figures": {
+      "worked": "Total hours",
+      "overtime": "Overtime",
+      "expected": "Expected hours",
+      "vsPreviousWeek": "{change} vs previous week",
+      "nothingToCompare": "Nothing to compare with the previous week",
+      "workingDays": "{count, plural, =0 {No working day} one {# working day} other {# working days}}"
+    },
     "entries": {
       "title": "Daily entries",
       "subtitle": "Click a day to review the full breakdown or request a correction."
@@ -245,11 +253,22 @@
     },
     "weeklyActivity": {
       "title": "Weekly activity",
-      "subtitle": "Expected vs. worked hours"
+      "subtitle": "Expected vs. worked hours",
+      "planned": "Expected",
+      "worked": "Worked"
     },
     "recentActivity": {
       "title": "Recent activity",
-      "subtitle": "Latest clock events"
+      "subtitle": "Latest clock events",
+      "in": "Clocked in",
+      "out": "Clocked out",
+      "lunch": {
+        "in": "Back from lunch break",
+        "out": "Lunch break"
+      },
+      "empty": "No clock events yet.",
+      "error": "Unable to load the clock events.",
+      "viewAll": "View all"
     }
   },
   "SchedulePage": {

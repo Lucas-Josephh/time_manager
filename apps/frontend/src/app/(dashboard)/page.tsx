@@ -2,7 +2,9 @@
 
 import Recording from '@/components/recording/Recording';
 import PageHeader from '@/components/pageHeader/PageHeader';
+import RecentActivity from '@/components/recent-activity/RecentActivity';
 import TimeLine from '@/components/timeline/Timeline';
+import WeeklyActivity from '@/components/weekly-activity/WeeklyActivity';
 import { getCurrentTimeline } from '../utils/timelineCurrent';
 import { Card } from '@/components/card/Card';
 import { Clock, Target, TrendingUp } from 'lucide-react';
@@ -14,15 +16,20 @@ import {
   scheduleApi,
   type ScheduleDay,
 } from '@/lib/api/schedule';
+import { useApiQuery } from '@/hooks/useApiQuery';
 import { authClient } from '@/lib/auth-client';
+import { toClockEvents } from '@/lib/clock-events';
 import {
   formatFullDate,
   lastTwoWeeks,
   splitMinutes,
   toIsoDate,
 } from '@/lib/timesheet';
-import { summarizeWeek } from '@/lib/week-stats';
+import { currentWeek, summarizeWeek } from '@/lib/week-stats';
 import './page.scss';
+
+/** Clock-ins and clock-outs shown in the recent activity. */
+const RECENT_EVENTS = 6;
 
 const PAUSE_TITLES = { LUNCH: 'lunch', BREAK: 'break' } as const;
 
@@ -43,6 +50,14 @@ export default function Home() {
   // Undefined while loading, empty on a day off or without a schedule.
   const [plannedDay, setPlannedDay] = useState<ScheduleDay>();
   const [days, setDays] = useState<ClockDay[] | null>(null);
+
+  // Each session gives at least one event.
+  const sessions = useApiQuery(userId ?? null, () =>
+    clockApi.sessions({ limit: RECENT_EVENTS }),
+  );
+  const recentEvents =
+    sessions.data &&
+    toClockEvents(sessions.data.items, days ?? []).slice(0, RECENT_EVENTS);
 
   const isoToday = toIsoDate(new Date());
   const week = days && summarizeWeek(days, isoToday);
@@ -136,7 +151,12 @@ export default function Home() {
         subtitle={today}
       />
       <div className="app-dashboard-time">
-        <Recording onClockOut={loadWeeks} />
+        <Recording
+          onClock={() => {
+            loadWeeks();
+            sessions.reload();
+          }}
+        />
         <TimeLine
           title={t('schedule.title')}
           subtitle={today}
@@ -174,14 +194,11 @@ export default function Home() {
         </Card>
       </div>
       <div className="app-dashboard-card-activities">
-        <Card
-          title={t('weeklyActivity.title')}
-          subtitle={t('weeklyActivity.subtitle')}
-        ></Card>
-        <Card
-          title={t('recentActivity.title')}
-          subtitle={t('recentActivity.subtitle')}
-        ></Card>
+        <WeeklyActivity days={days ? currentWeek(days) : undefined} />
+        <RecentActivity
+          events={recentEvents}
+          hasError={Boolean(sessions.error)}
+        />
       </div>
     </div>
   );

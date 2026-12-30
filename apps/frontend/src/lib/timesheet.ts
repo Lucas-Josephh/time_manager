@@ -1,5 +1,3 @@
-const WORKING_DAYS = 5;
-
 /** Monday, at local midnight, of the week of `day`. */
 export const mondayOf = (day: Date) => {
   const monday = new Date(day);
@@ -20,15 +18,6 @@ export const shiftWeeks = (weeks: number, base: Date = new Date()) =>
 
 /** The local calendar date, as the API expects it: YYYY-MM-DD. */
 export const toIsoDate = (day: Date) => day.toLocaleDateString('sv-SE');
-
-/** Monday and Friday of the week of `weekOf`, as API dates. */
-export function workingWeek(weekOf: Date) {
-  const monday = mondayOf(weekOf);
-  return {
-    from: toIsoDate(monday),
-    to: toIsoDate(addDays(monday, WORKING_DAYS - 1)),
-  };
-}
 
 /** Monday of last week and Sunday of this week, as API dates. */
 export function lastTwoWeeks(today: Date) {
@@ -69,6 +58,21 @@ export const formatLongDay = (time: string, locale: string) =>
     day: 'numeric',
     month: 'long',
   });
+
+/** Day of a past instant: "Aujourd’hui", "Hier", else "Lundi 5 oct.". */
+export function formatRecentDay(time: string, now: Date, locale: string) {
+  const day = new Date(time);
+  const isDay = (other: Date) => toIsoDate(day) === toIsoDate(other);
+  const relative = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+  let label = day.toLocaleDateString(locale, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'short',
+  });
+  if (isDay(now)) label = relative.format(0, 'day');
+  if (isDay(addDays(now, -1))) label = relative.format(-1, 'day');
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
 
 export const formatTime = (time: string | Date, locale: string) =>
   new Date(time).toLocaleTimeString(locale, {

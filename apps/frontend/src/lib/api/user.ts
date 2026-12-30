@@ -33,6 +33,9 @@ export type CreateUserPayload = {
   teamId?: string;
 };
 
+export const fullName = ({ firstname, lastname }: UserSummary) =>
+  `${firstname} ${lastname}`;
+
 export const userApi = {
   create: (payload: CreateUserPayload) =>
     requestResult({ method: 'post', url: '/users', data: payload }),

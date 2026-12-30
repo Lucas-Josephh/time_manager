@@ -32,7 +32,7 @@ async function loadToday(): Promise<ClockDay | null> {
   }
 }
 
-export default function Recording() {
+export default function Recording({ onClockOut }: { onClockOut?: () => void }) {
   const t = useTranslations('ClockCard');
   const common = useTranslations('Common');
   const locale = useLocale();
@@ -43,8 +43,15 @@ export default function Recording() {
   const [today, setToday] = useState<ClockDay | null>(null);
   const [cancelled, setCancelled] = useState<ClockSession | null>(null);
 
-  const clockInStart = session !== null && session.endedAt === null;
-  const startedAt = clockInStart ? session.startedAt : null;
+  const isOpen = session !== null && session.endedAt === null;
+  // On the lunch break the session stays open: the next clock in is the return.
+  const onLunch =
+    isOpen && session.lunchAt !== null && session.backToWorkAt === null;
+  const clockInStart = isOpen && !onLunch;
+  // The timer counts the time since the arrival, or since the return from lunch.
+  const startedAt = clockInStart
+    ? (session.backToWorkAt ?? session.startedAt)
+    : null;
 
   // The timer is derived from the server start date, so it survives a reload.
   const elapsed = startedAt
@@ -54,12 +61,21 @@ export default function Recording() {
   const minute = Math.floor(elapsed / 60) % 60;
   const second = elapsed % 60;
 
-  const clockOutAt = session?.endedAt
-    ? formatTime(session.endedAt, locale)
-    : '00:00';
   // A page left open overnight restarts from zero.
   const isUpToDate = today?.date === toIsoDate(new Date());
-  const total = splitMinutes(isUpToDate ? today.workedMinutes : 0);
+  // The arrival of the day stays shown after the clock out.
+  const arrivedToday =
+    session !== null &&
+    toIsoDate(new Date(session.startedAt)) === toIsoDate(new Date());
+  const arrival =
+    (isUpToDate ? today.clockIn : null) ??
+    (arrivedToday ? session.startedAt : null);
+  const clockInAt = arrival ? formatTime(arrival, locale) : '--:--';
+  // The summary only counts what is over: the running part is added live.
+  const running = clockInStart ? Math.floor(elapsed / 60) : 0;
+  const total = splitMinutes(
+    (isUpToDate ? today.workedMinutes : 0) + running,
+  );
   const clockedTotal = `${total.hours.padStart(2, '0')}:${total.minutes}`;
 
   const showError = (error: unknown) => {
@@ -96,6 +112,7 @@ export default function Recording() {
       setNow(Date.now());
       setSession(result.session);
       setCancelled(null);
+      setToday(await loadToday());
     } catch (error) {
       showError(error);
     } finally {
@@ -113,6 +130,7 @@ export default function Recording() {
       const { session: ended } = await clockApi.stop(session.id);
       setSession(ended);
       setToday(await loadToday());
+      onClockOut?.();
     } catch (error) {
       showError(error);
       // The session may have been cancelled meanwhile.
@@ -168,10 +186,10 @@ export default function Recording() {
           <div className="extranet-recording-container-children-details">
             <div className="extranet-recording-container-children-details-content">
               <div className="extranet-recording-container-children-details-content__label">
-                {t('clockedOutAt')}
+                {t('clockedInAt')}
               </div>
               <div className="extranet-recording-container-children-details-content__value">
-                {clockOutAt}
+                {clockInAt}
               </div>
             </div>
             <div className="extranet-recording-container-children-details-content">

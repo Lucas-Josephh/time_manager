@@ -46,10 +46,13 @@ export function dayToSlots(day: ScheduleDay): ScheduleSlot[] {
  * representable.
  */
 export function slotsToDay(slots: ScheduleSlot[]): ScheduleDay | null {
-  // Numeric, because "9:00" is accepted as well as "09:00".
-  const sorted = [...slots].sort((a, b) =>
-    a.startTime.localeCompare(b.startTime, 'en', { numeric: true }),
-  );
+  // "9:00" is accepted as well as "09:00": always expose the latter.
+  const sorted = slots
+    .map(({ startTime, endTime }) => ({
+      startTime: startTime.padStart(5, '0'),
+      endTime: endTime.padStart(5, '0'),
+    }))
+    .sort((a, b) => a.startTime.localeCompare(b.startTime));
   const first = sorted[0];
   const last = sorted.at(-1);
   if (!first || !last) return null;

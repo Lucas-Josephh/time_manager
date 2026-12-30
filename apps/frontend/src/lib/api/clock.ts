@@ -1,9 +1,14 @@
 import { request } from './client';
 
-/** Dates are ISO 8601 strings. */
+/**
+ * A day of work, dates are ISO 8601 strings: the arrival, then the lunch break
+ * (null until it is clocked), then the departure.
+ */
 export type ClockSession = {
   id: string;
   startedAt: string;
+  lunchAt: string | null;
+  backToWorkAt: string | null;
   endedAt: string | null;
 };
 
@@ -22,6 +27,8 @@ export type ClockDay = {
   lunchEnd: string | null;
   clockOut: string | null;
   workedMinutes: number;
+  /** From the schedule, without the break; 0 on a day off. */
+  plannedMinutes: number;
   /**
    * "review" above the daily limit. Null until the day ends, and for a day off
    * left unworked.

@@ -8,6 +8,7 @@ import {
   IsArray,
   IsBoolean,
   IsNotEmpty,
+  IsOptional,
   IsString,
   ValidateIf,
 } from 'class-validator';
@@ -15,6 +16,7 @@ import {
   PaginatedDto,
   PaginationQueryDto,
 } from '../../common/pagination/pagination.dto';
+import { Trim } from '../../common/decorator/transform/trim.decorator';
 import { ScheduleResponseDto } from './schedule.dto';
 
 export class AssignScheduleDto {
@@ -100,6 +102,18 @@ export class ScheduleAssignedUsersQueryDto extends PaginationQueryDto {
   @ValidateIf((_object, value) => value !== undefined)
   @IsString()
   at?: string;
+}
+
+export class AssignableUsersQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({
+    description:
+      'Recherche partielle sur le nom complet, sans distinction de casse.',
+  })
+  @Trim()
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  name?: string;
 }
 
 export class ScheduleAssignedUsersListDto extends PaginatedDto(

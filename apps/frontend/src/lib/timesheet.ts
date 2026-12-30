@@ -1,13 +1,14 @@
 const WORKING_DAYS = 5;
 
-const mondayOf = (day: Date) => {
+/** Monday, at local midnight, of the week of `day`. */
+export const mondayOf = (day: Date) => {
   const monday = new Date(day);
   monday.setHours(0, 0, 0, 0);
   monday.setDate(monday.getDate() - ((day.getDay() + 6) % 7));
   return monday;
 };
 
-const addDays = (day: Date, days: number) => {
+export const addDays = (day: Date, days: number) => {
   const result = new Date(day);
   result.setDate(day.getDate() + days);
   return result;
@@ -26,6 +27,15 @@ export function workingWeek(weekOf: Date) {
   return {
     from: toIsoDate(monday),
     to: toIsoDate(addDays(monday, WORKING_DAYS - 1)),
+  };
+}
+
+/** Monday of last week and Sunday of this week, as API dates. */
+export function lastTwoWeeks(today: Date) {
+  const monday = mondayOf(today);
+  return {
+    from: toIsoDate(addDays(monday, -7)),
+    to: toIsoDate(addDays(monday, 6)),
   };
 }
 

@@ -25,6 +25,8 @@ const schedule = {
   name: 'Matin',
   createdAt: date,
   updatedAt: date,
+  archivedAt: null as Date | null,
+  _count: { usersAssignments: 0, workSessions: 0, derivedSchedules: 0 },
   createdByUserId: 'actor',
   createdBy: {
     id: 'actor',
@@ -58,6 +60,7 @@ describe('Schedule HTTP API', () => {
       create: jest.fn(),
       findUniqueOrThrow: jest.fn(),
       update: jest.fn(),
+      delete: jest.fn(),
     },
     $transaction: jest.fn(),
   };
@@ -102,6 +105,9 @@ describe('Schedule HTTP API', () => {
     ['get', '/api/schedule/schedule-1'],
     ['post', '/api/schedule'],
     ['patch', '/api/schedule/schedule-1'],
+    ['patch', '/api/schedule/schedule-1/archive'],
+    ['patch', '/api/schedule/schedule-1/restore'],
+    ['delete', '/api/schedule/schedule-1'],
   ] as const;
 
   it.each(routes)('requires authentication for %s %s', async (method, path) => {
@@ -137,6 +143,8 @@ describe('Schedule HTTP API', () => {
         name: schedule.name,
         createdAt: date.toISOString(),
         updatedAt: date.toISOString(),
+        archivedAt: null,
+        canDelete: true,
         createdBy: { id: 'actor', firstname: 'Alice', lastname: 'Martin' },
         sourceWorkScheduleId: null, timezone: 'Europe/Paris',
         weeklySchedule,
@@ -202,6 +210,7 @@ describe('Schedule HTTP API', () => {
         skip: 5,
         take: 5,
         where: {
+          archivedAt: null,
           name: { contains: 'Matin', mode: 'insensitive' },
           createdByUserId: 'actor',
         },
@@ -240,6 +249,107 @@ describe('Schedule HTTP API', () => {
         }),
       }),
     );
+  });
+
+  it('archives and restores the same schedule, preserving an existing archive date on retry', async () => {
+    let current = schedule;
+    prisma.workSchedule.findUniqueOrThrow.mockImplementation(
+      async () => current,
+    );
+    prisma.workSchedule.update.mockImplementation(async ({ data }) => {
+      current = { ...current, ...data };
+      return current;
+    });
+    const archive = () =>
+      request(app.getHttpServer()).patch('/api/schedule/schedule-1/archive');
+    const archived = await archive().expect(200);
+    expect(archived.body.data).toMatchObject({
+      id: schedule.id,
+      archivedAt: expect.any(String),
+      weeklySchedule,
+    });
+    const retried = await archive().expect(200);
+    expect(retried.body.data.archivedAt).toBe(archived.body.data.archivedAt);
+    expect(prisma.workSchedule.update).toHaveBeenCalledTimes(1);
+
+    const restored = await request(app.getHttpServer())
+      .patch('/api/schedule/schedule-1/restore')
+      .expect(200);
+    expect(restored.body.data).toMatchObject({
+      id: schedule.id,
+      archivedAt: null,
+      weeklySchedule,
+    });
+    expect(prisma.workSchedule.create).not.toHaveBeenCalled();
+  });
+
+  it('allows a manager to archive their own schedule and protects another creator’s schedule', async () => {
+    prisma.user.findUnique.mockResolvedValue({
+      isAdmin: false,
+      managedTeams: [{ id: 'team' }],
+      managedOrganizations: [],
+    });
+    await request(app.getHttpServer())
+      .patch('/api/schedule/schedule-1/archive')
+      .expect(200);
+    prisma.workSchedule.update.mockClear();
+    prisma.workSchedule.findUniqueOrThrow.mockResolvedValue({
+      ...schedule,
+      createdByUserId: 'other',
+    });
+    await request(app.getHttpServer())
+      .patch('/api/schedule/schedule-1/archive')
+      .expect(403);
+    await request(app.getHttpServer())
+      .patch('/api/schedule/schedule-1/restore')
+      .expect(403);
+    await request(app.getHttpServer())
+      .delete('/api/schedule/schedule-1')
+      .expect(403);
+    expect(prisma.workSchedule.update).not.toHaveBeenCalled();
+    expect(prisma.workSchedule.delete).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['usersAssignments', 'schedule_has_assignments'],
+    ['workSessions', 'schedule_has_work_sessions'],
+    ['derivedSchedules', 'schedule_has_derived_versions'],
+  ])(
+    'refuses deletion when %s still reference the schedule',
+    async (relation, message) => {
+      const used = {
+        ...schedule,
+        _count: { ...schedule._count, [relation]: 1 },
+      };
+      prisma.workSchedule.findUnique.mockResolvedValue(used);
+      prisma.workSchedule.findUniqueOrThrow.mockResolvedValue(used);
+      const detail = await request(app.getHttpServer())
+        .get('/api/schedule/schedule-1')
+        .expect(200);
+      expect(detail.body.data.canDelete).toBe(false);
+      const response = await request(app.getHttpServer())
+        .delete('/api/schedule/schedule-1')
+        .expect(409);
+      expect(response.body.message).toBe(message);
+      expect(prisma.workSchedule.delete).not.toHaveBeenCalled();
+    },
+  );
+
+  it('deletes an unreferenced schedule and reports a reference conflict from the database', async () => {
+    prisma.workSchedule.findUniqueOrThrow.mockResolvedValue(schedule);
+    const remove = () =>
+      request(app.getHttpServer()).delete('/api/schedule/schedule-1');
+    await remove().expect(200, {
+      success: true,
+      message: 'schedule_deleted',
+      data: {},
+    });
+    expect(prisma.workSchedule.delete).toHaveBeenCalledWith({
+      where: { id: schedule.id },
+    });
+    prisma.workSchedule.delete.mockRejectedValueOnce(databaseError('P2003'));
+    const conflict = await remove().expect(409);
+    expect(conflict.body.message).toBe('reference_conflict');
   });
 
   it('forbids creating and updating schedules without management permissions', async () => {

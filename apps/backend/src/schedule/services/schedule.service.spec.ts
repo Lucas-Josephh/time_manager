@@ -18,6 +18,8 @@ function makeSchedule(id = 'schedule-1') {
     createdByUserId: 'user-1',
     createdAt: new Date('2026-10-30T09:00:00Z'),
     updatedAt: new Date('2026-10-30T09:00:00Z'),
+    archivedAt: null,
+    _count: { usersAssignments: 0, workSessions: 0, derivedSchedules: 0 },
   };
 }
 
@@ -151,13 +153,15 @@ describe('ScheduleService', () => {
       expect(result).toEqual(expected);
       expect(prisma.workSchedule.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: {},
+          where: { archivedAt: null },
           skip: 0,
           take: 10,
           orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
         }),
       );
-      expect(prisma.workSchedule.count).toHaveBeenCalledWith({ where: {} });
+      expect(prisma.workSchedule.count).toHaveBeenCalledWith({
+        where: { archivedAt: null },
+      });
       expect(prisma.$transaction).toHaveBeenCalledWith(expect.any(Array), {
         isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,
       });
@@ -207,14 +211,22 @@ describe('ScheduleService', () => {
           createdByUserId: 'user-2',
         },
       ],
+      [
+        'archived status',
+        { status: 'archived' },
+        { archivedAt: { not: null } },
+      ],
     ])(
       'applies %s to both the items and the total',
       async (_label, filters, where) => {
         await service.findAll(filters);
+        const expectedWhere = { archivedAt: null, ...where };
         expect(prisma.workSchedule.findMany).toHaveBeenCalledWith(
-          expect.objectContaining({ where }),
+          expect.objectContaining({ where: expectedWhere }),
         );
-        expect(prisma.workSchedule.count).toHaveBeenCalledWith({ where });
+        expect(prisma.workSchedule.count).toHaveBeenCalledWith({
+          where: expectedWhere,
+        });
       },
     );
 

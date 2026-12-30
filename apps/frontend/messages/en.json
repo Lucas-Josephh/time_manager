@@ -28,7 +28,8 @@
     "dashboard": "Dashboard",
     "timeClock": "Clock In / Out",
     "timesheet": "My Timesheet",
-    "schedule": "Schedule",
+    "schedule": "My schedules",
+    "scheduleManagement": "Schedule management",
     "teams": "Teams",
     "employees": "Employees",
     "requests": "Requests",
@@ -177,7 +178,7 @@
     "office": "Office",
     "currentSession": "Current session",
     "lastSession": "Last session",
-    "clockedOutAt": "Clocked out at",
+    "clockedInAt": "Clocked in at",
     "totalToday": "Total today",
     "clockIn": "Clock in",
     "clockOut": "Clock out",
@@ -228,14 +229,18 @@
       "clockOut": "Expected clock out",
       "team": "Engineering Team · Office",
       "lunchDuration": "{minutes} minutes",
-      "target": "{duration} target"
+      "target": "{duration} target",
+      "empty": "No hours planned today."
     },
     "cards": {
       "hoursWorked": "Hours worked this week",
       "vsLastWeek": "{change} vs last week",
+      "nothingToCompare": "No comparison with last week",
+      "hoursExpected": "Hours expected this week",
       "stillToLog": "{duration} still to log",
-      "days": "{count, plural, one {# day} other {# days}}",
-      "daysUsed": "{count, plural, one {# day used} other {# days used}} this year"
+      "targetReached": "Target reached",
+      "noSchedule": "No hours planned this week",
+      "overtime": "Overtime this week"
     },
     "weeklyActivity": {
       "title": "Weekly activity",
@@ -244,6 +249,161 @@
     "recentActivity": {
       "title": "Recent activity",
       "subtitle": "Latest clock events"
+    }
+  },
+  "SchedulePage": {
+    "loadError": "Unable to load the data",
+    "noSchedule": "No schedule assigned",
+    "kinds": {
+      "work": "Working day",
+      "weekend": "Weekend",
+      "off": "Day off"
+    },
+    "totalPlanned": "{duration} planned",
+    "today": "Today",
+    "noWorkingHours": "No working hours",
+    "mine": {
+      "current": "Current",
+      "upcoming": "Upcoming",
+      "past": "History",
+      "from": "From {from}",
+      "range": "{from} to {to}",
+      "perWeek": "{duration} / week",
+      "empty": "No schedule has been assigned to you yet.",
+      "since": "Since {from}",
+      "sinceUntil": "Since {from}, until {to}",
+      "showWeek": "Show week",
+      "hideWeek": "Hide week",
+      "noCurrent": "No current schedule."
+    },
+    "manage": {
+      "title": "Schedule management",
+      "subtitle": "Create weekly patterns and assign them to your employees.",
+      "newSchedule": "New schedule",
+      "searchPlaceholder": "Search schedules",
+      "derived": "Revised version",
+      "empty": "No schedules",
+      "actions": "Schedule actions",
+      "status": {
+        "active": "Active",
+        "archived": "Archived"
+      },
+      "columns": {
+        "name": "Name",
+        "week": "Hours / week",
+        "timezone": "Time zone",
+        "createdBy": "Created by"
+      },
+      "weekSummary": "{duration} · {days, plural, =0 {no days} one {# day} other {# days}}",
+      "emptyArchived": "No archived schedules"
+    },
+    "detail": {
+      "edit": "Edit",
+      "assign": "Assign",
+      "assignedUsers": "Assigned employees",
+      "assignedEmpty": "No employee currently has this schedule.",
+      "viewSchedule": "View schedule",
+      "notFound": "Schedule not found",
+      "back": "Back to schedules",
+      "derivedFrom": "Revised version of “{name}”",
+      "derivedFromUnknown": "Revised version of an existing schedule",
+      "timezone": "Time zone: {timezone}"
+    },
+    "lifecycle": {
+      "archive": "Archive",
+      "restore": "Restore",
+      "delete": "Delete",
+      "archivedBadge": "Archived",
+      "archived": "Schedule archived",
+      "restored": "Schedule restored",
+      "deleted": "Schedule deleted",
+      "changeError": "Could not change the schedule status",
+      "deleteTitle": "Delete “{name}”?",
+      "deleteConfirmation": "This deletion is permanent."
+    },
+    "editor": {
+      "newTitle": "New schedule",
+      "editTitle": "Edit “{name}”",
+      "versionNotice": "Saving creates a new version: you will then choose who moves to it. Everyone else keeps the previous one.",
+      "name": "Name",
+      "namePlaceholder": "e.g. Full-time office",
+      "timezone": "Time zone",
+      "week": "Weekly pattern",
+      "copyMonday": "Copy Monday to weekdays",
+      "cancel": "Cancel",
+      "create": "Create schedule",
+      "save": "Save",
+      "created": "Schedule created",
+      "saved": "New version saved",
+      "saveError": "Could not save the schedule",
+      "dayOff": "Not worked",
+      "break": "Break",
+      "addBreak": "Add a break",
+      "removeBreak": "Remove the break",
+      "times": {
+        "startTime": "Start",
+        "lunchTime": "Break start",
+        "backToWorkTime": "Break end",
+        "endTime": "End"
+      },
+      "nameRequired": "The name is required.",
+      "incomplete": "Fill in every time.",
+      "outOfOrder": "Times must follow one another, within the day.",
+      "invalid": "Fix the errors before saving.",
+      "totalLabel": "Planned total",
+      "workedDaysLabel": "Worked days"
+    },
+    "assign": {
+      "title": "Assign “{name}”",
+      "users": "Employees",
+      "usersPlaceholder": "Choose employees",
+      "start": "Effective",
+      "now": "Immediately",
+      "from": "From",
+      "retroactive": "I confirm the retroactive assignment.",
+      "success": "{count, plural, one {# employee assigned} other {# employees assigned}}",
+      "error": "Assignment failed",
+      "submit": "Assign",
+      "usersHint": "Members of the teams you can access.",
+      "retroactiveForbidden": "Only an administrator can choose a past date."
+    },
+    "apply": {
+      "title": "Who moves to the new version?",
+      "intro": "{count, plural, one {# person still has} other {# people still have}} “{name}”. Tick those who move to the new version.",
+      "selected": "{selected} of {total} selected",
+      "selectNone": "Clear",
+      "submit": "{count, plural, =0 {Apply} one {Apply to # person} other {Apply to # people}}",
+      "later": "Later",
+      "success": "{count, plural, one {# person moves} other {# people move}} to the new version",
+      "loadError": "Could not load the people concerned",
+      "selectPage": "Select page"
+    },
+    "drawer": {
+      "title": "{name}'s schedule",
+      "editNotice": "Changes create a schedule of {name}'s own: their colleagues keep theirs.",
+      "save": "Save and assign",
+      "saved": "{name}'s schedule updated",
+      "edit": "Edit their schedule"
+    },
+    "codes": {
+      "schedule_archived": "This schedule is archived. Restore it before assigning it.",
+      "later_schedule_assignment_exists": "A schedule is already planned after this date for at least one employee.",
+      "outside_management_scope": "At least one employee is outside your scope.",
+      "retroactive_assignment_forbidden": "Only an administrator can assign a schedule from a past date.",
+      "retroactive_assignment_confirmation_required": "Confirm the retroactive assignment.",
+      "schedule_assignment_forbidden": "You cannot assign this schedule.",
+      "schedule_has_assignments": "This schedule is linked to an assignment. You can archive it.",
+      "schedule_has_work_sessions": "This schedule is linked to a time entry. You can archive it.",
+      "schedule_has_derived_versions": "Another version was created from this schedule. You can archive it.",
+      "reference_conflict": "This schedule is still referenced. You can archive it.",
+      "concurrent_modification": "The schedule has just changed. Please try again.",
+      "forbidden": "You do not have permission to perform this action.",
+      "not_found": "This schedule no longer exists.",
+      "unknown_error": "Something went wrong. Please try again.",
+      "network_error": "The server cannot be reached. Check your connection.",
+      "validation_failed": "Some values are invalid.",
+      "already_exists": "A schedule already starts on that date for at least one employee.",
+      "ip_banned": "Too many requests. Try again in a few minutes."
     }
   }
 }

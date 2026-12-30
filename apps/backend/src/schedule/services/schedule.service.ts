@@ -3,9 +3,13 @@ import {
   dayToSlots,
   weekFromStoredDays,
 } from '../schedule-week';
-import { scheduleDetails } from '../schedule.include';
+import {
+  deletionConflict,
+  scheduleDetails,
+  scheduleUsage,
+} from '../schedule.include';
 import { assertValidSchedule } from '../schedule-validation';
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import {
   CreateScheduleDto,
@@ -25,7 +29,9 @@ export class ScheduleService {
   ) {}
 
   findAll(filters: QueryScheduleDto) {
-    const where: Prisma.WorkScheduleWhereInput = {};
+    const where: Prisma.WorkScheduleWhereInput = {
+      archivedAt: filters.status === 'archived' ? { not: null } : null,
+    };
     if (filters.name) {
       where.name = { contains: filters.name, mode: 'insensitive' };
     }
@@ -99,6 +105,51 @@ export class ScheduleService {
       where: { id },
       include: scheduleDetails,
     });
+  }
+
+  setArchived(id: string, archived: boolean, actor: string) {
+    return this.prisma.$transaction(
+      async (tx) => {
+        const schedule = await tx.workSchedule.findUniqueOrThrow({
+          where: { id },
+          include: scheduleDetails,
+        });
+        await this.authorization.assertCanManage(
+          actor,
+          schedule.createdByUserId,
+          tx,
+        );
+        if (Boolean(schedule.archivedAt) === archived) return schedule;
+
+        return tx.workSchedule.update({
+          where: { id },
+          data: { archivedAt: archived ? new Date() : null },
+          include: scheduleDetails,
+        });
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    );
+  }
+
+  delete(id: string, actor: string) {
+    return this.prisma.$transaction(
+      async (tx) => {
+        const { createdByUserId, _count } =
+          await tx.workSchedule.findUniqueOrThrow({
+            where: { id },
+            select: {
+              createdByUserId: true,
+              _count: scheduleUsage,
+            },
+          });
+        await this.authorization.assertCanManage(actor, createdByUserId, tx);
+        const conflict = deletionConflict(_count);
+        if (conflict) throw new ConflictException(conflict);
+
+        await tx.workSchedule.delete({ where: { id } });
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    );
   }
 
   create(dto: CreateScheduleDto, actor: string) {

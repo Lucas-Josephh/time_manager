@@ -9,19 +9,6 @@
   grid-template-rows: var(--dashboard-header-height) 1fr;
 }
 
-.global-head {
-  margin-bottom: 1.25rem;
-
-  &__title {
-    font-size: 26px;
-    font-weight: 600;
-  }
-
-  &__subtitle {
-    font-size: 13.5px;
-  }
-}
-
 .dashboard-menu {
   grid-area: menu;
   position: fixed;

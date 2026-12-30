@@ -2,6 +2,7 @@
 
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Card } from '@/components/card/Card';
+import PageHeader from '@/components/pageHeader/PageHeader';
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { clockApi, userApi, type ClockDay } from '@/lib/api';
@@ -178,20 +179,18 @@ export default function TimeSheetFeature() {
 
   return (
     <main className="app-dashboard">
-      <div className="global-head">
-        <h1 className="global-head__title">{t('title')}</h1>
-        <div className="timesheet-head">
-          <p className="global-head__subtitle">
-            {user.firstName} {user.lastName} · {user.job} · {t('workingWeek')}
-          </p>
+      <PageHeader
+        title={t('title')}
+        subtitle={`${user.firstName} ${user.lastName} · ${user.job} · ${t('workingWeek')}`}
+        actions={
           <WeekNavigator
             label={formatWeek(shiftWeeks(weekOffset), locale)}
             canGoNext={weekOffset < 0}
             onPrevious={() => setWeekOffset((offset) => offset - 1)}
             onNext={() => setWeekOffset((offset) => Math.min(0, offset + 1))}
           />
-        </div>
-      </div>
+        }
+      />
       <DailyEntries days={days} />
     </main>
   );

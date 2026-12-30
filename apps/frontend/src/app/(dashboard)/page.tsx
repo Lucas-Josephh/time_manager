@@ -1,6 +1,7 @@
 'use client';
 
 import Recording from '@/components/recording/Recording';
+import PageHeader from '@/components/pageHeader/PageHeader';
 import TimeLine from '@/components/timeline/Timeline';
 import { getCurrentTimeline } from '../utils/timelineCurrent';
 import { Card } from '@/components/card/Card';
@@ -90,12 +91,10 @@ export default function Home() {
 
   return (
     <div className="app-dashboard">
-      <div className="global-head">
-        <h1 className="global-head__title">
-          {t('greeting', { firstName: user?.firstname ?? '' })}
-        </h1>
-        <p className="global-head__subtitle">{today}</p>
-      </div>
+      <PageHeader
+        title={t('greeting', { firstName: user?.firstname ?? '' })}
+        subtitle={today}
+      />
       <div className="app-dashboard-time">
         <Recording />
         <TimeLine

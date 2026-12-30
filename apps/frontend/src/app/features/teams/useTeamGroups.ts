@@ -7,7 +7,7 @@ import {
   type Team,
   type TeamGroup,
   type TeamGroupsPage,
-} from './team-grouping';
+} from './TeamGroups';
 
 type RequestState = { loading: boolean; error: boolean };
 

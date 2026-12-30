@@ -15,8 +15,8 @@ import { authClient } from '@/lib/auth-client';
 import EmptyState from '@/components/emptyState/EmptyState';
 import CreateOrganizationModal from './CreateOrganizationModal';
 import { useTeamGroups } from './useTeamGroups';
-import type { Organization } from './team-grouping';
-export type { Organization, Person } from './team-grouping';
+import type { Organization } from './TeamGroups';
+export type { Organization, Person } from './TeamGroups';
 
 export default function TeamsView() {
   const t = useTranslations('TeamsPage');

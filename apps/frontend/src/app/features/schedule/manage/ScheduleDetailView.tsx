@@ -2,13 +2,7 @@
 
 import { useState } from 'react';
 import { Alert, Avatar, Skeleton, Table, Tag } from 'antd';
-import {
-  ArrowLeft,
-  CalendarDays,
-  History,
-  Pencil,
-  UserPlus,
-} from 'lucide-react';
+import { ArrowLeft, Pencil, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -20,19 +14,20 @@ import { plannedMinutes, toWeek } from '@/lib/schedule';
 import { splitMinutes } from '@/lib/timesheet';
 import { AssignUsersModal } from './components/AssignUsersModal/AssignUsersModal';
 import { useScheduleActions } from '@/hooks/useScheduleActions';
+import { PreviousVersions } from './components/PreviousVersions/PreviousVersions';
 import { UserScheduleDrawer } from './components/UserScheduleDrawer/UserScheduleDrawer';
 import { WeekGrid } from '../components/WeekGrid/WeekGrid';
 import '../ScheduleView.scss';
 import './ManageViews.scss';
 
-/** One schedule: its week and the employees who currently have it. */
+/** One schedule: its week, its past versions and the employees who have it. */
 export default function ScheduleDetailView({ id }: { id: string }) {
   const t = useTranslations('SchedulePage');
   const router = useRouter();
   const common = useTranslations('Common');
   const [page, setPage] = useState(1);
   const [isAssigning, setIsAssigning] = useState(false);
-  const [viewedUser, setViewedUser] = useState<UserSummary>();
+  const [editedUser, setEditedUser] = useState<UserSummary>();
 
   const {
     data: schedule,
@@ -42,9 +37,6 @@ export default function ScheduleDetailView({ id }: { id: string }) {
   const users = useApiQuery(`${id}:${page}`, () =>
     scheduleApi.assignedUsers(id, { page }),
   );
-  // Name of the schedule this version was derived from, for the lineage link.
-  const sourceId = schedule?.sourceWorkScheduleId ?? null;
-  const source = useApiQuery(sourceId, () => scheduleApi.get(sourceId!));
   const actionsFor = useScheduleActions(reload, () =>
     router.replace(tabs.scheduleManagement.href),
   );
@@ -91,17 +83,6 @@ export default function ScheduleDetailView({ id }: { id: string }) {
               duration: common('duration', splitMinutes(plannedMinutes(week))),
             })}
           </p>
-          {sourceId && (
-            <Link
-              href={`${tabs.scheduleManagement.href}/${sourceId}`}
-              className="schedule-manage__lineage"
-            >
-              <History size={14} aria-hidden="true" />
-              {source.data?.name
-                ? t('detail.derivedFrom', { name: source.data.name })
-                : t('detail.derivedFromUnknown')}
-            </Link>
-          )}
         </div>
         <div className="schedule-manage__actions">
           <Link
@@ -137,54 +118,63 @@ export default function ScheduleDetailView({ id }: { id: string }) {
         <WeekGrid week={week} />
       </section>
 
-      <section className="card schedule-manage-card">
-        <div className="schedule-manage-card__head">
-          <h2>{t('detail.assignedUsers')}</h2>
-        </div>
-        <Table
-          rowKey="id"
-          dataSource={users.data?.items}
-          loading={users.isLoading}
-          locale={{
-            emptyText: t(users.error ? 'loadError' : 'detail.assignedEmpty'),
-          }}
-          columns={[
-            {
-              title: t('manage.columns.name'),
-              render: (_, user) => (
-                <span className="schedule-manage__person">
-                  <Avatar size="small">
-                    {user.firstname[0]}
-                    {user.lastname[0]}
-                  </Avatar>
-                  {fullName(user)}
-                </span>
-              ),
-            },
-            {
-              align: 'right',
-              render: (_, user) => (
-                <Button
-                  variant="secondary"
-                  icon={CalendarDays}
-                  className="schedule-manage__row-action"
-                  onClick={() => setViewedUser(user)}
-                >
-                  {t('detail.viewSchedule')}
-                </Button>
-              ),
-            },
-          ]}
-          scroll={{ x: 'max-content' }}
-          pagination={{
-            current: page,
-            total: users.data?.meta.total,
-            hideOnSinglePage: true,
-            showSizeChanger: false,
-            onChange: setPage,
-          }}
-        />
-      </section>
+      <div className="schedule-manage__columns">
+        <section className="card schedule-manage-card">
+          <div className="schedule-manage-card__head">
+            <h2>{t('versions.title')}</h2>
+          </div>
+          <PreviousVersions sourceId={schedule.sourceWorkScheduleId} />
+        </section>
+
+        <section className="card schedule-manage-card">
+          <div className="schedule-manage-card__head">
+            <h2>{t('detail.assignedUsers')}</h2>
+          </div>
+          <Table
+            rowKey="id"
+            dataSource={users.data?.items}
+            loading={users.isLoading}
+            locale={{
+              emptyText: t(users.error ? 'loadError' : 'detail.assignedEmpty'),
+            }}
+            columns={[
+              {
+                title: t('manage.columns.name'),
+                render: (_, user) => (
+                  <span className="schedule-manage__person">
+                    <Avatar size="small">
+                      {user.firstname[0]}
+                      {user.lastname[0]}
+                    </Avatar>
+                    {fullName(user)}
+                  </span>
+                ),
+              },
+              {
+                align: 'right',
+                render: (_, user) => (
+                  <Button
+                    variant="secondary"
+                    icon={Pencil}
+                    className="schedule-manage__row-action"
+                    onClick={() => setEditedUser(user)}
+                  >
+                    {t('drawer.edit')}
+                  </Button>
+                ),
+              },
+            ]}
+            scroll={{ x: 'max-content' }}
+            pagination={{
+              current: page,
+              total: users.data?.meta.total,
+              hideOnSinglePage: true,
+              showSizeChanger: false,
+              onChange: setPage,
+            }}
+          />
+        </section>
+      </div>
 
       {isAssigning && (
         <AssignUsersModal
@@ -198,11 +188,17 @@ export default function ScheduleDetailView({ id }: { id: string }) {
           }}
         />
       )}
-      {viewedUser && (
+      {editedUser && (
         <UserScheduleDrawer
-          user={viewedUser}
-          onClose={() => setViewedUser(undefined)}
-          onChanged={users.reload}
+          user={editedUser}
+          schedule={schedule}
+          onClose={() => setEditedUser(undefined)}
+          onSaved={() => {
+            setEditedUser(undefined);
+            users.reload();
+            // Now that a version derives from it, it can no longer be deleted.
+            reload();
+          }}
         />
       )}
     </main>

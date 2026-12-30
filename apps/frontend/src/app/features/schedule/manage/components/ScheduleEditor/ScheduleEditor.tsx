@@ -12,14 +12,25 @@ import {
   type ScheduleInput,
   type WeeklySchedule,
 } from '@/lib/api';
-import { plannedMinutes, toWeek, type Week } from '@/lib/schedule';
+import { plannedMinutes, toWeek, workedDays, type Week } from '@/lib/schedule';
 import { addDays, mondayOf, splitMinutes } from '@/lib/timesheet';
-import { DayHours, LUNCH } from '../DayHours/DayHours';
+import { DayHours } from '../DayHours/DayHours';
 import { useScheduleNotify } from '@/hooks/useScheduleNotify';
 import { DayTimeline } from '../DayTimeline/DayTimeline';
 import './ScheduleEditor.scss';
 
-const OFFICE_DAY = { startTime: '09:00', ...LUNCH, endTime: '17:00' };
+const OFFICE_DAY: ScheduleDay = [
+  { type: 'WORK', startTime: '09:00', endTime: '12:00' },
+  { type: 'LUNCH', startTime: '12:00', endTime: '13:00' },
+  { type: 'WORK', startTime: '13:00', endTime: '17:00' },
+];
+/** Messages of the errors of a day; the others are missing times. */
+const ERROR_MESSAGES = {
+  schedule_time_out_of_order: 'outOfOrder',
+  schedule_slot_overlap: 'overlap',
+  schedule_lunch_already_set: 'singleLunch',
+  schedule_work_required: 'workRequired',
+} as const;
 const EMPTY: ScheduleInput = {
   name: '',
   timezone: 'Europe/Paris',
@@ -66,7 +77,7 @@ export function ScheduleEditor({
     setInput({ ...input, ...change });
     setErrors({});
   };
-  const updateDays = (days: readonly DayOfWeek[], value: ScheduleDay[]) =>
+  const updateDays = (days: readonly DayOfWeek[], value: ScheduleDay) =>
     update({
       weeklySchedule: {
         ...weeklySchedule,
@@ -91,12 +102,9 @@ export function ScheduleEditor({
 
   const toggleDay = (day: DayOfWeek, isWorked: boolean) => {
     if (!isWorked) setLastHours({ ...lastHours, [day]: weeklySchedule[day] });
-    updateDays(
-      [day],
-      isWorked
-        ? (lastHours[day] ?? [weeklySchedule.MONDAY[0] ?? OFFICE_DAY])
-        : [],
-    );
+    const { MONDAY: monday } = weeklySchedule;
+    const hours = lastHours[day] ?? (monday.length > 0 ? monday : OFFICE_DAY);
+    updateDays([day], isWorked ? hours : []);
   };
 
   return (
@@ -119,6 +127,7 @@ export function ScheduleEditor({
         <ul className="schedule-editor-days">
           {DAYS_OF_WEEK.map((day, index) => {
             const hours = week[index];
+            const isWorked = hours.length > 0;
             const label = addDays(
               mondayOf(new Date()),
               index,
@@ -131,23 +140,29 @@ export function ScheduleEditor({
             return (
               <li
                 key={day}
-                className={`schedule-editor-day${hours ? '' : ' schedule-editor-day--off'}`}
+                className={`schedule-editor-day${isWorked ? '' : ' schedule-editor-day--off'}`}
               >
                 <label className="schedule-editor-day__name">
                   <Switch
                     size="small"
-                    checked={Boolean(hours)}
-                    onChange={(isWorked) => toggleDay(day, isWorked)}
+                    checked={isWorked}
+                    onChange={(checked) => toggleDay(day, checked)}
                   />
                   {label}
                 </label>
                 <div className="schedule-editor-day__slots">
-                  {hours ? (
+                  {isWorked ? (
                     <DayHours
                       label={label}
-                      hours={hours}
-                      hasError={(time) => `${field}[0][${time}]` in errors}
-                      onChange={(value) => updateDays([day], [value])}
+                      day={hours}
+                      hasError={(position, input) =>
+                        Object.keys(errors).some((key) =>
+                          key.startsWith(
+                            `${field}[${position}]${input ? `[${input}]` : ''}`,
+                          ),
+                        )
+                      }
+                      onChange={(value) => updateDays([day], value)}
                     />
                   ) : (
                     <span className="schedule-editor-day__off">
@@ -158,15 +173,14 @@ export function ScheduleEditor({
                 <div className="schedule-editor-day__summary">
                   <DayTimeline day={hours} />
                   <span className="schedule-editor-day__total">
-                    {hours ? duration([hours]) : '—'}
+                    {isWorked ? duration([hours]) : '—'}
                   </span>
                 </div>
                 {error && (
                   <p className="schedule-editor-day__error" role="alert">
                     {t(
-                      error === 'schedule_time_out_of_order'
-                        ? 'outOfOrder'
-                        : 'incomplete',
+                      ERROR_MESSAGES[error as keyof typeof ERROR_MESSAGES] ??
+                        'incomplete',
                     )}
                   </p>
                 )}
@@ -216,7 +230,7 @@ export function ScheduleEditor({
             </div>
             <div>
               <dt>{t('workedDaysLabel')}</dt>
-              <dd>{week.filter(Boolean).length} / 7</dd>
+              <dd>{workedDays(week)} / 7</dd>
             </div>
           </dl>
 

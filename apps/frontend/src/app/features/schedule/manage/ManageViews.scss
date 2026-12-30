@@ -57,20 +57,12 @@
     gap: 6px;
   }
 
-  &__lineage {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    margin-top: 0.5rem;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--color-ink-soft);
-
-    &:hover,
-    &:focus-visible {
-      color: var(--color-primary-text);
-      text-decoration: underline;
-    }
+  // 4 and 8 twelfths: the past versions, then the employees.
+  &__columns {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    align-items: start;
+    gap: 1.25rem;
   }
 
   &__person {
@@ -98,5 +90,11 @@
       font-weight: 600;
       color: var(--color-primary-text);
     }
+  }
+}
+
+@media (max-width: 1100px) {
+  .schedule-manage__columns {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

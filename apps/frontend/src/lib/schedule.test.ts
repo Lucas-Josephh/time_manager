@@ -1,81 +1,56 @@
 import { describe, expect, it } from 'vitest';
-import type { ScheduleAssignment, ScheduleDay } from '@/lib/api';
-import { assignedWeek, plannedMinutes, toPeriods } from './schedule';
+import type { PeriodType, ScheduleDay, SchedulePeriod } from '@/lib/api';
+import { nextPeriod, plannedMinutes } from './schedule';
 
-const office: ScheduleDay = {
-  startTime: '09:00',
-  lunchTime: '12:00',
-  backToWorkTime: '13:00',
-  endTime: '17:30',
-};
-const morning: ScheduleDay = {
-  startTime: '08:00',
-  lunchTime: null,
-  backToWorkTime: null,
-  endTime: '12:00',
-};
+const period = (
+  type: PeriodType,
+  startTime: string,
+  endTime: string,
+): SchedulePeriod => ({ type, startTime, endTime });
 
-const assignment = (effectiveFrom: string, day: ScheduleDay) =>
-  ({
-    effectiveFrom,
-    workSchedule: {
-      weeklySchedule: {
-        MONDAY: [day],
-        TUESDAY: [day],
-        WEDNESDAY: [day],
-        THURSDAY: [day],
-        FRIDAY: [day],
-        SATURDAY: [],
-        SUNDAY: [],
-      },
-    },
-  }) as unknown as ScheduleAssignment;
-
-describe('toPeriods', () => {
-  it('splits a day around its break', () => {
-    expect(toPeriods(office)).toEqual([
-      ['09:00', '12:00'],
-      ['13:00', '17:30'],
-    ]);
-    expect(toPeriods(morning)).toEqual([['08:00', '12:00']]);
-    expect(toPeriods(undefined)).toEqual([]);
-  });
-});
+const office: ScheduleDay = [
+  period('WORK', '09:00', '12:00'),
+  period('LUNCH', '12:00', '13:00'),
+  period('WORK', '13:00', '17:30'),
+];
+const morning: ScheduleDay = [period('WORK', '08:00', '12:00')];
 
 describe('plannedMinutes', () => {
-  it('leaves out breaks and days off', () => {
-    expect(plannedMinutes([office, morning, undefined])).toBe(450 + 240);
+  it('only counts work, over any number of periods', () => {
+    const split = [
+      ...office,
+      period('BREAK', '17:30', '17:45'),
+      period('WORK', '17:45', '18:00'),
+    ];
+    expect(plannedMinutes([office, morning, []])).toBe(450 + 240);
+    expect(plannedMinutes([split])).toBe(450 + 15);
   });
 
-  it('ignores a day whose times are being typed', () => {
-    expect(plannedMinutes([{ ...office, endTime: '' }, morning])).toBe(240);
+  it('ignores a period whose times are being typed', () => {
+    const typed = [
+      period('WORK', '13:00', ''),
+      period('WORK', '14:00', '13:00'),
+    ];
+    expect(plannedMinutes([[...morning, ...typed]])).toBe(240);
   });
 });
 
-describe('assignedWeek', () => {
-  const monday = new Date(2026, 11, 28);
-
-  it('follows a schedule that changes midweek', () => {
-    const week = assignedWeek(
-      [
-        assignment(new Date(2026, 11, 30).toISOString(), morning),
-        assignment(new Date(2026, 10, 2).toISOString(), office),
-      ],
-      monday,
+describe('nextPeriod', () => {
+  it('follows the end of the day, alternating work and breaks', () => {
+    expect(nextPeriod(morning)).toEqual(period('LUNCH', '12:00', '13:00'));
+    expect(nextPeriod(office)).toEqual(period('BREAK', '17:30', '18:30'));
+    expect(nextPeriod(office.slice(0, 2))).toEqual(
+      period('WORK', '13:00', '14:00'),
     );
-    expect(week).toEqual([
-      office,
-      office,
-      morning,
-      morning,
-      morning,
-      undefined,
-      undefined,
-    ]);
   });
 
-  it('is empty before the first assignment', () => {
-    const later = assignment(new Date(2027, 0, 4).toISOString(), office);
-    expect(assignedWeek([later], monday)).toEqual(Array(7).fill(undefined));
+  it('stays within the day and waits for a missing time', () => {
+    expect(nextPeriod([period('BREAK', '22:00', '23:30')]).endTime).toBe(
+      '23:59',
+    );
+    expect(nextPeriod([period('WORK', '09:00', '')])).toMatchObject({
+      startTime: '',
+      endTime: '',
+    });
   });
 });

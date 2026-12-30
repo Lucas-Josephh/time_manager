@@ -22,7 +22,7 @@ import {
   type ScheduleStatus,
 } from '@/lib/api';
 import { useScheduleActions } from '@/hooks/useScheduleActions';
-import { plannedMinutes, toWeek } from '@/lib/schedule';
+import { plannedMinutes, toWeek, workedDays } from '@/lib/schedule';
 import { splitMinutes } from '@/lib/timesheet';
 import '../ScheduleView.scss';
 import './ManageViews.scss';
@@ -66,7 +66,7 @@ export default function ManageScheduleView() {
         const week = toWeek(weeklySchedule);
         return t('manage.weekSummary', {
           duration: common('duration', splitMinutes(plannedMinutes(week))),
-          days: week.filter(Boolean).length,
+          days: workedDays(week),
         });
       },
     },

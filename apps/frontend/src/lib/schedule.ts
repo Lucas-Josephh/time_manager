@@ -1,56 +1,54 @@
 import {
   DAYS_OF_WEEK,
-  type ScheduleAssignment,
   type ScheduleDay,
+  type SchedulePeriod,
   type WeeklySchedule,
 } from '@/lib/api';
-import { addDays } from '@/lib/timesheet';
 
-/** Monday to Sunday; undefined is a day off. */
-export type Week = (ScheduleDay | undefined)[];
+/** Monday to Sunday; an empty day is off. */
+export type Week = ScheduleDay[];
 
 export const toWeek = (schedule: WeeklySchedule): Week =>
-  DAYS_OF_WEEK.map((day) => schedule[day][0]);
-
-/** The assignment in effect on `day`; they come latest start first. */
-export const assignmentOn = (assignments: ScheduleAssignment[], day: Date) =>
-  assignments.find(
-    ({ effectiveFrom }) => new Date(effectiveFrom) < addDays(day, 1),
-  );
-
-/** The week of `monday`, day by day: the schedule may change midweek. */
-export const assignedWeek = (
-  assignments: ScheduleAssignment[],
-  monday: Date,
-): Week =>
-  DAYS_OF_WEEK.map((day, index) => {
-    const assignment = assignmentOn(assignments, addDays(monday, index));
-    return assignment?.workSchedule.weeklySchedule[day][0];
-  });
-
-/** Periods of work of a day: before and after the break, or a single one. */
-export function toPeriods(day?: ScheduleDay): [string, string][] {
-  if (!day) return [];
-  const { startTime, lunchTime, backToWorkTime, endTime } = day;
-  return lunchTime === null || backToWorkTime === null
-    ? [[startTime, endTime]]
-    : [
-        [startTime, lunchTime],
-        [backToWorkTime, endTime],
-      ];
-}
+  DAYS_OF_WEEK.map((day) => schedule[day]);
 
 export function toMinutes(time: string) {
   const [hours, minutes] = time.split(':').map(Number);
   return hours * 60 + minutes;
 }
 
-/** Without the breaks. A day whose times are being typed counts for nothing. */
+/** Work only. A period whose times are being typed counts for nothing. */
 export const plannedMinutes = (week: Week): number =>
-  week.reduce((total, day) => {
-    const minutes = toPeriods(day).reduce(
-      (sum, [start, end]) => sum + toMinutes(end) - toMinutes(start),
-      0,
-    );
-    return total + (Math.max(0, minutes) || 0);
-  }, 0);
+  week
+    .flat()
+    .filter(({ type }) => type === 'WORK')
+    .reduce((total, { startTime, endTime }) => {
+      const minutes = toMinutes(endTime) - toMinutes(startTime);
+      return total + (Math.max(0, minutes) || 0);
+    }, 0);
+
+/** How many days of the week are worked. */
+export const workedDays = (week: Week): number =>
+  week.filter((day) => day.length > 0).length;
+
+/** The time one hour later, within the day. */
+function hourAfter(time: string) {
+  if (!time) return '';
+  const [hours, minutes] = time.split(':');
+  return hours === '23'
+    ? '23:59'
+    : `${String(+hours + 1).padStart(2, '0')}:${minutes}`;
+}
+
+/** A period to add to a day: it follows the last one, breaks alternate with work. */
+export function nextPeriod(day: ScheduleDay): SchedulePeriod {
+  const last = [...day]
+    .sort((a, b) => a.endTime.localeCompare(b.endTime))
+    .at(-1);
+  const startTime = last?.endTime ?? '09:00';
+  const pause = day.some(({ type }) => type === 'LUNCH') ? 'BREAK' : 'LUNCH';
+  return {
+    type: last?.type === 'WORK' ? pause : 'WORK',
+    startTime,
+    endTime: hourAfter(startTime),
+  };
+}

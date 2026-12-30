@@ -14,17 +14,23 @@ export const DAYS_OF_WEEK = [
 
 export type DayOfWeek = (typeof DAYS_OF_WEEK)[number];
 
-/** A working day, times as "HH:mm" in the schedule's timezone. */
-export type ScheduleDay = {
+/** Only WORK counts as planned time; a day has at most one LUNCH. */
+export const PERIOD_TYPES = ['WORK', 'LUNCH', 'BREAK'] as const;
+
+export type PeriodType = (typeof PERIOD_TYPES)[number];
+
+/** Times as "HH:mm", in the schedule's timezone. */
+export type SchedulePeriod = {
+  type: PeriodType;
   startTime: string;
-  /** Start of the break; null together with backToWorkTime when there is none. */
-  lunchTime: string | null;
-  backToWorkTime: string | null;
   endTime: string;
 };
 
-/** Every day is present; an empty array is a day off, otherwise one entry. */
-export type WeeklySchedule = Record<DayOfWeek, ScheduleDay[]>;
+/** Periods in chronological order; an empty array is a day off. */
+export type ScheduleDay = SchedulePeriod[];
+
+/** Every day is present. */
+export type WeeklySchedule = Record<DayOfWeek, ScheduleDay>;
 
 export type Schedule = {
   id: string;

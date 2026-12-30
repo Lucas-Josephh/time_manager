@@ -24,6 +24,8 @@ import {
 import { summarizeWeek } from '@/lib/week-stats';
 import './page.scss';
 
+const PAUSE_TITLES = { LUNCH: 'lunch', BREAK: 'break' } as const;
+
 const toDate = (time: string) => {
   const [hours, minutes] = time.split(':').map(Number);
   return new Date(new Date().setHours(hours, minutes, 0, 0));
@@ -38,8 +40,8 @@ export default function Home() {
   const today = formatFullDate(new Date(), locale);
   const duration = (minutes: number) =>
     common('duration', splitMinutes(minutes));
-  // Undefined while loading, null on a day off or without a schedule.
-  const [plannedDay, setPlannedDay] = useState<ScheduleDay | null>();
+  // Undefined while loading, empty on a day off or without a schedule.
+  const [plannedDay, setPlannedDay] = useState<ScheduleDay>();
   const [days, setDays] = useState<ClockDay[] | null>(null);
 
   const isoToday = toIsoDate(new Date());
@@ -49,39 +51,30 @@ export default function Home() {
   const figure = (minutes?: number) =>
     minutes === undefined ? '—' : duration(minutes);
 
-  const timelineDate = plannedDay ? toTimeline(plannedDay) : [];
+  const timelineDate = plannedDay?.length ? toTimeline(plannedDay) : [];
 
   function toTimeline(day: ScheduleDay) {
-    const start = toDate(day.startTime);
-    const end = toDate(day.endTime);
-    const lunch = day.lunchTime ? toDate(day.lunchTime) : null;
-    const back = day.backToWorkTime ? toDate(day.backToWorkTime) : null;
+    const end = toDate(day[day.length - 1].endTime);
 
     return [
-      {
-        formatDate: start,
-        title: t('schedule.clockIn'),
-        description: t('schedule.team'),
-        current: getCurrentTimeline(start, lunch ?? end),
-      },
-      ...(lunch && back
-        ? [
-            {
-              formatDate: lunch,
-              title: t('schedule.lunch'),
-              description: t('schedule.lunchDuration', {
-                minutes: (back.getTime() - lunch.getTime()) / 60_000,
-              }),
-              current: getCurrentTimeline(lunch, back),
-            },
-            {
-              formatDate: back,
-              title: t('schedule.backToWork'),
-              description: t('schedule.team'),
-              current: getCurrentTimeline(back, end),
-            },
-          ]
-        : []),
+      ...day.map(({ type, startTime, endTime }, index) => {
+        const from = toDate(startTime);
+        const to = toDate(endTime);
+        const workTitle = index === 0 ? 'clockIn' : 'backToWork';
+        return {
+          formatDate: from,
+          title: t(
+            `schedule.${type === 'WORK' ? workTitle : PAUSE_TITLES[type]}`,
+          ),
+          description:
+            type === 'WORK'
+              ? t('schedule.team')
+              : t('schedule.lunchDuration', {
+                  minutes: (to.getTime() - from.getTime()) / 60_000,
+                }),
+          current: getCurrentTimeline(from, to),
+        };
+      }),
       {
         formatDate: end,
         title: t('schedule.clockOut'),
@@ -131,9 +124,7 @@ export default function Home() {
     scheduleApi
       .forUser(userId)
       .then(({ assignment }) =>
-        setPlannedDay(
-          assignment?.workSchedule.weeklySchedule[weekday][0] ?? null,
-        ),
+        setPlannedDay(assignment?.workSchedule.weeklySchedule[weekday] ?? []),
       )
       .catch((error) => console.warn('Unable to load the schedule', error));
   }, [userId]);
@@ -150,7 +141,7 @@ export default function Home() {
           title={t('schedule.title')}
           subtitle={today}
           element={timelineDate}
-          emptyText={plannedDay === null ? t('schedule.empty') : undefined}
+          emptyText={plannedDay?.length === 0 ? t('schedule.empty') : undefined}
         />
       </div>
       <div className="app-dashboard-card">

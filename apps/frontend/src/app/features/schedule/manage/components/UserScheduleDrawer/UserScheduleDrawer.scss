@@ -3,46 +3,6 @@
   flex-direction: column;
   gap: 1.25rem;
 
-  &__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
-  &__summary {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 1rem;
-  }
-
-  &__schedule {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.375rem 0.75rem;
-    border-radius: 999px;
-    background-color: var(--color-selected);
-    color: var(--color-primary-text);
-    font-size: 14px;
-    font-weight: 600;
-  }
-
-  &__total {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--color-ink-soft);
-  }
-
-  &__actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
   &__notice {
     margin: 0;
     font-size: 13.5px;
@@ -52,21 +12,5 @@
   // The drawer has no page header to stay under.
   .schedule-editor-side {
     top: 0;
-  }
-
-  .week-navigator {
-    gap: 0.75rem;
-
-    &__label {
-      font-size: 15px;
-      color: var(--color-navy);
-    }
-
-    &__button {
-      width: var(--button-height);
-      height: var(--button-height);
-      border-radius: 10px;
-      color: var(--color-navy);
-    }
   }
 }

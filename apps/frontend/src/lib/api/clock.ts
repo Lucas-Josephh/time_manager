@@ -1,14 +1,9 @@
 import { request } from './client';
 
-/**
- * A day of work, dates are ISO 8601 strings: the arrival, then the lunch break
- * (null until it is clocked), then the departure.
- */
+/** Dates are ISO 8601 strings. */
 export type ClockSession = {
   id: string;
   startedAt: string;
-  lunchAt: string | null;
-  backToWorkAt: string | null;
   endedAt: string | null;
 };
 

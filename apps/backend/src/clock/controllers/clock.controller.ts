@@ -14,8 +14,10 @@ import {
 import { AuthGuard } from '../../auth/guards/auth.guard';
 import type { AuthRequest } from '../../auth/auth.types';
 import { ApiResult } from '../../common/decorator/api-result.decorator';
+import { PaginationQueryDto } from '../../common/pagination/pagination.dto';
 import {
   ClockResponseDto,
+  ClockSessionsResponseDto,
   ClockStateResponseDto,
   ClockSummaryResponseDto,
   QueryClockSummaryDto,
@@ -23,6 +25,7 @@ import {
 import {
   ApiClockController,
   ApiClockCurrent,
+  ApiClockSessions,
   ApiClockStart,
   ApiClockStop,
   ApiClockSummary,
@@ -52,6 +55,14 @@ export class ClockController {
     @Req() request: AuthRequest,
   ) {
     return this.clockService.summary(request.session!.user.id, from, to);
+  }
+
+  @Get('sessions')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiClockSessions()
+  @ApiResult({ type: ClockSessionsResponseDto, status: HttpStatus.OK })
+  sessions(@Query() query: PaginationQueryDto, @Req() request: AuthRequest) {
+    return this.clockService.sessions(request.session!.user.id, query);
   }
 
   @Post('sessions')

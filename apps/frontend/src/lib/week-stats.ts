@@ -15,6 +15,9 @@ export type WeekStats = {
   overtimeChange: number | null;
 };
 
+/** The current week, from last week then this week. */
+export const currentWeek = (days: ClockDay[]) => days.slice(DAYS_IN_WEEK);
+
 const sum = (days: ClockDay[], field: 'workedMinutes' | 'plannedMinutes') =>
   days.reduce((total, day) => total + day[field], 0);
 
@@ -36,7 +39,7 @@ const change = (current: number, before: number) =>
  */
 export function summarizeWeek(days: ClockDay[], today: string): WeekStats {
   const lastWeek = days.slice(0, DAYS_IN_WEEK);
-  const thisWeek = days.slice(DAYS_IN_WEEK);
+  const thisWeek = currentWeek(days);
   const elapsedDays = thisWeek.filter(({ date }) => date <= today).length;
   const before = lastWeek.slice(0, elapsedDays);
 

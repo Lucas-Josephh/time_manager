@@ -11,13 +11,17 @@ import {
   formatDay,
   formatTime,
   formatWeek,
+  lastTwoWeeks,
   shiftWeeks,
   splitMinutes,
   toIsoDate,
-  workingWeek,
 } from '@/lib/timesheet';
 import { authClient } from '@/lib/auth-client';
+import { currentWeek } from '@/lib/week-stats';
+import { WeekFigures } from './components/WeekFigures/WeekFigures';
 import './Timesheet.scss';
+
+const WORKING_DAYS = 5;
 
 const COLUMNS = [
   'date',
@@ -124,7 +128,8 @@ export default function TimeSheetFeature() {
 
   useEffect(() => {
     let isCancelled = false;
-    const { from, to } = workingWeek(shiftWeeks(weekOffset));
+    // The week before is needed to compare the figures.
+    const { from, to } = lastTwoWeeks(shiftWeeks(weekOffset));
 
     clockApi
       .summary(from, to)
@@ -139,7 +144,11 @@ export default function TimeSheetFeature() {
   }, [weekOffset]);
 
   // Never show the days of another week while this one is loading.
-  const days = loaded?.weekOffset === weekOffset ? loaded.days : [];
+  const days = loaded?.weekOffset === weekOffset ? loaded.days : undefined;
+  // Monday to Friday, and the weekend when it was worked.
+  const entries = currentWeek(days ?? []).filter(
+    ({ clockIn }, index) => index < WORKING_DAYS || clockIn,
+  );
 
   return (
     <main className="app-dashboard">
@@ -155,7 +164,8 @@ export default function TimeSheetFeature() {
           />
         }
       />
-      <DailyEntries days={days} />
+      <WeekFigures days={days} />
+      <DailyEntries days={entries} />
     </main>
   );
 }

@@ -1,14 +1,9 @@
-import { request } from './client';
+import { request, type Page } from './client';
 
-/**
- * A day of work, dates are ISO 8601 strings: the arrival, then the lunch break
- * (null until it is clocked), then the departure.
- */
+/** Dates are ISO 8601 strings. */
 export type ClockSession = {
   id: string;
   startedAt: string;
-  lunchAt: string | null;
-  backToWorkAt: string | null;
   endedAt: string | null;
 };
 
@@ -43,6 +38,9 @@ export const clockApi = {
   /** One entry per day, both dates (YYYY-MM-DD) included. */
   summary: (from: string, to: string) =>
     request<ClockSummary>({ url: '/clock/summary', params: { from, to } }),
+  /** Latest first; a session without an end is open or was cancelled. */
+  sessions: (query: { page?: number; limit?: number }) =>
+    request<Page<ClockSession>>({ url: '/clock/sessions', params: query }),
   start: () => request<ClockState>({ method: 'post', url: '/clock/sessions' }),
   stop: (sessionId: string) =>
     request<ClockState>({

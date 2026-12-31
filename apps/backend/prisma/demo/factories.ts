@@ -30,7 +30,10 @@ export function buildCredential(userId: string, passwordHash: string) {
   } satisfies Prisma.AccountCreateManyInput;
 }
 
-type TimeSlot = Pick<Prisma.TimeSlotCreateManyInput, 'startTime' | 'endTime'>;
+type TimeSlot = Pick<
+  Prisma.TimeSlotCreateManyInput,
+  'type' | 'startTime' | 'endTime'
+>;
 type WeeklySlots = Partial<Record<DayOfWeek, readonly TimeSlot[]>>;
 
 export function buildWorkSchedule(
@@ -72,14 +75,10 @@ export function buildWorkSession({
   userId,
   workScheduleId,
   startedAt,
-  lunchAt = null,
-  backToWorkAt = null,
   endedAt = null,
 }: Pick<Prisma.WorkSessionCreateManyInput, 'userId' | 'workScheduleId'> & {
   id: string;
   startedAt: Date;
-  lunchAt?: Date | null;
-  backToWorkAt?: Date | null;
   endedAt?: Date | null;
 }) {
   return {
@@ -87,8 +86,6 @@ export function buildWorkSession({
     userId,
     workScheduleId,
     startedAt,
-    lunchAt,
-    backToWorkAt,
     endedAt,
     createdAt: startedAt,
     updatedAt: endedAt ?? startedAt,

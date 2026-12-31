@@ -2,7 +2,9 @@
 
 import Recording from '@/components/recording/Recording';
 import PageHeader from '@/components/pageHeader/PageHeader';
+import RecentActivity from '@/components/recent-activity/RecentActivity';
 import TimeLine from '@/components/timeline/Timeline';
+import WeeklyActivity from '@/components/weekly-activity/WeeklyActivity';
 import { getCurrentTimeline } from '../utils/timelineCurrent';
 import { Card } from '@/components/card/Card';
 import { Clock, Target, TrendingUp } from 'lucide-react';
@@ -14,15 +16,22 @@ import {
   scheduleApi,
   type ScheduleDay,
 } from '@/lib/api/schedule';
+import { useApiQuery } from '@/hooks/useApiQuery';
 import { authClient } from '@/lib/auth-client';
+import { toClockEvents } from '@/lib/clock-events';
 import {
   formatFullDate,
   lastTwoWeeks,
   splitMinutes,
   toIsoDate,
 } from '@/lib/timesheet';
-import { summarizeWeek } from '@/lib/week-stats';
+import { currentWeek, summarizeWeek } from '@/lib/week-stats';
 import './page.scss';
+
+/** Clock-ins and clock-outs shown in the recent activity. */
+const RECENT_EVENTS = 6;
+
+const PAUSE_TITLES = { LUNCH: 'lunch', BREAK: 'break' } as const;
 
 const toDate = (time: string) => {
   const [hours, minutes] = time.split(':').map(Number);
@@ -38,9 +47,17 @@ export default function Home() {
   const today = formatFullDate(new Date(), locale);
   const duration = (minutes: number) =>
     common('duration', splitMinutes(minutes));
-  // Undefined while loading, null on a day off or without a schedule.
-  const [plannedDay, setPlannedDay] = useState<ScheduleDay | null>();
+  // Undefined while loading, empty on a day off or without a schedule.
+  const [plannedDay, setPlannedDay] = useState<ScheduleDay>();
   const [days, setDays] = useState<ClockDay[] | null>(null);
+
+  // Each session gives at least one event.
+  const sessions = useApiQuery(userId ?? null, () =>
+    clockApi.sessions({ limit: RECENT_EVENTS }),
+  );
+  const recentEvents =
+    sessions.data &&
+    toClockEvents(sessions.data.items, days ?? []).slice(0, RECENT_EVENTS);
 
   const isoToday = toIsoDate(new Date());
   const week = days && summarizeWeek(days, isoToday);
@@ -49,39 +66,30 @@ export default function Home() {
   const figure = (minutes?: number) =>
     minutes === undefined ? '—' : duration(minutes);
 
-  const timelineDate = plannedDay ? toTimeline(plannedDay) : [];
+  const timelineDate = plannedDay?.length ? toTimeline(plannedDay) : [];
 
   function toTimeline(day: ScheduleDay) {
-    const start = toDate(day.startTime);
-    const end = toDate(day.endTime);
-    const lunch = day.lunchTime ? toDate(day.lunchTime) : null;
-    const back = day.backToWorkTime ? toDate(day.backToWorkTime) : null;
+    const end = toDate(day[day.length - 1].endTime);
 
     return [
-      {
-        formatDate: start,
-        title: t('schedule.clockIn'),
-        description: t('schedule.team'),
-        current: getCurrentTimeline(start, lunch ?? end),
-      },
-      ...(lunch && back
-        ? [
-            {
-              formatDate: lunch,
-              title: t('schedule.lunch'),
-              description: t('schedule.lunchDuration', {
-                minutes: (back.getTime() - lunch.getTime()) / 60_000,
-              }),
-              current: getCurrentTimeline(lunch, back),
-            },
-            {
-              formatDate: back,
-              title: t('schedule.backToWork'),
-              description: t('schedule.team'),
-              current: getCurrentTimeline(back, end),
-            },
-          ]
-        : []),
+      ...day.map(({ type, startTime, endTime }, index) => {
+        const from = toDate(startTime);
+        const to = toDate(endTime);
+        const workTitle = index === 0 ? 'clockIn' : 'backToWork';
+        return {
+          formatDate: from,
+          title: t(
+            `schedule.${type === 'WORK' ? workTitle : PAUSE_TITLES[type]}`,
+          ),
+          description:
+            type === 'WORK'
+              ? t('schedule.team')
+              : t('schedule.lunchDuration', {
+                  minutes: (to.getTime() - from.getTime()) / 60_000,
+                }),
+          current: getCurrentTimeline(from, to),
+        };
+      }),
       {
         formatDate: end,
         title: t('schedule.clockOut'),
@@ -131,9 +139,7 @@ export default function Home() {
     scheduleApi
       .forUser(userId)
       .then(({ assignment }) =>
-        setPlannedDay(
-          assignment?.workSchedule.weeklySchedule[weekday][0] ?? null,
-        ),
+        setPlannedDay(assignment?.workSchedule.weeklySchedule[weekday] ?? []),
       )
       .catch((error) => console.warn('Unable to load the schedule', error));
   }, [userId]);
@@ -145,12 +151,17 @@ export default function Home() {
         subtitle={today}
       />
       <div className="app-dashboard-time">
-        <Recording onClockOut={loadWeeks} />
+        <Recording
+          onClock={() => {
+            loadWeeks();
+            sessions.reload();
+          }}
+        />
         <TimeLine
           title={t('schedule.title')}
           subtitle={today}
           element={timelineDate}
-          emptyText={plannedDay === null ? t('schedule.empty') : undefined}
+          emptyText={plannedDay?.length === 0 ? t('schedule.empty') : undefined}
         />
       </div>
       <div className="app-dashboard-card">
@@ -183,14 +194,11 @@ export default function Home() {
         </Card>
       </div>
       <div className="app-dashboard-card-activities">
-        <Card
-          title={t('weeklyActivity.title')}
-          subtitle={t('weeklyActivity.subtitle')}
-        ></Card>
-        <Card
-          title={t('recentActivity.title')}
-          subtitle={t('recentActivity.subtitle')}
-        ></Card>
+        <WeeklyActivity days={days ? currentWeek(days) : undefined} />
+        <RecentActivity
+          events={recentEvents}
+          hasError={Boolean(sessions.error)}
+        />
       </div>
     </div>
   );

@@ -1,8 +1,4 @@
-import {
-  SCHEDULE_DAYS,
-  dayToSlots,
-  weekFromStoredDays,
-} from '../schedule-week';
+import { SCHEDULE_DAYS, weekFromStoredDays } from '../schedule-week';
 import {
   deletionConflict,
   scheduleDetails,
@@ -14,10 +10,20 @@ import { PrismaService } from '../../prisma/prisma.service';
 import {
   CreateScheduleDto,
   QueryScheduleDto,
+  ScheduleTimeSlotDto,
   UpdateScheduleDto,
   WeeklyScheduleDto,
 } from '../dto/schedule.dto';
 import { Prisma } from '../../generated/prisma/client';
+
+/** The slots alone, without the identifiers of those they are copied from. */
+const createSlots = (slots: ScheduleTimeSlotDto[]) => ({
+  create: slots.map(({ type, startTime, endTime }) => ({
+    type,
+    startTime,
+    endTime,
+  })),
+});
 import { paginate } from '../../common/pagination/paginate';
 import { ScheduleAuthorizationService } from './schedule-authorization.service';
 
@@ -184,12 +190,7 @@ export class ScheduleService {
           ? this.buildDays(dto.weeklySchedule)
           : source.days.map((day) => ({
               dayOfWeek: day.dayOfWeek,
-              timeSlots: {
-                create: day.timeSlots.map((slot) => ({
-                  startTime: slot.startTime,
-                  endTime: slot.endTime,
-                })),
-              },
+              timeSlots: createSlots(day.timeSlots),
             }));
         return this.persist(
           tx,
@@ -227,12 +228,7 @@ export class ScheduleService {
   private buildDays(week: WeeklyScheduleDto) {
     return SCHEDULE_DAYS.map((dayOfWeek) => ({
       dayOfWeek,
-      timeSlots: {
-        create: week[dayOfWeek].flatMap(dayToSlots).map((slot) => ({
-          startTime: slot.startTime,
-          endTime: slot.endTime,
-        })),
-      },
+      timeSlots: createSlots(week[dayOfWeek]),
     }));
   }
 }

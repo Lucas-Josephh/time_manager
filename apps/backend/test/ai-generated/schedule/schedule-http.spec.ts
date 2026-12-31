@@ -6,9 +6,8 @@ import { createHttpTestApp } from '../support/http-test-app';
 const weeklySchedule = {
   MONDAY: [
     {
+      type: 'WORK',
       startTime: '09:00',
-      lunchTime: null,
-      backToWorkTime: null,
       endTime: '17:00',
     },
   ],
@@ -36,7 +35,7 @@ const schedule = {
   },
   sourceWorkScheduleId: null, timezone: 'Europe/Paris',
   days: [{ id: 'day-1', dayOfWeek: 'MONDAY', timeSlots: [
-    { id: 'slot-1', startTime: '09:00', endTime: '17:00', scheduleDayId: 'day-1' },
+    { id: 'slot-1', type: 'WORK', startTime: '09:00', endTime: '17:00', scheduleDayId: 'day-1' },
   ] }],
 };
 
@@ -224,7 +223,7 @@ describe('Schedule HTTP API', () => {
   ] as const)('points to the exact invalid endTime for %s %s', async (method, path) => {
     const response = await request(app.getHttpServer())[method](path).send({
       name: 'Planning Postman', timezone: 'Europe/Paris',
-      weeklySchedule: { ...weeklySchedule, MONDAY: [{ startTime: '09:00', lunchTime: '12:00', backToWorkTime: '13:00', endTime: '08:00' }] },
+      weeklySchedule: { ...weeklySchedule, MONDAY: [{ startTime: '09:00', endTime: '08:00' }] },
     }).expect(400);
     expect(response.body).toEqual({ success: false, message: 'validation_failed', data: { errors: {
       'weeklySchedule[MONDAY][0][endTime]': { messages: ['schedule_time_out_of_order'] },

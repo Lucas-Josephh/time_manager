@@ -32,7 +32,8 @@ async function loadToday(): Promise<ClockDay | null> {
   }
 }
 
-export default function Recording({ onClockOut }: { onClockOut?: () => void }) {
+/** `onClock` is called after each clock-in and clock-out. */
+export default function Recording({ onClock }: { onClock?: () => void }) {
   const t = useTranslations('ClockCard');
   const common = useTranslations('Common');
   const locale = useLocale();
@@ -43,15 +44,8 @@ export default function Recording({ onClockOut }: { onClockOut?: () => void }) {
   const [today, setToday] = useState<ClockDay | null>(null);
   const [cancelled, setCancelled] = useState<ClockSession | null>(null);
 
-  const isOpen = session !== null && session.endedAt === null;
-  // On the lunch break the session stays open: the next clock in is the return.
-  const onLunch =
-    isOpen && session.lunchAt !== null && session.backToWorkAt === null;
-  const clockInStart = isOpen && !onLunch;
-  // The timer counts the time since the arrival, or since the return from lunch.
-  const startedAt = clockInStart
-    ? (session.backToWorkAt ?? session.startedAt)
-    : null;
+  const clockInStart = session !== null && session.endedAt === null;
+  const startedAt = clockInStart ? session.startedAt : null;
 
   // The timer is derived from the server start date, so it survives a reload.
   const elapsed = startedAt
@@ -73,9 +67,7 @@ export default function Recording({ onClockOut }: { onClockOut?: () => void }) {
   const clockInAt = arrival ? formatTime(arrival, locale) : '--:--';
   // The summary only counts what is over: the running part is added live.
   const running = clockInStart ? Math.floor(elapsed / 60) : 0;
-  const total = splitMinutes(
-    (isUpToDate ? today.workedMinutes : 0) + running,
-  );
+  const total = splitMinutes((isUpToDate ? today.workedMinutes : 0) + running);
   const clockedTotal = `${total.hours.padStart(2, '0')}:${total.minutes}`;
 
   const showError = (error: unknown) => {
@@ -113,6 +105,7 @@ export default function Recording({ onClockOut }: { onClockOut?: () => void }) {
       setSession(result.session);
       setCancelled(null);
       setToday(await loadToday());
+      onClock?.();
     } catch (error) {
       showError(error);
     } finally {
@@ -130,7 +123,7 @@ export default function Recording({ onClockOut }: { onClockOut?: () => void }) {
       const { session: ended } = await clockApi.stop(session.id);
       setSession(ended);
       setToday(await loadToday());
-      onClockOut?.();
+      onClock?.();
     } catch (error) {
       showError(error);
       // The session may have been cancelled meanwhile.

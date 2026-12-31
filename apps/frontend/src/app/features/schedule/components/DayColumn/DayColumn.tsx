@@ -1,7 +1,8 @@
 import { useLocale, useTranslations } from 'next-intl';
 import type { ScheduleDay } from '@/lib/api';
-import { plannedMinutes, toPeriods } from '@/lib/schedule';
+import { plannedMinutes } from '@/lib/schedule';
 import { splitMinutes, toIsoDate } from '@/lib/timesheet';
+import { PeriodIcon } from '../PeriodIcon/PeriodIcon';
 import './DayColumn.scss';
 
 /** One day of a week; a weekly pattern has weekdays but no dates. */
@@ -10,8 +11,7 @@ export function DayColumn({
   date,
   showDate,
 }: {
-  /** Undefined on a day off. */
-  day?: ScheduleDay;
+  day: ScheduleDay;
   date: Date;
   showDate: boolean;
 }) {
@@ -20,7 +20,8 @@ export function DayColumn({
   const locale = useLocale();
   const isToday = showDate && toIsoDate(date) === toIsoDate(new Date());
   const isWeekend = date.getDay() % 6 === 0;
-  const kind = day ? 'work' : isWeekend ? 'weekend' : 'off';
+  const isWorked = day.length > 0;
+  const kind = isWorked ? 'work' : isWeekend ? 'weekend' : 'off';
 
   return (
     <article
@@ -51,11 +52,17 @@ export function DayColumn({
         <span className="day-badge__label">{t(`kinds.${kind}`)}</span>
       </span>
 
-      {day ? (
+      {isWorked ? (
         <ul className="day-column-slots">
-          {toPeriods(day).map(([start, end]) => (
-            <li key={start} className="day-column-slots__slot kind--work">
-              {start} – {end}
+          {day.map(({ type, startTime, endTime }) => (
+            <li
+              key={startTime}
+              className={`day-column-slots__slot period--${type.toLowerCase()}`}
+            >
+              <PeriodIcon type={type} />
+              <span>
+                {startTime} – {endTime}
+              </span>
             </li>
           ))}
         </ul>
@@ -64,7 +71,7 @@ export function DayColumn({
       )}
 
       <footer className="day-column__footer">
-        {day
+        {isWorked
           ? t('totalPlanned', {
               duration: common('duration', splitMinutes(plannedMinutes([day]))),
             })

@@ -3,20 +3,20 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { paginate } from '../../common/pagination/paginate';
+import type { PaginationQueryDto } from '../../common/pagination/pagination.dto';
 import { ValidationException } from '../../common/validation/validation.exception';
 import { ConfigService } from '@nestjs/config';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ScheduleAssignmentService } from '../../schedule/services/assignment/schedule-assignment.service';
 import { readClockLimits, type ClockLimits } from '../clock-limits';
-import { isLunchBreak, summarizeDay } from '../clock-summary';
+import { summarizeDay } from '../clock-summary';
 import { addDays, toInstant, toLocalDate } from '../local-time';
 
 const sessionFields = {
   id: true,
   startedAt: true,
-  lunchAt: true,
-  backToWorkAt: true,
   endedAt: true,
 } satisfies Prisma.WorkSessionSelect;
 
@@ -56,6 +56,21 @@ export class ClockService {
     return { session, cancelledSession: latest?.cancelledAt ? latest : null };
   }
 
+  /** Every session, latest first; one without an end is open or cancelled. */
+  sessions(userId: string, query: PaginationQueryDto) {
+    return paginate(query, (range) =>
+      Promise.all([
+        this.prisma.workSession.findMany({
+          where: { userId },
+          ...range,
+          orderBy: [{ startedAt: 'desc' }, { id: 'desc' }],
+          select: sessionFields,
+        }),
+        this.prisma.workSession.count({ where: { userId } }),
+      ]),
+    );
+  }
+
   /** One summary per calendar day, `from` and `to` (YYYY-MM-DD) included. */
   async summary(userId: string, from: string, to: string) {
     if (to < from) {
@@ -72,13 +87,7 @@ export class ClockService {
       this.prisma.workSession.findMany({
         where: { userId, startedAt: { gte: lowest, lt: highest } },
         orderBy: [{ startedAt: 'asc' }, { id: 'asc' }],
-        select: {
-          startedAt: true,
-          lunchAt: true,
-          backToWorkAt: true,
-          endedAt: true,
-          cancelledAt: true,
-        },
+        select: { startedAt: true, endedAt: true },
       }),
       this.prisma.userWorkScheduleAssignment.findMany({
         where: { userId, effectiveFrom: { lt: highest } },
@@ -91,7 +100,9 @@ export class ClockService {
               days: {
                 select: {
                   dayOfWeek: true,
-                  timeSlots: { select: { startTime: true, endTime: true } },
+                  timeSlots: {
+                    select: { type: true, startTime: true, endTime: true },
+                  },
                 },
               },
             },
@@ -124,29 +135,6 @@ export class ClockService {
 
     await this.cancelForgotten(userId, startedAt);
 
-    // Clocking in during the lunch break is the return to work.
-    const onLunch = await this.prisma.workSession.findFirst({
-      where: {
-        userId,
-        endedAt: null,
-        cancelledAt: null,
-        lunchAt: { not: null },
-        backToWorkAt: null,
-      },
-      select: { id: true },
-    });
-    if (onLunch) {
-      await this.prisma.workSession.updateMany({
-        where: { id: onLunch.id, backToWorkAt: null },
-        data: { backToWorkAt: startedAt },
-      });
-      const session = await this.prisma.workSession.findUniqueOrThrow({
-        where: { id: onLunch.id },
-        select: sessionFields,
-      });
-      return { session };
-    }
-
     try {
       const session = await this.prisma.workSession.create({
         data: { userId, startedAt, workScheduleId: assignment.workScheduleId },
@@ -164,44 +152,13 @@ export class ClockService {
     }
   }
 
-  /**
-   * A clock-out during the planned lunch break starts the break of the day;
-   * any other one ends the session.
-   */
   async stop(userId: string, id: string) {
-    const now = new Date();
-    await this.cancelForgotten(userId, now);
-
-    const open = await this.prisma.workSession.findFirst({
+    const endedAt = new Date();
+    await this.cancelForgotten(userId, endedAt);
+    await this.prisma.workSession.updateMany({
       where: { id, userId, endedAt: null, cancelledAt: null },
-      select: {
-        lunchAt: true,
-        workSchedule: {
-          select: {
-            timezone: true,
-            days: {
-              select: {
-                dayOfWeek: true,
-                timeSlots: { select: { startTime: true, endTime: true } },
-              },
-            },
-          },
-        },
-      },
+      data: { endedAt },
     });
-    if (open) {
-      const startsLunch = !open.lunchAt && isLunchBreak(now, open.workSchedule);
-      await this.prisma.workSession.updateMany({
-        where: {
-          id,
-          userId,
-          endedAt: null,
-          cancelledAt: null,
-          lunchAt: open.lunchAt,
-        },
-        data: startsLunch ? { lunchAt: now } : { endedAt: now },
-      });
-    }
 
     const session = await this.prisma.workSession.findUnique({
       where: { id, userId },

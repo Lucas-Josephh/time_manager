@@ -199,6 +199,14 @@
     "workingWeek": "working week",
     "previousWeek": "Previous week",
     "nextWeek": "Next week",
+    "figures": {
+      "worked": "Total hours",
+      "overtime": "Overtime",
+      "expected": "Expected hours",
+      "vsPreviousWeek": "{change} vs previous week",
+      "nothingToCompare": "Nothing to compare with the previous week",
+      "workingDays": "{count, plural, =0 {No working day} one {# working day} other {# working days}}"
+    },
     "entries": {
       "title": "Daily entries",
       "subtitle": "Click a day to review the full breakdown or request a correction."
@@ -225,6 +233,7 @@
       "title": "Today's schedule",
       "clockIn": "Clock in",
       "lunch": "Lunch break",
+      "break": "Break",
       "backToWork": "Back to work",
       "clockOut": "Expected clock out",
       "team": "Engineering Team · Office",
@@ -244,20 +253,35 @@
     },
     "weeklyActivity": {
       "title": "Weekly activity",
-      "subtitle": "Expected vs. worked hours"
+      "subtitle": "Expected vs. worked hours",
+      "planned": "Expected",
+      "worked": "Worked"
     },
     "recentActivity": {
       "title": "Recent activity",
-      "subtitle": "Latest clock events"
+      "subtitle": "Latest clock events",
+      "in": "Clocked in",
+      "out": "Clocked out",
+      "lunch": {
+        "in": "Back from lunch break",
+        "out": "Lunch break"
+      },
+      "empty": "No clock events yet.",
+      "error": "Unable to load the clock events.",
+      "viewAll": "View all"
     }
   },
   "SchedulePage": {
     "loadError": "Unable to load the data",
-    "noSchedule": "No schedule assigned",
     "kinds": {
       "work": "Working day",
       "weekend": "Weekend",
       "off": "Day off"
+    },
+    "periodTypes": {
+      "WORK": "Work",
+      "LUNCH": "Lunch break",
+      "BREAK": "Break"
     },
     "totalPlanned": "{duration} planned",
     "today": "Today",
@@ -302,12 +326,14 @@
       "assign": "Assign",
       "assignedUsers": "Assigned employees",
       "assignedEmpty": "No employee currently has this schedule.",
-      "viewSchedule": "View schedule",
       "notFound": "Schedule not found",
       "back": "Back to schedules",
-      "derivedFrom": "Revised version of “{name}”",
-      "derivedFromUnknown": "Revised version of an existing schedule",
       "timezone": "Time zone: {timezone}"
+    },
+    "versions": {
+      "title": "Previous versions",
+      "empty": "No previous version.",
+      "createdOn": "Created on {date}"
     },
     "lifecycle": {
       "archive": "Archive",
@@ -337,18 +363,20 @@
       "saved": "New version saved",
       "saveError": "Could not save the schedule",
       "dayOff": "Not worked",
-      "break": "Break",
-      "addBreak": "Add a break",
-      "removeBreak": "Remove the break",
+      "period": "period {number}",
+      "category": "Category",
+      "addPeriod": "Add a period",
+      "removePeriod": "Remove the period",
       "times": {
         "startTime": "Start",
-        "lunchTime": "Break start",
-        "backToWorkTime": "Break end",
         "endTime": "End"
       },
       "nameRequired": "The name is required.",
       "incomplete": "Fill in every time.",
-      "outOfOrder": "Times must follow one another, within the day.",
+      "outOfOrder": "A period must end after it starts, within the day.",
+      "overlap": "Periods must not overlap.",
+      "singleLunch": "Only one lunch break is allowed per day.",
+      "workRequired": "Add at least one period of work.",
       "invalid": "Fix the errors before saving.",
       "totalLabel": "Planned total",
       "workedDaysLabel": "Worked days"

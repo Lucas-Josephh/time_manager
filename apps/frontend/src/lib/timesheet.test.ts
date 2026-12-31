@@ -7,33 +7,22 @@ import {
   shiftWeeks,
   splitMinutes,
   toIsoDate,
-  workingWeek,
+  formatRecentDay,
 } from './timesheet';
 
 // Thursday 31 December 2026.
 const today = new Date(2026, 11, 31, 10, 0);
 
 describe('week navigation', () => {
-  it('requests Monday to Friday of the week', () => {
-    expect(workingWeek(today)).toEqual({
-      from: '2026-12-28',
-      to: '2027-01-01',
-    });
-    expect(workingWeek(shiftWeeks(-1, today))).toEqual({
-      from: '2026-12-21',
-      to: '2026-12-25',
-    });
-  });
-
-  it('requests last week and this one for the dashboard', () => {
+  it('requests last week and this one', () => {
     const expected = { from: '2026-12-21', to: '2027-01-03' };
 
     expect(lastTwoWeeks(today)).toEqual(expected);
     expect(lastTwoWeeks(new Date(2027, 0, 3))).toEqual(expected);
-  });
-
-  it('keeps a Sunday in the week that ends on it', () => {
-    expect(workingWeek(new Date(2027, 0, 3)).from).toBe('2026-12-28');
+    expect(lastTwoWeeks(shiftWeeks(-1, today))).toEqual({
+      from: '2026-12-14',
+      to: '2026-12-27',
+    });
   });
 
   it('uses the local calendar date', () => {
@@ -64,5 +53,16 @@ describe('labels', () => {
   it('split a duration into hours and minutes', () => {
     expect(splitMinutes(488)).toEqual({ hours: '8', minutes: '08' });
     expect(splitMinutes(0)).toEqual({ hours: '0', minutes: '00' });
+  });
+});
+
+describe('formatRecentDay', () => {
+  const now = new Date(2026, 11, 30, 9);
+  const label = (day: Date) => formatRecentDay(day.toISOString(), now, 'fr');
+
+  it('names today and yesterday, then gives the date', () => {
+    expect(label(new Date(2026, 11, 30, 0, 5))).toBe('Aujourd’hui');
+    expect(label(new Date(2026, 11, 29, 23, 55))).toBe('Hier');
+    expect(label(new Date(2026, 11, 28, 12))).toBe('Lundi 28 déc.');
   });
 });

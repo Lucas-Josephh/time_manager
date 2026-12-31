@@ -30,12 +30,23 @@ export function ApiClockCurrent() {
   });
 }
 
+export function ApiClockSessions() {
+  return applyDecorators(
+    ApiOperation({
+      summary: 'Consulter l’historique paginé de ses sessions',
+      description:
+        'Renvoie les sessions du compte connecté, de la plus récente à la plus ancienne. Une session sans heure de fin est ouverte, ou annulée si le départ a été oublié.',
+    }),
+    ApiValidationError(),
+  );
+}
+
 export function ApiClockSummary() {
   return applyDecorators(
     ApiOperation({
       summary: 'Consulter le résumé de ses journées',
       description:
-        'Renvoie un résumé par jour du compte connecté, de `from` à `to` inclus (31 jours maximum), calculé à partir des sessions. Les heures d’arrivée, de pause, de retour et de départ viennent des colonnes de la session ; la pause reste nulle tant qu’elle n’est pas pointée.',
+        'Renvoie un résumé par jour du compte connecté, de `from` à `to` inclus (31 jours maximum), calculé à partir des sessions. La pause est l’intervalle entre deux sessions qui recouvre le plus la pause prévue au planning ; elle reste nulle si aucun ne la recouvre.',
     }),
     ApiValidationError(),
   );
@@ -46,7 +57,7 @@ export function ApiClockStart() {
     ApiOperation({
       summary: 'Pointer son arrivée',
       description:
-        'Ouvre une session à l’heure du serveur avec le planning en vigueur. Pendant la pause déjeuner (départ pointé pendant la pause prévue), le pointage enregistre le retour (`backToWorkAt`) sur la session ouverte au lieu d’en créer une.',
+        'Ouvre une session à l’heure du serveur avec le planning en vigueur.',
     }),
     ApiConflictError(
       ['work_schedule_required', 'work_session_already_open'],
@@ -60,7 +71,7 @@ export function ApiClockStop() {
     ApiOperation({
       summary: 'Pointer son départ',
       description:
-        'Pointe un départ sur une session du compte connecté. Pendant la pause déjeuner prévue au planning, et si la pause n’est pas déjà pointée, il enregistre le début de pause (`lunchAt`) et la session reste ouverte ; sinon il clôture la session (`endedAt`). Un nouvel appel sur une session clôturée conserve l’heure de départ initiale.',
+        'Clôture une session du compte connecté. Un nouvel appel conserve l’heure de départ initiale.',
     }),
     ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } }),
     ApiErrorResponse(HttpStatus.BAD_REQUEST, 'bad_request', 'UUID invalide.'),

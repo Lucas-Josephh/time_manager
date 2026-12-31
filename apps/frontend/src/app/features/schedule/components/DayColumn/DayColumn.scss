@@ -85,13 +85,18 @@
     padding: 0;
     list-style: none;
 
+    // The pictogram goes above the times when the column is narrow.
     &__slot {
-      padding: 0.5rem 0.625rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.125rem 0.5rem;
+      padding: 0.5rem;
       white-space: nowrap;
-      border: 1px solid var(--kind-border);
+      border: 1px solid var(--period-border);
       border-radius: var(--border-radius-xs);
-      background-color: var(--kind-background);
-      color: var(--kind-text);
+      background-color: var(--period-background);
+      color: var(--period-text);
       font-size: 13px;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
@@ -132,4 +137,30 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+}
+
+.period-icon {
+  display: inline-flex;
+}
+
+// Colors of each category of period, wherever a day is shown.
+.period--work {
+  --period-color: var(--color-primary);
+  --period-text: var(--color-primary-text);
+  --period-background: color-mix(in srgb, var(--color-primary) 9%, white);
+  --period-border: color-mix(in srgb, var(--color-primary) 22%, white);
+}
+
+.period--lunch {
+  --period-color: var(--color-warning);
+  --period-text: var(--color-warning-text);
+  --period-background: color-mix(in srgb, var(--color-warning) 12%, white);
+  --period-border: color-mix(in srgb, var(--color-warning) 35%, white);
+}
+
+.period--break {
+  --period-color: var(--color-ink-faint);
+  --period-text: var(--color-ink-soft);
+  --period-background: color-mix(in srgb, var(--color-ink-faint) 14%, white);
+  --period-border: var(--color-border);
 }

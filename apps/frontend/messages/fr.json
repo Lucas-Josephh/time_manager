@@ -203,6 +203,14 @@
     "workingWeek": "semaine de travail",
     "previousWeek": "Semaine précédente",
     "nextWeek": "Semaine suivante",
+    "figures": {
+      "worked": "Heures travaillées",
+      "overtime": "Heures supplémentaires",
+      "expected": "Heures prévues",
+      "vsPreviousWeek": "{change} par rapport à la semaine précédente",
+      "nothingToCompare": "Pas de comparaison avec la semaine précédente",
+      "workingDays": "{count, plural, =0 {Aucun jour travaillé} one {# jour travaillé} other {# jours travaillés}}"
+    },
     "entries": {
       "title": "Journées",
       "subtitle": "Cliquez sur un jour pour voir le détail ou demander une correction."
@@ -229,6 +237,7 @@
       "title": "Planning du jour",
       "clockIn": "Arrivée",
       "lunch": "Pause déjeuner",
+      "break": "Pause",
       "backToWork": "Reprise du travail",
       "clockOut": "Départ prévu",
       "team": "Équipe technique · Bureau",
@@ -248,20 +257,35 @@
     },
     "weeklyActivity": {
       "title": "Activité de la semaine",
-      "subtitle": "Heures prévues et travaillées"
+      "subtitle": "Heures prévues et travaillées",
+      "planned": "Prévues",
+      "worked": "Travaillées"
     },
     "recentActivity": {
       "title": "Activité récente",
-      "subtitle": "Derniers pointages"
+      "subtitle": "Derniers pointages",
+      "in": "Arrivée",
+      "out": "Départ",
+      "lunch": {
+        "in": "Retour de pause déjeuner",
+        "out": "Pause déjeuner"
+      },
+      "empty": "Aucun pointage pour l’instant.",
+      "error": "Impossible de charger les pointages.",
+      "viewAll": "Voir tout"
     }
   },
   "SchedulePage": {
     "loadError": "Impossible de charger les données",
-    "noSchedule": "Aucun planning affecté",
     "kinds": {
       "work": "Jour travaillé",
       "weekend": "Week-end",
       "off": "Repos"
+    },
+    "periodTypes": {
+      "WORK": "Travail",
+      "LUNCH": "Pause repas",
+      "BREAK": "Pause"
     },
     "totalPlanned": "{duration} prévues",
     "today": "Aujourd'hui",
@@ -306,12 +330,14 @@
       "assign": "Affecter",
       "assignedUsers": "Salariés affectés",
       "assignedEmpty": "Aucun salarié n'a ce planning en ce moment.",
-      "viewSchedule": "Voir le planning",
       "notFound": "Planning introuvable",
       "back": "Retour aux plannings",
-      "derivedFrom": "Version modifiée de « {name} »",
-      "derivedFromUnknown": "Version modifiée d'un planning existant",
       "timezone": "Fuseau : {timezone}"
+    },
+    "versions": {
+      "title": "Versions précédentes",
+      "empty": "Aucune version précédente.",
+      "createdOn": "Créé le {date}"
     },
     "lifecycle": {
       "archive": "Archiver",
@@ -341,18 +367,20 @@
       "saved": "Nouvelle version enregistrée",
       "saveError": "Impossible d'enregistrer le planning",
       "dayOff": "Non travaillé",
-      "break": "Pause",
-      "addBreak": "Ajouter une pause",
-      "removeBreak": "Supprimer la pause",
+      "period": "période {number}",
+      "category": "Catégorie",
+      "addPeriod": "Ajouter une période",
+      "removePeriod": "Supprimer la période",
       "times": {
-        "startTime": "Arrivée",
-        "lunchTime": "Début de la pause",
-        "backToWorkTime": "Fin de la pause",
-        "endTime": "Départ"
+        "startTime": "Début",
+        "endTime": "Fin"
       },
       "nameRequired": "Le nom est obligatoire.",
       "incomplete": "Renseignez toutes les heures.",
-      "outOfOrder": "Les heures doivent se suivre, dans la même journée.",
+      "outOfOrder": "La fin d'une période doit être après son début, dans la même journée.",
+      "overlap": "Les périodes ne doivent pas se chevaucher.",
+      "singleLunch": "Une seule pause repas est possible par jour.",
+      "workRequired": "Ajoutez au moins une période de travail.",
       "invalid": "Corrigez les erreurs avant d'enregistrer.",
       "totalLabel": "Total prévu",
       "workedDaysLabel": "Jours travaillés"

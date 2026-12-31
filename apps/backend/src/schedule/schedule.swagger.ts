@@ -11,11 +11,12 @@ import {
 } from '../common/swagger/api-response.decorator';
 
 const weeklyScheduleRules = `- Les clés \`MONDAY\` à \`SUNDAY\` sont toutes obligatoires : lundi à dimanche.
-- Chaque jour est un tableau d’un seul objet ; un tableau vide représente un jour non travaillé.
-- Un jour contient \`startTime\`, \`lunchTime\`, \`backToWorkTime\` et \`endTime\`, au format H:mm ou HH:mm : par exemple \`9:00\` ou \`09:00\`, entre 0:00 et 23:59.
-- \`lunchTime\` et \`backToWorkTime\` vont ensemble : sans pause, omettez-les ou mettez \`null\` pour les deux.
-- Les heures doivent être strictement croissantes : startTime, lunchTime, backToWorkTime puis endTime.
-- Un jour reste sur une seule journée : les horaires passant minuit sont refusés (exemple 22:00 → 06:00).
+- Chaque jour est un tableau de périodes, sans limite de nombre et dans n’importe quel ordre ; un tableau vide représente un jour non travaillé.
+- Une période contient \`startTime\` et \`endTime\`, au format H:mm ou HH:mm : par exemple \`9:00\` ou \`09:00\`, entre 0:00 et 23:59.
+- \`type\` donne sa catégorie : \`WORK\` (temps de travail, par défaut), \`LUNCH\` (pause repas) ou \`BREAK\` (autre pause). Seul \`WORK\` compte dans les heures prévues.
+- Un jour travaillé contient au moins une période \`WORK\` et au plus une \`LUNCH\`.
+- Les périodes d’un jour ne se chevauchent pas.
+- Une période reste sur une seule journée : les horaires passant minuit sont refusés (exemple 22:00 → 06:00).
 - Les horaires sont locaux au fuseau IANA timezone du planning (Europe/Paris par défaut).`;
 
 export function ApiScheduleController() {
